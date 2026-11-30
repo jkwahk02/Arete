@@ -12,7 +12,7 @@
 <style>
 body{margin:0;background:#FFFFFF}
 /* sign-in screen (app shell, not an artboard) */
-.si{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 16px;box-sizing:border-box;background:#F3F2EF;font-family:Inter,system-ui,sans-serif;color:#111111}
+.si{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 16px;box-sizing:border-box;background:#F3F2EF;font-family:Inter,system-ui,sans-serif;color:#111111}
 .si-card{width:100%;max-width:400px;background:#FFFFFF;box-shadow:0 0 0 1px #E6E6E6}
 .si-h{padding:32px 32px 20px;border-bottom:1px solid #E6E6E6}
 .si-brand{display:flex;align-items:center;gap:12px;font-family:Marcellus,Georgia,serif;font-size:25px;letter-spacing:.06em}
@@ -26,6 +26,7 @@ body{margin:0;background:#FFFFFF}
 .si-note{margin:0;font-size:12px;color:#6B6B6B}
 .si-err{margin:0;min-height:18px;font-size:13px;color:#B42318}
 .si-f button[disabled]{opacity:.6;cursor:default}
+.si-by{margin:0;max-width:400px;text-align:center;font-size:12px;line-height:1.6;color:#6B6B6B}
 </style>
 <style>
 /* loading screen: a slim stepped progress bar, the current step, and a shimmer of the page to come */
@@ -115,6 +116,7 @@ body{margin:0;background:#FFFFFF}
 <button type="submit" id="si-go">Sign in</button>
 </form>
 </div>
+<p class="si-by">Arete · Taejae University<br>Created by Jiyoung Kwahk, Ph.D. · © <span class="si-yr">2026</span> Jiyoung Kwahk. All rights reserved.</p>
 </main>
 </template>
 
@@ -1626,7 +1628,7 @@ button{font-family:inherit;cursor:pointer}
   function draw() {
     var app = document.getElementById('app'), tpl = document.getElementById('tpl-' + current);
     var frag = document.createDocumentFragment();
-    if (current === 'signin') { frag.appendChild(document.importNode(tpl.content, true)); app.replaceChildren(frag); return; }
+    if (current === 'signin') { frag.appendChild(document.importNode(tpl.content, true)); var yr = frag.querySelector('.si-yr'); if (yr) yr.textContent = new Date().getFullYear(); app.replaceChildren(frag); return; }
     else { var vals = pages[current].inst.renderVals(); render(tpl.content.childNodes, [ARETE.globals(), vals], frag); if (vals && vals.legend) frag.appendChild(legend(vals.legend)); }
     var y = window.scrollY, ae = document.activeElement, fid = ae && ae.id && ae.tagName === 'INPUT' ? ae.id : null, s0 = fid ? ae.selectionStart : null, s1 = fid ? ae.selectionEnd : null;
     app.replaceChildren(frag);
