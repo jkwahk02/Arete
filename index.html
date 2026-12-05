@@ -1954,7 +1954,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
   function loadFirebase() {
     if (fbReady) return fbReady;
     fbReady = Promise.all([import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app.js'), import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth.js')])
-      .then(function (m) { fb = m[1]; auth = fb.getAuth(m[0].initializeApp(FIREBASE_CONFIG)); return fb.setPersistence(auth, fb.browserLocalPersistence); })
+      .then(function (m) { fb = m[1]; auth = fb.initializeAuth(m[0].initializeApp(FIREBASE_CONFIG), { persistence: fb.browserLocalPersistence, popupRedirectResolver: fb.browserPopupRedirectResolver }); })  /* localStorage only: getAuth() + setPersistence() moved the kept sign-in to IndexedDB and back on each page load, which signed the other open suite tabs out */
       .then(function () {
         return new Promise(function (res) {
           var first = true;
