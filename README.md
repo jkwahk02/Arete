@@ -2,7 +2,7 @@
 
 Learning outcomes assessment in the Taejae Learning Suite (Paideia): course, program and institution results from confirmed rubric ratings.
 
-This version is the design mockup turned into a working page with sample data. Sign-in and the shared Supabase data are not connected yet.
+This branch (google-migration) moves Arete off Supabase: sign-in is Google (Firebase Auth, the suite's project), and every read and write goes through the Paideia Gateway (Apps Script) over the "Arete Data" and "Paideia Data" spreadsheets. The access rules and functions that were Postgres policies are in `C:\paideia\gateway\src\33_arete.js`. It is served at paideia.web.app/arete/ (`C:\paideia\hosting`). `demo.html` is the same pages on generated sample data, held in memory.
 
 ## Build
 

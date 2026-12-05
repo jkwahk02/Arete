@@ -26,6 +26,9 @@ body{margin:0;background:#FFFFFF}
 .si-note{margin:0;font-size:12px;color:#6B6B6B}
 .si-err{margin:0;min-height:18px;font-size:13px;color:#B42318}
 .si-f button[disabled]{opacity:.6;cursor:default}
+/* Google button as in Ergon: white, outlined, the G logo */
+.si-f .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid #E6E6E6;background:#FFFFFF;color:#111111}
+.si-f .gbtn:hover{border-color:#111111}
 .si-by{margin:0;max-width:400px;text-align:center;font-size:12px;line-height:1.6;color:#6B6B6B}
 </style>
 <style>
@@ -107,13 +110,12 @@ body{margin:0;background:#FFFFFF}
 <div class="si-h">
 <div class="si-brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 76 76"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg>Arete Pro</div>
 <h1>Sign in</h1>
-<p>Use your Taejae email and password, the same account as Telos, TaeSylla and Ergon.</p>
+<p>Sign in with your Taejae Google account</p>
 </div>
 <form class="si-f" id="si-form" onsubmit="ARETE.submitSignIn(event)">
-<label>Email<input id="si-email" type="email" autocomplete="username" placeholder="your@taejae.ac.kr" required></label>
-<label>Password<input id="si-pw" type="password" autocomplete="current-password" required></label>
+<button type="submit" class="gbtn" id="si-go"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
+<p class="si-note">Use your @taejae.ac.kr account.</p>
 <p class="si-err" id="si-err" role="alert"></p>
-<button type="submit" id="si-go">Sign in</button>
 </form>
 </div>
 <p class="si-by">Arete · Taejae University<br>Created by Jiyoung Kwahk, Ph.D. · © <span class="si-yr">2026</span> Jiyoung Kwahk. All rights reserved.</p>
@@ -273,91 +275,515 @@ body{margin:0;background:#FFFFFF}
     },
     submitSignIn: function (e) {
       e.preventDefault();
-      var email = document.getElementById('si-email').value.trim(), pw = document.getElementById('si-pw').value;
       var err = document.getElementById('si-err'), btn = document.getElementById('si-go');
-      if (!/@taejae\.ac\.kr$/i.test(email)) { err.textContent = 'Please use your @taejae.ac.kr email.'; return; }
-      btn.disabled = true; btn.textContent = 'Signing in…'; err.textContent = '';
-      ARETE.db.signIn(email, pw).then(function () {
+      var lbl = btn.querySelector('span') || btn;
+      btn.disabled = true; lbl.textContent = 'Signing in…'; err.textContent = '';
+      ARETE.db.signIn().then(function () {
         var to = ARETE.db.afterSignIn || 'home'; ARETE.db.afterSignIn = null;
         if (location.hash === '#' + to) route(); else location.hash = '#' + to;
-      }, function (ex) { err.textContent = ex.message; btn.disabled = false; btn.textContent = 'Sign in'; });
-    }
+      }, function (ex) { if (ex && ex.message) err.textContent = ex.message; btn.disabled = false; lbl.textContent = 'Sign in with Google'; });
+    },
+    // the data layer signed out (another suite tab, or 8 hours without use): back to the sign-in page
+    signedOut: function () { if (current !== 'signin') { ARETE.db.afterSignIn = current; location.hash = '#signin'; } }
   };
   // classes in page scripts are written as "class Component extends DCLogic"
   window.DCLogic = DCLogic;
 })();
 </script>
 <script>
-/* Arete data layer: the shared Supabase project and the Paideia sign-in.
-   Same session handling as Telos, TaeSylla and Ergon: sessionStorage, plus one
-   shared key ('paideia_session') so signing in once carries over in the same tab. */
+/* The Paideia Gateway's query engine (copy of Telos/lib/telos-query.js, "export" removed): Arete answers
+   rest() reads in the browser from whole tables it fetched once, with the same rules the gateway uses.
+   Copied 2026-12-04; when that file changes, copy it again. */
+window.TELOS_QUERY = (function () {
+// ============================================================================
+// telos-query.js — the subset of PostgREST query syntax Telos actually uses,
+// evaluated over plain arrays of rows.
+//
+// The two apps call sbGet(table, 'student_id=eq.42&order=meeting_date.asc')
+// in ~140 places. Rather than rewrite every call site, the Drive data layer
+// keeps that call shape and answers it in memory with this module.
+//
+// Supported (inventory taken 2026-11-26 from both apps):
+//   filters   col=eq.v  col=neq.v  col=in.(a,"b",c)  col=ilike.pat*
+//             col=is.null  col=not.is.null  col=cs.{a,b}  gt/gte/lt/lte
+//   modifiers select=a,b,c   order=a.asc,b.desc   limit=n   offset=n
+// Not supported on purpose: embedded selects, or=/and= trees. Neither is used;
+// parseQuery throws on them so a future call site fails loudly, not silently.
+//
+// Pure module: no DOM, no network. Tested by telos-query.test.mjs under Node.
+// ============================================================================
+
+const MODIFIERS = new Set(['select', 'order', 'limit', 'offset', 'on_conflict']);
+
+/** Split a PostgREST list body `a,"b,c",d` respecting double quotes. */
+function splitList(body) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === '"') { quoted = !quoted; continue; }
+    if (ch === ',' && !quoted) { out.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  if (cur !== '' || body.endsWith(',')) out.push(cur);
+  return out.map(s => s.trim());
+}
+
+function decode(s) {
+  try { return decodeURIComponent(s.replace(/\+/g, '%20')); } catch { return s; }
+}
+
+/** Parse 'a=eq.1&order=x.desc' into { filters, select, order, limit, offset }. */
+function parseQuery(params = '') {
+  const q = { filters: [], select: null, order: [], limit: null, offset: 0, onConflict: null };
+  const raw = String(params).replace(/^\?/, '');
+  if (!raw) return q;
+  for (const part of raw.split('&')) {
+    if (!part) continue;
+    const eq = part.indexOf('=');
+    if (eq < 0) throw new Error(`telos-query: malformed parameter "${part}"`);
+    const key = decode(part.slice(0, eq));
+    const val = decode(part.slice(eq + 1));
+    if (key === 'or' || key === 'and') throw new Error('telos-query: or/and trees are not supported');
+    if (MODIFIERS.has(key)) {
+      if (key === 'select') {
+        if (val.includes('(')) throw new Error('telos-query: embedded selects are not supported');
+        q.select = val === '*' ? null : val.split(',').map(s => s.trim()).filter(Boolean);
+      } else if (key === 'order') {
+        q.order = val.split(',').filter(Boolean).map(term => {
+          const [col, ...mods] = term.split('.');
+          return {
+            col,
+            desc: mods.includes('desc'),
+            nullsFirst: mods.includes('nullsfirst') ? true : mods.includes('nullslast') ? false : null,
+          };
+        });
+      } else if (key === 'limit') q.limit = Number(val);
+      else if (key === 'offset') q.offset = Number(val);
+      else if (key === 'on_conflict') q.onConflict = val.split(',').map(s => s.trim());
+      continue;
+    }
+    let negate = false, rest = val;
+    if (rest.startsWith('not.')) { negate = true; rest = rest.slice(4); }
+    const dot = rest.indexOf('.');
+    if (dot < 0) throw new Error(`telos-query: no operator in "${part}"`);
+    const op = rest.slice(0, dot);
+    let arg = rest.slice(dot + 1);
+    let value;
+    switch (op) {
+      case 'eq': case 'neq': case 'gt': case 'gte': case 'lt': case 'lte':
+      case 'like': case 'ilike':
+        value = arg; break;
+      case 'is':
+        value = arg === 'null' ? null : arg === 'true' ? true : arg === 'false' ? false : arg; break;
+      case 'in':
+        if (!arg.startsWith('(') || !arg.endsWith(')')) throw new Error(`telos-query: bad in() list "${arg}"`);
+        value = splitList(arg.slice(1, -1)); break;
+      case 'cs': case 'cd': case 'ov':
+        if (arg.startsWith('[')) value = JSON.parse(arg).map(String);
+        else if (arg.startsWith('{') && arg.endsWith('}')) value = splitList(arg.slice(1, -1));
+        else throw new Error(`telos-query: bad array literal "${arg}"`);
+        break;
+      default:
+        throw new Error(`telos-query: operator "${op}" is not supported`);
+    }
+    q.filters.push({ col: key, op, value, negate });
+  }
+  return q;
+}
+
+/** Compare a stored value with a query string the way Postgres would for our column types. */
+function cmpScalar(stored, text) {
+  if (stored === null || stored === undefined) return null;
+  if (typeof stored === 'number') return stored - Number(text);
+  if (typeof stored === 'boolean') return (stored === (text === 'true')) ? 0 : 1;
+  const s = String(stored);
+  return s < text ? -1 : s > text ? 1 : 0;
+}
+
+function likeToRegex(pattern, insensitive) {
+  const esc = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/[*%]/g, '.*').replace(/_/g, '.');
+  return new RegExp(`^${esc}$`, insensitive ? 'is' : 's');
+}
+
+function asArray(v) {
+  if (Array.isArray(v)) return v.map(String);
+  if (v === null || v === undefined) return [];
+  return [String(v)];
+}
+
+function testFilter(row, f) {
+  const v = row[f.col];
+  let ok;
+  switch (f.op) {
+    case 'eq':  ok = cmpScalar(v, f.value) === 0; break;
+    case 'neq': ok = v !== null && v !== undefined && cmpScalar(v, f.value) !== 0; break;
+    case 'gt':  { const c = cmpScalar(v, f.value); ok = c !== null && c > 0; break; }
+    case 'gte': { const c = cmpScalar(v, f.value); ok = c !== null && c >= 0; break; }
+    case 'lt':  { const c = cmpScalar(v, f.value); ok = c !== null && c < 0; break; }
+    case 'lte': { const c = cmpScalar(v, f.value); ok = c !== null && c <= 0; break; }
+    case 'like':  ok = v != null && likeToRegex(f.value, false).test(String(v)); break;
+    case 'ilike': ok = v != null && likeToRegex(f.value, true).test(String(v)); break;
+    case 'is':  ok = f.value === null ? (v === null || v === undefined) : v === f.value; break;
+    case 'in':  ok = v !== null && v !== undefined && f.value.some(x => cmpScalar(v, x) === 0); break;
+    case 'cs':  { const have = asArray(v); ok = f.value.every(x => have.includes(x)); break; }
+    case 'cd':  { const have = asArray(v); ok = have.every(x => f.value.includes(x)); break; }
+    case 'ov':  { const have = asArray(v); ok = have.some(x => f.value.includes(x)); break; }
+    default: ok = false;
+  }
+  return f.negate ? !ok : ok;
+}
+
+/** Rows matching every filter. */
+function filterRows(rows, filters) {
+  if (!filters.length) return rows.slice();
+  return rows.filter(r => filters.every(f => testFilter(r, f)));
+}
+
+function orderRows(rows, order) {
+  if (!order.length) return rows;
+  return rows.slice().sort((a, b) => {
+    for (const o of order) {
+      const x = a[o.col], y = b[o.col];
+      const xn = x === null || x === undefined, yn = y === null || y === undefined;
+      if (xn || yn) {
+        if (xn && yn) continue;
+        // Postgres default: NULLS LAST for ASC, NULLS FIRST for DESC.
+        const nullsFirst = o.nullsFirst ?? o.desc;
+        return (xn ? -1 : 1) * (nullsFirst ? 1 : -1);
+      }
+      let c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0;
+      if (c !== 0) return o.desc ? -c : c;
+    }
+    return 0;
+  });
+}
+
+function project(rows, select) {
+  if (!select) return rows.map(r => ({ ...r }));
+  return rows.map(r => {
+    const o = {};
+    for (const c of select) o[c] = r[c] === undefined ? null : r[c];
+    return o;
+  });
+}
+
+/** Full read: filter → order → offset/limit → select. Returns new objects. */
+function runQuery(rows, params) {
+  const q = typeof params === 'string' ? parseQuery(params) : params;
+  let out = orderRows(filterRows(rows, q.filters), q.order);
+  if (q.offset) out = out.slice(q.offset);
+  if (q.limit !== null && !Number.isNaN(q.limit)) out = out.slice(0, q.limit);
+  return project(out, q.select);
+}
+
+/** Equality key used by PATCH/DELETE (col=eq.val) — compares as text, like the URL did. */
+function matches(row, col, val) {
+  const v = row[col];
+  return v !== null && v !== undefined && String(v) === String(val);
+}
+
+return { parseQuery: parseQuery, runQuery: runQuery };
+})();
+</script>
+<script>
+/* Arete data layer: the Paideia Gateway (Apps Script) over the "Arete Data" and "Paideia Data"
+   spreadsheets, and the suite's Google sign-in (Firebase Auth, project telos-494207).
+   No database key sits in this page: every read and write goes through the gateway, which checks
+   the Google sign-in and each table's access rules (C:\paideia\gateway\src\33_arete.js).
+   The pages keep calling rest('table?filters') / post / patch / rpc as they did with Supabase;
+   the few PostgREST features the gateway does not have (embedded selects, the class-roster view)
+   are answered here. Firebase keeps the sign-in in this browser, so the other suite apps on
+   paideia.web.app open signed in; 8 hours without use in any suite tab signs you out. */
 (function () {
   'use strict';
-  var URL = 'https://ecktuualyuvctixlkjve.supabase.co';
-  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVja3R1dWFseXV2Y3RpeGxranZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxOTczOTgsImV4cCI6MjA5MDc3MzM5OH0.EauKNa2US2VQ4dTdCzx0DBZXlw4OR-CQnlMRuulYfB8';
-  var SESSION_KEY = 'arete_session', SUITE_KEY = 'paideia_session';
-  var SUITE_KEYS = ['paideia_session', 'telos_faculty_session', 'telos_student_session', 'taesylla_session', 'ergon_session', 'arete_session', 'paideia_gcal'];
-  var user = null, refreshing = null;
+  var FIREBASE_CONFIG = { apiKey: 'AIzaSyASF5XZK-0s6Qg0nJQPrfJgDBrJhN0gDh0', authDomain: 'telos-494207.firebaseapp.com', projectId: 'telos-494207', appId: '1:290444850759:web:912b6f2d51bafd5cd6e362', messagingSenderId: '290444850759' };
+  var ALLOWED_DOMAIN = 'taejae.ac.kr';
+  var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbx63GSj_76dQUEvw1b9iW1lOpw2vW4X1yZvm_aGnxrz2bUSYC2C8lp1W3K19PT7b6u1/exec';
+  var FB_VER = '10.14.1', auth = null, fb = null, fbUser = null, fbReady = null;
 
-  function save() { try { var v = JSON.stringify(user); sessionStorage.setItem(SESSION_KEY, v); sessionStorage.setItem(SUITE_KEY, v); } catch (e) {} }
-  function clear() { try { SUITE_KEYS.forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) {} }
-  function newest() {
-    return [SESSION_KEY, SUITE_KEY].map(function (k) { try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } })
-      .filter(function (x) { return x && x.access_token; }).sort(function (a, b) { return (b.expires_at || 0) - (a.expires_at || 0); })[0] || null;
+  // Reads are tried twice (Apps Script now and then drops an answer under load); writes once,
+  // so a lost answer never saves the same thing twice.
+  var READ_OPS = ['me', 'get', 'batch'];
+  function gw(op, body) {
+    var send = function (idToken, tries) {
+      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken;
+      return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
+        .then(function (r) { if (!r.ok) throw new Error('The Arete server did not answer. Check your connection and try again.'); return r.json(); })
+        .catch(function (ex) {
+          if (tries > 1) return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return send(idToken, tries - 1); });
+          throw new Error(/did not answer/.test(ex && ex.message) ? ex.message : 'The Arete server could not be reached. Please try again in a moment.');
+        })
+        .then(function (res) {
+          if (res.ok) return res.data;
+          var e = new Error((res.status ? res.status + ' ' : '') + (res.message || 'Request failed')); e.status = res.status;
+          if (res.status === 401 && fbUser) { db.signOut(); if (window.ARETE && ARETE.signedOut) ARETE.signedOut(); }
+          throw e;
+        });
+    };
+    var tries = READ_OPS.indexOf(op) >= 0 ? 2 : 1;
+    return fbUser ? fbUser.getIdToken().then(function (t) { return send(t, tries); }) : send(null, tries);
   }
-  // access tokens last about an hour: renew with the refresh token when one is nearly out
-  function fresh() {
-    if (!user || !user.access_token) return Promise.resolve(false);
-    if (user.expires_at && user.expires_at * 1000 - Date.now() > 60000) return Promise.resolve(true);
-    if (!user.refresh_token) return Promise.resolve(false);
-    if (!refreshing) refreshing = fetch(URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: user.refresh_token }) })
-      .then(function (r) { if (!r.ok) throw new Error('refresh failed'); return r.json(); })
-      .then(function (j) { user = j; save(); return true; })
-      .catch(function () { return false; })
-      .then(function (ok) { refreshing = null; return ok; });
-    return refreshing;
+
+  // ── 8 hours without use signs you out, in every tab of the suite (same key as Ergon) ──
+  var IDLE_MS = 8 * 3600 * 1000, LAST_KEY = 'paideia_last_active', lastTouch = 0;
+  function lastActive() { try { return Number(localStorage.getItem(LAST_KEY)) || 0; } catch (e) { return 0; } }
+  function touch(force) { var t = Date.now(); if (!force && t - lastTouch < 60000) return; lastTouch = t; try { localStorage.setItem(LAST_KEY, String(t)); } catch (e) {} }
+  function idleTooLong() { var a = lastActive(); return !!a && Date.now() - a > IDLE_MS; }
+  ['pointerdown', 'keydown', 'scroll'].forEach(function (ev) { window.addEventListener(ev, function () { if (fbUser) touch(); }, { passive: true }); });
+  function checkIdle() { if (fbUser && idleTooLong()) { db.signOut(); if (window.ARETE && ARETE.signedOut) ARETE.signedOut(); } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkIdle(); });
+  setInterval(checkIdle, 60000);
+
+  // Firebase, loaded once; resolves with the kept sign-in (or null)
+  function loadFirebase() {
+    if (fbReady) return fbReady;
+    fbReady = Promise.all([import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app.js'), import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth.js')])
+      .then(function (m) { fb = m[1]; auth = fb.getAuth(m[0].initializeApp(FIREBASE_CONFIG)); return fb.setPersistence(auth, fb.browserLocalPersistence); })
+      .then(function () {
+        return new Promise(function (res) {
+          var first = true;
+          fb.onAuthStateChanged(auth, function (u) {
+            if (first) { first = false; res(u); return; }
+            // later changes come from other suite tabs: signed out there → signed out here
+            if (!u && fbUser) { fbUser = null; db.me = null; db.cache = {}; if (window.ARETE && ARETE.signedOut) ARETE.signedOut(); }
+          });
+        });
+      });
+    return fbReady;
   }
-  function headers() { return { apikey: KEY, Authorization: 'Bearer ' + user.access_token, 'Content-Type': 'application/json' }; }
+
+  // who is signed in: the gateway checks the token; name, programs and chair from faculty_profiles
+  function enter(user) {
+    fbUser = user;
+    held = {};
+    // one round trip: who you are, and every table Arete reads
+    var me = read({ op: 'me' });
+    prefetch();
+    return me.then(function (me) {
+      var email = String(me.email || user.email || '').toLowerCase();
+      return get('faculty_profiles', 'email=eq.' + encodeURIComponent(email) + '&select=name_en,email,program,is_chair').then(function (rows) {
+        var p = rows[0];
+        db.me = { email: email, name: (p && p.name_en) || me.name || email.split('@')[0], isFaculty: !!p, isChair: !!(p && p.is_chair), program: (p && p.program) || [], owner: !!me.owner };
+      });
+    });
+  }
+
+  // ── PostgREST paths answered by the gateway ──
+  function splitTop(s) {   // "a,b(c,d),e" → ["a", "b(c,d)", "e"]
+    var out = [], cur = '', depth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '(') depth++; else if (ch === ')') depth--;
+      if (ch === ',' && !depth) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  // the embedded selects the pages use: parent table > child → how the rows join
+  var REL = {
+    'course_offerings>courses':             { local: 'course_base_id', remote: 'course_id', one: true },
+    'course_offerings>outcome_checkpoints': { local: 'offering_id', remote: 'offering_id' },
+    'course_offerings>outcome_rubrics':     { local: 'offering_id', remote: 'offering_id' },
+    'outcome_curriculum_map>outcome_plos':  { local: 'plo_id', remote: 'plo_id', one: true }
+  };
+  var quoteList = function (vals) { return 'in.(' + vals.map(function (v) { return '"' + String(v).replace(/"/g, '') + '"'; }).join(',') + ')'; };
+  // Reads that start together go to the gateway as one 'batch' (up to 30 per round trip): a page that
+  // asks for 100 things at once then waits a few round trips, not 100 turns at Apps Script.
+  var BATCH_RPC = ['outcome_my_programs', 'outcome_can_set_standard', 'arete_class_roster'];
+  var queue = [], timer = null;
+  function flush() {
+    timer = null;
+    while (queue.length) {
+      var part = queue.splice(0, 30);
+      (function (part) {
+        if (part.length === 1) { var p = part[0]; gw(p.req.op, p.req).then(p.ok, p.fail); return; }
+        gw('batch', { reqs: part.map(function (p) { return p.req; }) }).then(function (res) {
+          res.forEach(function (r, i) {
+            if (r.ok) part[i].ok(r.data);
+            else { var e = new Error((r.status ? r.status + ' ' : '') + (r.message || 'Request failed')); e.status = r.status; part[i].fail(e); }
+          });
+        }, function (e) { part.forEach(function (p) { p.fail(e); }); });
+      })(part);
+    }
+  }
+  function read(req) {
+    return new Promise(function (ok, fail) {
+      queue.push({ req: req, ok: ok, fail: fail });
+      if (queue.length >= 30) { clearTimeout(timer); flush(); } else if (!timer) timer = setTimeout(flush, 15);
+    });
+  }
+  // ── Whole tables, fetched once and queried here ──
+  // A page asks for many slices of the same tables, one after another (my courses → their checkpoints →
+  // their ratings …). Through Apps Script every step is 2–3 s, so instead every table Arete reads comes
+  // down in one batch at sign-in (only the rows this person may see: the gateway applies the same rules),
+  // and rest() answers from it with the gateway's own query engine. A table is fetched again after 5
+  // minutes, and right after Arete writes to it.
+  var TABLES = ['course_offerings', 'courses', 'faculty_profiles', 'programs', 'students', 'student_course_history',
+    'student_requirement_courses', 'requirement_items', 'course_assessments',
+    'outcome_rubrics', 'outcome_rubric_criteria', 'outcome_clos', 'outcome_clo_plo_map', 'outcome_criterion_clo_map',
+    'outcome_curriculum_map', 'outcome_plos', 'outcome_ilos', 'outcome_plo_ilo_map',
+    'outcome_checkpoints', 'outcome_checkpoint_criteria', 'outcome_checkpoint_items', 'outcome_ratings',
+    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles'];
+  var TABLE_TTL = 5 * 60 * 1000, held = {};
+  function table(name) {
+    var h = held[name];
+    if (h && Date.now() - h.at < TABLE_TTL) return h.rows;
+    h = held[name] = { at: Date.now(), rows: read({ op: 'get', table: name, params: '' }) };
+    h.rows.catch(function () { if (held[name] === h) delete held[name]; });   // a failed read is tried again next time
+    return h.rows;
+  }
+  function forget(name) { delete held[name]; }
+  function prefetch() { TABLES.forEach(table); }   // called together, so they go as one batch
+  var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
+  function get(name, params) {
+    if (TABLES.indexOf(name) < 0) return read({ op: 'get', table: name, params: params });
+    return table(name).then(function (rows) { return clone(window.TELOS_QUERY.runQuery(rows, params || '')); });
+  }
+
+  // ergon_v_class_roster (a view in Supabase): who is registered in each offering, from the held tables.
+  // Same rule as the gateway's arete_class_roster: faculty only.
+  function termCode(semester, year) {
+    var y = parseInt(year, 10); if (isNaN(y)) return null;
+    return semester === 'Fall' ? y + '-1' : semester === 'Spring' ? (y - 1) + '-2' : null;
+  }
+  function roster(params) {
+    var offs = null, no = null;
+    params.forEach(function (p) {
+      var m = p.match(/^offering_id=(eq|in)\.\(?([^)]*)\)?$/), n = p.match(/^student_no=eq\.(.*)$/);
+      if (m) offs = m[2].split(',').map(function (x) { return String(x).replace(/"/g, ''); });
+      if (n) no = decodeURIComponent(n[1]);
+    });
+    if (!(db.me && db.me.isFaculty)) return Promise.resolve([]);
+    return Promise.all([table('course_offerings'), table('student_course_history'), table('students')]).then(function (a) {
+      var students = {}; a[2].forEach(function (s) { students[String(s.id)] = s; });
+      var hist = a[1].filter(function (h) { return (h.source === 'registered' || h.source === 'graded') && (no == null || String(h.student_id) === no); });
+      var out = [], seen = {};
+      a[0].forEach(function (o) {
+        if (offs && offs.indexOf(String(o.offering_id)) < 0) return;
+        var term = termCode(o.semester, o.year), sec = (o.section == null || String(o.section).trim() === '') ? '01' : ('0' + String(o.section)).slice(-2);
+        var ids = [o.course_id, o.course_base_id || o.course_id];
+        hist.forEach(function (h) {
+          if (ids.indexOf(h.course_id) < 0 || h.term !== term || String(h.section) !== sec) return;
+          var s = students[String(h.student_id)], k = o.offering_id + '|' + h.student_id;
+          if (!s || seen[k]) return;
+          seen[k] = true;
+          out.push({ offering_id: o.offering_id, student_no: String(s.id), name_en: s.name_en });
+        });
+      });
+      return out.sort(function (x, y) { return String(x.name_en).localeCompare(String(y.name_en)); });
+    });
+  }
+
+  // The two role checks the pages ask on every load, answered from the held tables with the same rules as
+  // the gateway's outcome_my_programs / outcome_can_set_standard (33_arete.js). They only decide what the
+  // page offers; the gateway checks again when anything is saved.
+  var LOCAL_RPC = {
+    outcome_my_programs: function () {
+      var mine = (db.me && db.me.program) || [];
+      return table('programs').then(function (ps) {
+        return ps.filter(function (p) { return mine.indexOf(p.name) >= 0; })
+          .sort(function (x, y) { return mine.indexOf(x.name) - mine.indexOf(y.name); })
+          .map(function (p) { return { code: p.code, name: p.name, is_chair: !!db.me.isChair }; });
+      });
+    },
+    outcome_can_set_standard: function (a) {
+      if (!db.me) return Promise.resolve(false);
+      return Promise.all([table('outcome_roles').catch(function () { return []; }), table('programs')]).then(function (x) {
+        var role = function (r, s) { return x[0].some(function (k) { return String(k.email).toLowerCase() === db.me.email && k.role === r && (s === undefined || k.scope === s); }); };
+        var admin = db.me.owner || role('assessment_admin');
+        if (a.p_scope === 'institution') return role('assessment_admin') || role('ir') || !!db.me.owner;
+        var chair = role('program_chair', a.p_scope) || (db.me.isChair && x[1].some(function (p) { return p.code === a.p_scope && (db.me.program || []).indexOf(p.name) >= 0; }));
+        return chair || admin;
+      });
+    }
+  };
+
   function rest(path) {
-    return fresh().then(function () { return fetch(URL + '/rest/v1/' + path, { headers: headers() }); })
-      .then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(r.status + ' ' + t); }); });
-  }
-  function loadProfile() {
-    var email = String(user.user && user.user.email || '').toLowerCase();
-    return rest('faculty_profiles?email=eq.' + encodeURIComponent(email) + '&select=name_en,email,program,is_chair').then(function (rows) {
-      var p = rows[0];
-      db.me = { email: email, name: (p && p.name_en) || email.split('@')[0], isFaculty: !!p, isChair: !!(p && p.is_chair), program: (p && p.program) || [] };
-    }, function () { db.me = { email: email, name: email.split('@')[0], isFaculty: false, isChair: false, program: [] }; });
+    var q = path.indexOf('?'), table = q < 0 ? path : path.slice(0, q), params = q < 0 ? [] : path.slice(q + 1).split('&').filter(Boolean);
+    if (table === 'ergon_v_class_roster') return roster(params);
+    var sel = null, embeds = [], childFilters = {}, base = [];
+    params.forEach(function (p) {
+      var eq = p.indexOf('='), key = decodeURIComponent(p.slice(0, eq));
+      if (key === 'select') { sel = decodeURIComponent(p.slice(eq + 1)); return; }
+      var dot = key.indexOf('.');
+      if (dot > 0 && REL[table + '>' + key.slice(0, dot)]) { (childFilters[key.slice(0, dot)] = childFilters[key.slice(0, dot)] || []).push(key.slice(dot + 1) + p.slice(eq)); return; }
+      base.push(p);
+    });
+    if (sel === null || sel.indexOf('(') < 0) return get(table, params.join('&'));
+    var cols = [];
+    splitTop(sel).forEach(function (tok) {
+      var m = tok.match(/^([a-z_0-9]+)(!inner)?\((.*)\)$/);
+      if (!m) { cols.push(tok); return; }
+      var rel = REL[table + '>' + m[1]];
+      if (!rel) throw new Error('Arete: no join from ' + table + ' to ' + m[1]);
+      embeds.push({ name: m[1], inner: !!m[2], cols: m[3], rel: rel });
+      if (cols.indexOf(rel.local) < 0) cols.push(rel.local);
+    });
+    return get(table, base.concat('select=' + cols.join(',')).join('&')).then(function (rows) {
+      return Promise.all(embeds.map(function (e) {
+        var keys = Array.from(new Set(rows.map(function (r) { return r[e.rel.local]; }).filter(function (v) { return v != null; })));
+        if (!keys.length) return [];
+        var ccols = e.cols === '*' ? '*' : splitTop(e.cols).concat(e.cols.split(',').indexOf(e.rel.remote) < 0 ? [e.rel.remote] : []).join(',');
+        return get(e.name, [e.rel.remote + '=' + quoteList(keys), 'select=' + ccols].concat(childFilters[e.name] || []).join('&'));
+      })).then(function (kids) {
+        embeds.forEach(function (e, i) {
+          var by = {};
+          kids[i].forEach(function (k) { (by[String(k[e.rel.remote])] = by[String(k[e.rel.remote])] || []).push(k); });
+          rows.forEach(function (r) { var hit = by[String(r[e.rel.local])] || []; r[e.name] = e.rel.one ? (hit[0] || null) : hit; });
+          if (e.inner) rows = rows.filter(function (r) { return e.rel.one ? r[e.name] : r[e.name].length; });
+        });
+        return rows;
+      });
+    });
   }
 
   var db = {
     me: null, afterSignIn: null, cache: {},
-    signedIn: function () { return !!(user && user.access_token && db.me); },
+    signedIn: function () { return !!(fbUser && db.me); },
     restore: function () {
-      var s = newest();
-      if (!s) return Promise.resolve();
-      user = s; save();
-      return fresh().then(function (ok) { if (ok) return loadProfile(); user = null; clear(); });
+      return loadFirebase().then(function (u) {
+        if (!u) return;
+        if (idleTooLong()) return fb.signOut(auth);
+        touch(true);
+        return enter(u).catch(function (ex) { console.warn('Arete: sign-in not restored -', ex && ex.message); fbUser = null; db.me = null; });
+      }, function (ex) { console.warn('Arete: sign-in did not load -', ex && ex.message); });
     },
-    signIn: function (email, password) {
-      return fetch(URL + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: password }) })
-        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error_description || d.msg || 'Sign-in failed'); return d; }); })
-        .then(function (d) { user = d; save(); return loadProfile(); });
+    signIn: function () {
+      return loadFirebase().then(function () {
+        var p = new fb.GoogleAuthProvider(); p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
+        return fb.signInWithPopup(auth, p);
+      }).then(function (r) {
+        var email = String(r.user.email || '').toLowerCase();
+        if (email.slice(-(ALLOWED_DOMAIN.length + 1)) !== '@' + ALLOWED_DOMAIN) {
+          return fb.signOut(auth).then(function () { throw new Error('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + email + ').'); });
+        }
+        touch(true);
+        return enter(r.user).catch(function (ex) { fbUser = null; db.me = null; return fb.signOut(auth).then(function () { throw ex; }); });
+      }, function (ex) {
+        if (ex && ex.code === 'auth/popup-closed-by-user') throw new Error('');
+        throw new Error((ex && ex.message) || 'Sign-in failed');
+      });
     },
-    signOut: function () { user = null; db.me = null; db.cache = {}; clear(); },
+    signOut: function () { fbUser = null; db.me = null; db.cache = {}; held = {}; if (fb && auth) fb.signOut(auth); },
     rest: rest,
-    // writes: insert rows (returns them) and call a database function
+    // writes: insert rows (returns them), update rows matching one column, call a gateway function.
+    // Each drops the held copy of what it changed, so the next read fetches it again.
     post: function (table, body) {
-      return fresh().then(function () { return fetch(URL + '/rest/v1/' + table, { method: 'POST', headers: Object.assign(headers(), { Prefer: 'return=representation' }), body: JSON.stringify(body) }); })
-        .then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(r.status + ' ' + t); }); });
+      return gw('insert', { table: table, rows: Array.isArray(body) ? body : [body] }).then(function (r) { forget(table); return r; }, function (e) { forget(table); throw e; });
     },
     patch: function (path, body) {
-      return fresh().then(function () { return fetch(URL + '/rest/v1/' + path, { method: 'PATCH', headers: Object.assign(headers(), { Prefer: 'return=representation' }), body: JSON.stringify(body) }); })
-        .then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(r.status + ' ' + t); }); });
+      var m = path.match(/^([a-z_0-9]+)\?([a-z_0-9]+)=eq\.([^&]+)$/);
+      if (!m) return Promise.reject(new Error('Arete: patch needs table?column=eq.value (' + path + ')'));
+      return gw('patch', { table: m[1], col: m[2], val: decodeURIComponent(m[3]), patch: body }).then(function (r) { forget(m[1]); return r; }, function (e) { forget(m[1]); throw e; });
     },
     rpc: function (name, body) {
-      return fresh().then(function () { return fetch(URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: headers(), body: JSON.stringify(body) }); })
-        .then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(r.status + ' ' + t); }); });
+      var req = { op: 'rpc', fn: name, args: body || {} };
+      if (LOCAL_RPC[name]) return LOCAL_RPC[name](body || {});
+      if (BATCH_RPC.indexOf(name) >= 0) return read(req);
+      // writes (upload, undo) go alone, then the ratings are read again
+      var done = function () { forget('outcome_ratings'); forget('outcome_rating_history'); };
+      return gw('rpc', req).then(function (r) { done(); return r; }, function (e) { done(); throw e; });
     },
     // ExcelJS (formatting, dropdowns), loaded only when a workbook is written
     exceljs: function () {
@@ -380,7 +806,9 @@ body{margin:0;background:#FFFFFF}
       });
     },
     // ids for an in.(...) filter; an empty list matches nothing
-    inList: function (ids) { return ids.length ? 'in.(' + ids.join(',') + ')' : 'in.(-1)'; }
+    inList: function (ids) { return ids.length ? 'in.(' + ids.join(',') + ')' : 'in.(-1)'; },
+    // for tests: the join logic without the network
+    _rest: rest, _gw: gw
   };
   window.ARETE_DB = db;
 })();
