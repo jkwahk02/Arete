@@ -12,24 +12,26 @@
 <style>
 body{margin:0;background:#FFFFFF}
 /* sign-in screen (app shell, not an artboard) */
-.si{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 16px;box-sizing:border-box;background:#F3F2EF;font-family:Inter,system-ui,sans-serif;color:#111111}
-.si-card{width:100%;max-width:400px;background:#FFFFFF;box-shadow:0 0 0 1px #E6E6E6}
+.si{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 16px;box-sizing:border-box;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#111111}
+.si-card{width:100%;max-width:420px;background:#FFFFFF;box-shadow:0 0 0 1px #D8D8D8}
 .si-h{padding:32px 32px 20px;border-bottom:1px solid #E6E6E6}
 .si-brand{display:flex;align-items:center;gap:12px;font-family:Marcellus,Georgia,serif;font-size:25px;letter-spacing:.06em}
-.si-h h1{margin:18px 0 0;font-weight:300;font-size:28px;letter-spacing:-0.01em}
+.si-h h1{margin:18px 0 0;font-weight:300;font-size:28px;letter-spacing:-0.01em;line-height:1.2;text-wrap:balance}
+.si-brand .kw{font-size:16px;letter-spacing:.03em;color:#6B6B6B}.si-brand .kw::before{content:'· '}
 .si-h p{margin:6px 0 0;color:#6B6B6B;font-size:14px;line-height:1.5}
-.si-f{padding:24px 32px 32px;display:flex;flex-direction:column;gap:16px}
+.si-f{padding:24px 32px 32px;display:flex;flex-direction:column;gap:12px}
 .si-f label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#6B6B6B}
 .si-f input{min-height:46px;padding:0 12px;border:1px solid #E6E6E6;background:#FFFFFF;font:inherit;font-size:16px;color:#111111;box-sizing:border-box}
 .si-f input:focus{outline:2px solid #502579;outline-offset:-1px}
 .si-f button{min-height:46px;border:none;background:#502579;color:#FFFFFF;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
-.si-note{margin:0;font-size:12px;color:#6B6B6B}
+.si-note{margin:0;font-size:13px;color:#6B6B6B}
 .si-err{margin:0;min-height:18px;font-size:13px;color:#B42318}
 .si-f button[disabled]{opacity:.6;cursor:default}
 /* Google button as in Ergon: white, outlined, the G logo */
-.si-f .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid #E6E6E6;background:#FFFFFF;color:#111111}
+.si-f .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid #D8D8D8;background:#FFFFFF;color:#111111}
 .si-f .gbtn:hover{border-color:#111111}
-.si-by{margin:0;max-width:400px;text-align:center;font-size:12px;line-height:1.6;color:#6B6B6B}
+.si-by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
+.si-by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 </style>
 <style>
 /* loading screen: a slim stepped progress bar, the current step, and a shimmer of the page to come */
@@ -108,18 +110,17 @@ body{margin:0;background:#FFFFFF}
 <main class="si">
 <div class="si-card">
 <div class="si-h">
-<div class="si-brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 76 76"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg>Arete Pro</div>
-<h1>Sign in</h1>
-<p>Sign in with your Taejae Google account</p>
+<div class="si-brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 76 76"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg>Arete <span class="kw">Pro</span></div>
+<h1>Sign in with your Taejae account</h1>
 </div>
 <form class="si-f" id="si-form" onsubmit="ARETE.submitSignIn(event)">
 <button type="submit" class="gbtn" id="si-go"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>
-<p class="si-note">Use your @taejae.ac.kr account.</p>
+<p class="si-note">Use your @taejae.ac.kr Google account.</p>
 <p class="si-err" id="si-err" role="alert"></p>
 <p class="si-note" id="si-guest" hidden>Invited to an Ergon showroom? <a href="/ergon/">Open Ergon</a></p>
 </form>
 </div>
-<p class="si-by">Arete · Taejae University<br>Created by Jiyoung Kwahk, Ph.D. · © <span class="si-yr">2026</span> Jiyoung Kwahk. All rights reserved.</p>
+<p class="si-by"><a href="/">← Paideia</a><br>Created by Jiyoung Kwahk, Ph.D. · © <span class="si-yr">2026</span> Jiyoung Kwahk. All rights reserved.</p>
 </main>
 </template>
 
