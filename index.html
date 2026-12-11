@@ -1669,9 +1669,13 @@ button{font-family:inherit;cursor:pointer}
     start: function () {
       window.addEventListener('hashchange', route);
       // while the sign-in is restored, show the loader rather than a blank page
+      ARETE.boot();
+      ARETE.db.restore().then(route);
+    },
+    // the loader that stands in for the page while the sign-in is restored or, after the Google window closes, completed
+    boot: function () {
       document.getElementById('app').innerHTML = '<div class="ld boot" role="status" aria-live="polite"><div class="ld-top"><span class="ld-step">Opening Arete…</span></div>' +
         '<div class="ld-track"><span class="ld-fill" style="width: 30%"></span></div><div class="ld-sk" aria-hidden="true"><span class="band"></span><span style="width: 90%"></span><span style="width: 80%"></span><span style="width: 86%"></span></div></div>';
-      ARETE.db.restore().then(route);
     },
     // demo mode: student names become aliases (S1, S2 …, the same alias everywhere in this
     // session) and student numbers are hidden on screen. Files keep the numbers, which Import needs.
@@ -1697,10 +1701,16 @@ button{font-family:inherit;cursor:pointer}
       var err = document.getElementById('si-err'), btn = document.getElementById('si-go');
       var lbl = btn.querySelector('span') || btn;
       btn.disabled = true; lbl.textContent = 'Signing in…'; err.textContent = '';
-      ARETE.db.signIn().then(function () {
+      // once the Google window closes, the loader replaces the card (12-10): the card left in view while the
+      // gateway answered looked as if it wanted another click
+      ARETE.db.signIn(ARETE.boot).then(function () {
         var to = ARETE.db.afterSignIn || 'home'; ARETE.db.afterSignIn = null;
         if (location.hash === '#' + to) route(); else location.hash = '#' + to;
-      }, function (ex) { if (ex && ex.message) err.textContent = ex.message; btn.disabled = false; lbl.textContent = 'Sign in with Google'; });
+      }, function (ex) {
+        if (!document.getElementById('si-go')) { draw(); err = document.getElementById('si-err'); }   // the loader was up: the card again
+        else { btn.disabled = false; lbl.textContent = 'Sign in with Google'; }
+        if (ex && ex.message && err) err.textContent = ex.message;
+      });
     },
     // the data layer signed out (another suite tab, or 8 hours without use): back to the sign-in page
     signedOut: function () { if (current !== 'signin') { ARETE.db.afterSignIn = current; location.hash = '#signin'; } }
@@ -2173,7 +2183,8 @@ return { parseQuery: parseQuery, runQuery: runQuery };
         return enter(u).catch(function (ex) { console.warn('Arete: sign-in not restored -', ex && ex.message); fbUser = null; db.me = null; });
       }, function (ex) { console.warn('Arete: sign-in did not load -', ex && ex.message); });
     },
-    signIn: function () {
+    // onPopup: called once the Google window has closed with a Taejae account, before the gateway is asked
+    signIn: function (onPopup) {
       return loadFirebase().then(function () {
         var p = new fb.GoogleAuthProvider(); p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
         return fb.signInWithPopup(auth, p);
@@ -2184,6 +2195,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
           return fb.signOut(auth).then(function () { throw new Error('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + email + ').'); });
         }
         touch(true);
+        if (onPopup) onPopup();
         return enter(r.user).catch(function (ex) { return db.dropAfter(ex).then(function () { throw ex; }); });
       }, function (ex) {
         if (ex && ex.code === 'auth/popup-closed-by-user') throw new Error('');
