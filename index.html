@@ -102,6 +102,15 @@ body{margin:0;background:#FFFFFF}
 .legend-s{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:14px;height:14px;font-size:9px;font-weight:700}
 </style>
 <style id="page-css"></style>
+<style>
+/* phones (12-15): the header is two rows as in Telos, TaeSylla and Ergon: logo, the anonymise button and the
+   avatar on the first, the menu on the second. The name moves into the account menu; the logo is a size smaller. */
+@media (max-width:759px){
+  .top .me-name{display:none !important}
+  .top > a:first-child > span{font-size:20px !important}
+  .top > a:first-child > svg{width:28px !important;height:28px !important}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -525,7 +534,7 @@ body{margin:0;background:#FFFFFF}
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{stu.name}} <span style="font-size: 16px; color: #6B6B6B">{{stu.no}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{stu.meta}}</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 14px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 14px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button></span></div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 90px 240px 1fr">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="padding: 9px 12px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #F0ECF5">{{d.title}}</span><span style="padding: 9px 12px; font-size: 13px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
@@ -1134,8 +1143,9 @@ button{font-family:inherit;cursor:pointer}
 .ilo-b{padding:12px 8px 12px 0;border:none;border-top:1px solid #DCD3E8;text-align:left;color:#111111;min-height:44px;cursor:pointer;font-family:inherit;background:transparent}
 /* Home: welcome, a side menu by role (as in Telos), at a glance, then what needs attention */
 .hm{box-sizing:border-box;width:100%;padding:32px max(clamp(16px,4vw,80px),env(safe-area-inset-right,0px)) 90px max(clamp(16px,4vw,80px),env(safe-area-inset-left,0px))}
-.greet-h{margin:0;font-weight:300;font-size:clamp(30px,3.4vw,46px);letter-spacing:-.02em}
-.greet-s{margin:6px 0 0;font-size:14px;color:#444444}
+/* the Home greeting, the same in every app (12-15): "Welcome, <first name>", then today's date and the term */
+.greet-h{margin:0;font-weight:600;font-size:clamp(28px,2.6vw,36px);letter-spacing:-0.01em;line-height:1.2}
+.greet-s{margin:6px 0 0;font-size:18px;color:#6B6B6B}
 .split{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start;margin-top:26px;border-top:1px solid #E6E6E6}
 .menu{padding:14px 0 24px;border-right:1px solid #E6E6E6;background:#FAF8FC;align-self:stretch}
 .grp{margin:14px 22px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6B6B6B}
@@ -1648,6 +1658,7 @@ button{font-family:inherit;cursor:pointer}
     if (r === 'signout') { ARETE.db.signOut(); location.hash = '#signin'; return; }
     if (r !== 'signin' && !pages[r]) r = 'home';
     if (LIVE[r] && !ARETE.db.signedIn()) { ARETE.db.afterSignIn = r; r = 'signin'; }
+    if (r !== 'signin' && ARETE.db.signedIn() && ARETE.db.me.studentOnly) { location.replace(location.pathname.replace(/[^/]*$/, '') + 'student/'); return; }
     var changed = r !== current;
     current = r;
     var p = pages[r];
@@ -1998,7 +2009,9 @@ return { parseQuery: parseQuery, runQuery: runQuery };
       var email = String(me.email || user.email || '').toLowerCase();
       return get('faculty_profiles', 'email=eq.' + encodeURIComponent(email) + '&select=name_en,email,program,is_chair').then(function (rows) {
         var p = rows[0];
-        db.me = { email: email, name: (p && p.name_en) || me.name || email.split('@')[0], isFaculty: !!p, isChair: !!(p && p.is_chair), program: (p && p.program) || [], owner: !!me.owner };
+        db.me = { email: email, name: (p && p.name_en) || me.name || email.split('@')[0], isFaculty: !!p, isChair: !!(p && p.is_chair), program: (p && p.program) || [], owner: !!me.owner,
+          // Arete for Students (12-15): a student with no faculty profile gets the student pages (student/)
+          student: !!me.student, studentOnly: !!me.student && !p && !me.owner };
       });
     });
   }
@@ -2722,8 +2735,8 @@ class Component extends DCLogic {
     menu.push({ t: 'Institution', items: [item('inst', 'Taejae University', ICON.inst, P.ir ? 'IR' : 'View', P.ir)] });
     const att = R.att.map((a) => Object.assign({ dot: DOT[a.c] }, a));
     return { ready: true, greet: 'Welcome' + (first ? ', ' + first : ''),
-      greetSub: new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' \u00b7 ' + termName + ' \u00b7 ' +
-        ['Professor', P.progs.some((p) => p.is_chair) ? 'Program Chair, ' + P.progs.filter((p) => p.is_chair).map((p) => p.name).join(', ') : P.progs.map((p) => p.name).join(' \u00b7 ')].filter(Boolean).join(' \u00b7 '),
+      // the date and term line every suite Home uses (12-15); the role stays in the account menu
+      greetSub: (() => { const d = new Date(), m = d.getMonth(); return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ' \u00b7 ' + (m >= 7 ? 'Fall ' : m <= 5 ? 'Spring ' : 'Summer ') + d.getFullYear(); })(),
       menu: menu, hl: R.hl, kpi: R.kpi, sk: R.sk, att: att, attN: att.length + (att.length === 1 ? ' item' : ' items'), noAtt: !att.length,
       listT: R.listT, list: R.list, listN: String(R.list.length), noList: R.noList };
   }
@@ -3685,6 +3698,8 @@ class Component extends DCLogic {
         { t: 'Terms', items: [{ s: 'background: repeating-linear-gradient(135deg, #E4E4E4 0 3px, #FFFFFF 3px 7px)', t: 'before measurement began' }, { s: 'border-top: 2px solid #502579', t: 'measurement began' },
           { s: 'background: #F1F1F1; border-radius: 7px', t: 'Telos requirement the course satisfies (reference only)' }] }],
       stu: { name: ARETE.who(s.no, s.name), no: ARETE.sno(s.no),
+        // Arete for Students (12-15): the same page the student sees, opened as faculty (student/?student=)
+        openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no); },
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arete · Sign in</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:#502579;--pt:#F4EFF9;--pl:#EEE9F4;--ink:#111111;--g4:#444444;--g6:#6B6B6B;--g9:#9A9A9A;--ln:#E6E6E6;--ln2:#EEEEEE;--side:#FAF8FC;--pan:#FCFBFD;--panl:#ECE7F2;--leg:#FAFAF8;
+--neg:#C0504D;--mom:#B97A00;--pos:#2E7D5B;--grow:#C0504D;--stride:#2E7D5B;--zoom:#2D8CFF;
+--conv:#8E44AD;--spark:#F2A900;--cheer:#E0457B;--owl:#8B5E3C;--expl:#2C8C99;--sc:var(--owl)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#FFFFFF}
+body{margin:0;color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit;cursor:pointer}
+.lbl{font-size:12px;letter-spacing:.04em;color:var(--g6)}
+/* instructor preview strip: outside the student's screen */
+.prev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(clamp(16px,4vw,80px),0px);background:#2B2B2B;color:#EDEDED;font-size:12px}
+.prev .t{letter-spacing:.04em;color:#BDBDBD}
+.prev .sp{flex:1}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 5px;border:none;background:transparent;font-size:13px;color:#EDEDED;box-shadow:inset 0 0 0 1px #5A5A5A}
+.tg svg{width:24px;height:24px}
+.tg[aria-pressed=true]{background:#FFFFFF;color:var(--ink);box-shadow:none;font-weight:500}
+.vw{display:flex}.vw button{min-height:34px;padding:0 12px;border:none;background:transparent;color:#EDEDED;font-size:13px;box-shadow:inset 0 0 0 1px #5A5A5A}
+.vw button[aria-pressed=true]{background:#FFFFFF;color:var(--ink);box-shadow:none;font-weight:500}
+.vw button:disabled{color:#8A8A8A;cursor:default}
+/* suite header */
+.top{padding:22px clamp(12px,1.6vw,28px);display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:12px;font-family:Marcellus,Georgia,serif;font-size:25px;letter-spacing:.06em;color:var(--ink);text-decoration:none}
+.brand .kw{font-size:16px;letter-spacing:.03em;color:var(--g6)}.brand .kw::before{content:'· '}
+.nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px 26px;font-size:14px}
+.nav a{color:inherit;text-decoration:none;padding-bottom:4px;border-bottom:1px solid transparent;white-space:nowrap}
+.nav a[aria-current=page]{border-bottom-color:var(--p);color:var(--p);font-weight:500}
+.me{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--g4)}
+.me .av{width:32px;height:32px;border-radius:50%;background:var(--pt);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--p);font-size:12px}
+.pill{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:#F3EFF7;color:var(--p);padding:2px 7px;border-radius:20px}
+/* home */
+.hm{width:100%;padding:28px clamp(12px,1.6vw,28px) 64px}
+.greet-h{margin:0;font-weight:600;font-size:clamp(28px,2.6vw,36px);letter-spacing:-0.01em;line-height:1.2}
+[hidden]{display:none!important}
+.sh>.lbl{display:none}
+.legline{font-size:12px;color:var(--g6);margin:8px 0 0}
+.greet-s{margin:6px 0 0;font-size:18px;color:var(--g6)}
+.greet-s .ok{display:inline-flex;align-items:center;gap:6px}
+.split{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start;margin-top:26px;border-top:1px solid var(--ln)}
+.menu{padding:14px 0 24px;border-right:1px solid var(--ln);background:var(--side);align-self:stretch}
+.grp{margin:14px 22px 6px;font-size:11px;letter-spacing:.06em;color:var(--g6)}
+.mi{display:flex;align-items:center;gap:11px;width:calc(100% - 18px);margin:2px 9px;padding:11px 13px;border:none;background:transparent;text-align:left;font-size:14px;color:var(--g4)}
+.mi[aria-current=true]{background:#FFFFFF;color:var(--p);font-weight:600;box-shadow:inset 3px 0 0 var(--p),0 1px 3px rgba(46,22,72,.08)}
+.mi svg{width:20px;height:20px;flex:0 0 20px;opacity:.72}
+.mi[aria-current=true] svg{opacity:1}
+.mi:hover{background:#F1ECF6;color:#111}
+.grp{text-transform:uppercase}
+.mi[aria-disabled=true]{color:var(--g9);cursor:default}
+.mi small{display:block;font-size:12px;color:var(--g6);font-weight:400}
+.mi:not(:has(>span)){flex-direction:column;align-items:flex-start;gap:2px}
+.mi .badge{margin-left:auto;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600;letter-spacing:.03em;color:#fff}
+.hm-body{padding:0 0 0 28px}
+.headline{margin:18px 0 0;font-size:19px;font-weight:300;line-height:1.5;color:#222222}
+.headline b{font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;margin-top:44px;align-items:stretch}
+.row>section{display:flex;flex-direction:column}.row>section>div:last-child{flex:1;display:flex;flex-direction:column}.row>section .note:last-child{margin-top:auto;padding-top:10px}
+#rowStyle #map{flex:1;min-height:270px}
+#rowStyle,.row.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.row.kpis>.panel:first-child{grid-column:span 2}
+#share{align-items:center}.shr-d{width:100%;max-width:240px;margin:4px auto 0;display:block}
+.shr-l{list-style:none;margin:14px 0 0;padding:0;width:100%;font-size:13px;color:var(--g6)}.shr-l li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F2F2F2}
+.shr-l li i{width:10px;height:10px;flex:none}.shr-l li span{margin-left:auto}.shr-l li.me{color:var(--ink);font-weight:600}
+.panel{padding:20px 22px 18px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--panl)}
+/* KPI and style panels share one grid: label row, then two content rows aligned across both panels */
+.row.kpis{grid-template-rows:auto auto auto;row-gap:0;align-items:stretch}
+.row.kpis>.panel{display:grid;grid-row:span 3;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr);column-gap:22px;row-gap:18px;align-content:start}
+.row.kpis>.panel>.sh{grid-column:1/-1;margin:0}
+.row.kpis>.panel{background:none;box-shadow:none;padding:0}
+.row.kpis #kp,.row.kpis #sty{display:contents}
+.row.kpis #kp>div{margin:0}
+.row.kpis #sty>*{grid-column:1/-1;margin:0}
+.row.kpis #sty>.span2{grid-row:span 2}
+.row.kpis .stab{margin-top:0}
+@media(max-width:900px){.pesd{grid-column:1/-1;grid-row:auto}.row.kpis{grid-template-rows:none}.row.kpis>.panel{grid-row:auto;grid-template-rows:none}}
+.sec{margin-top:44px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--ink)}
+.sh h2{margin:0;font-weight:500;font-size:20px;letter-spacing:-.005em}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin-top:12px}
+.kp .v{font-weight:300;font-size:clamp(34px,3.6vw,44px);line-height:1;letter-spacing:-.02em}
+.rkey{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:6px 0 0;font-size:13px;color:#444}.rkey span{display:inline-flex;align-items:center;gap:6px}.rkey i{display:inline-block;width:22px}
+.legline .sw{display:inline-block;width:10px;height:10px;margin:0 4px -1px 0}
+.kp .v small{font-size:16px;color:var(--g6)}.kp .v small.vm{margin-left:14px;font-size:15px;letter-spacing:0}.kp .v small.vm b{font-size:24px;font-weight:400;color:#333;letter-spacing:-.01em;margin:0 3px 0 2px}
+.kp p{margin:6px 0 0;font-size:13.5px;color:#444;line-height:1.45}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:600;color:#FFFFFF;margin-top:8px}
+.dots{display:flex;gap:3px;margin-top:10px}.dots i{width:13px;height:13px;background:var(--pl)}.dots i.on{background:var(--p)}
+.persona{display:flex;gap:12px;align-items:center;margin-top:0}
+.persona svg{flex:none}
+.persona h3{margin:0;font:400 30px/1 Marcellus,Georgia,serif;letter-spacing:.02em;color:var(--sc)}
+.pdesc{margin:12px 0 0;font-size:15px;line-height:1.5;color:#333}
+.trait{margin:12px 0 0;font-size:13.5px;color:#444;line-height:1.7}.trait b{font-weight:600}.trait .up{color:#2E7D5B}.trait .dn{color:#A23B3B}
+.stab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;line-height:1.45;color:#444;margin-top:14px}.stab>span:first-child{font-weight:600;color:var(--ink)}.stab>span:last-child{flex-basis:100%}
+.stab .t{flex:1;height:6px;background:var(--pl);display:block}.stab .t b{display:block;height:100%;background:var(--sc)}
+.adv{margin:12px 0 0;font-size:14.5px;color:#333}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:Inter,sans-serif}
+#radar{max-width:460px;margin:0 auto}
+.hrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,5.35fr);gap:20px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln2)}
+.hrow b{font-weight:500;font-size:15px}.hrow .hv{font-size:14.5px;color:#222}.hrow .hv.ht{color:#666}
+.axis>span{font-size:12px;color:#6B6B6B;font-weight:500}
+.hrow small{display:block;font-size:13px;color:#555;line-height:1.4;margin-top:2px}
+.st{font-size:13.5px;font-weight:600}
+.st.need{color:var(--neg)}.st.watch{color:var(--mom)}.st.ok{color:var(--pos)}
+.axis{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,5.35fr);gap:20px;font-size:12px;color:var(--g6);padding-bottom:4px}
+.axis div{display:flex;justify-content:space-between}
+.lev{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.lev .bar{height:20px;background:var(--pl);color:var(--p);font-size:12px;font-weight:600;display:flex;align-items:center;padding-left:8px;white-space:nowrap}
+.lev .bar.first{background:var(--p);color:#FFFFFF}
+.note{font-size:14px;color:#444;margin:10px 0 0;line-height:1.5}
+.about{margin:14px 0 0;padding:14px 16px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--panl);font-size:13px;color:var(--g4)}
+.about b{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.about p{margin:4px 0 0;font-size:14.5px;color:#333;line-height:1.55}.about p:last-child{margin:0}
+.adl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#333}.adl dt{font-weight:600;color:var(--ink)}.adl dd{margin:0}
+.replay{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-size:13px;color:var(--g4)}
+.replay input{flex:1;accent-color:#502579}
+.replay b{min-width:9.5em;color:var(--ink);font-weight:500}
+.replay button{min-height:30px;padding:0 10px;border:none;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D9D2E3;font-size:12px;color:var(--g4)}
+.nav a[aria-disabled=true]{color:var(--g6)}
+.nav .soon{font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;background:#F4EFF9;color:#502579;margin-left:4px;vertical-align:1px}
+.scale{position:relative;height:30px;margin:28px 0 2px}
+.scale .zl{position:absolute;top:-18px;font-style:normal;font-size:12px;color:#8A8A8A;white-space:nowrap}
+.scale em{position:absolute;top:-14px;font-style:normal;font-size:11.5px;color:var(--g6);white-space:nowrap}.scale em.m{color:#111;font-weight:600}
+.scale .b{position:absolute;top:8px;height:8px}
+.scale .mk{position:absolute;top:5px;width:14px;height:14px;border-radius:50%;background:#111;border:2px solid #fff;box-sizing:border-box;transform:translateX(-7px)}
+.scale .rg{position:absolute;top:5px;width:12px;height:12px;border:2px solid #111;border-radius:50%;background:#fff;transform:translateX(-7px)}
+.pesd{grid-column:2;grid-row:2/span 2}.pesh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.phist{width:100%;max-width:900px;display:block;margin-top:10px}.phk{font-size:12.5px;color:#6B6B6B;margin:4px 0 0}.phk .sw{display:inline-block;width:12px;height:10px;margin-right:4px}
+.pstrip{position:relative;height:18px;margin:10px 0 18px}.pstrip span{position:absolute;top:0;bottom:0;border-left:2px solid #fff;background:#F1ECF6;color:#8A7AA0;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box}.pstrip span.on{background:#502579;color:#fff;font-weight:600}.pstrip small.pl{right:0;transform:none;color:#8A7AA0}.pstrip span.on{font-size:12px}.pstrip small{position:absolute;top:20px;font-size:10px;color:var(--g6);transform:translateX(-50%)}
+.scale small{position:absolute;top:20px;font-size:10px;color:var(--g6);transform:translateX(-50%)}
+.ctx{font-size:15px;color:#333;margin:10px 0 0;line-height:1.55}
+.map-src{font-size:12px;color:var(--g6);columns:2;column-gap:28px;margin:6px 0 0;padding:0;list-style:none}.map-src li{margin:0 0 4px;break-inside:avoid}
+.simr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--l2,#EEEEEE);font-size:13px}
+.simr small{display:block;font-size:11px;color:var(--g6)}
+.seg{display:flex}.seg button{display:flex;flex-direction:column;align-items:center;min-width:104px;line-height:1.25;min-height:48px;padding:4px 9px;border:none;background:#FFFFFF;font-size:12px;color:var(--g4);box-shadow:inset 0 0 0 1px #D9D2E3;margin-left:-1px}
+.seg button[aria-pressed=true]{background:#502579;color:#FFFFFF;box-shadow:inset 0 0 0 1px #502579}
+.seg button b{font-weight:600;font-size:12px}.seg button[aria-pressed=true] b{color:#FFFFFF}.seg button:disabled b{color:var(--g9)}
+.seg button em{font-style:normal;font-size:10px;color:#2E7D5B}.seg button[aria-pressed=true] em{color:#E9DDF5}.seg button:disabled{color:var(--g9);cursor:default}.seg button:disabled em{color:var(--g9)}
+.goalseg{margin:6px 0 12px}.goalseg button{min-width:150px}
+.guide .att{padding:10px 0;align-items:center}
+.lad{grid-template-columns:auto minmax(0,1fr) auto}.lad.on{background:#FAF8FC;box-shadow:inset 3px 0 0 #502579;padding-left:10px}
+.lad-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;font-size:12px;color:var(--g4)}.lad-r b{font-size:18px;font-weight:400;color:var(--ink)}
+.adj{margin-top:14px;border-top:1px solid #EEEEEE;padding-top:10px}.adj summary{cursor:pointer;font-size:13px;color:#502579;margin-bottom:8px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12px;color:var(--g6)}
+.presets button{min-height:28px;padding:0 10px;border:none;background:#F4EFF9;color:#502579;font-size:12px}
+.simres{padding:18px 20px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--panl);position:sticky;top:12px}
+.simres .delta{font-size:14px;padding:2px 7px;background:#E7F3EC;color:#2E7D5B}
+.simwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+@media(max-width:900px){.simwrap{grid-template-columns:1fr}}
+.simout{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
+.simout .v{font-size:34px;font-weight:300}
+.simout s{color:var(--g6);text-decoration:none}
+.st.noted{color:var(--p)}
+.inote{margin:0 0 10px;padding:10px 12px;background:#FFFFFF;box-shadow:inset 3px 0 0 var(--p),inset 0 0 0 1px var(--panl)}
+.inote q{font-style:italic;color:var(--ink)}
+.att{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln2)}
+.att .dot{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%}
+.att .go{margin-left:auto;flex:none;font-size:12px;color:var(--p);white-space:nowrap;align-self:center;border:none;background:none;padding:0}
+.att b{display:block;font-size:14px;font-weight:500}
+.att span.s{display:block;margin-top:3px;font-size:14px;color:#444;line-height:1.5}
+.cp{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 12px;font-size:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2)}
+.cp .bars{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.cp .bars i{height:12px;display:inline-block}
+.cp .bars span{color:var(--g6)}
+.halves{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:14px;margin-top:10px;color:var(--g4)}
+.halves .ctx{flex-basis:100%;margin:2px 0 0}
+.halves b{font-size:16px;color:var(--ink);font-weight:600}
+.heat{overflow-x:auto}
+.heat table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%;table-layout:fixed}
+.heat thead th:first-child{width:128px;writing-mode:horizontal-tb;transform:none;height:auto;text-align:right;padding-right:6px;font-size:11px;color:var(--g4)}
+.heat thead tr.hn th,.heat thead tr.hc th{writing-mode:horizontal-tb;transform:none;height:auto;padding:2px 0}
+.heat thead tr.hn th{color:var(--g4)}.heat thead tr.hc th{color:var(--p);font-weight:600;font-size:9.5px;border-bottom:1px solid #EEE;padding-bottom:4px}
+.heat th{font-weight:400;color:var(--g6);text-align:right;padding-right:6px;white-space:nowrap}
+.heat thead th{text-align:center;padding:0;font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg);height:40px}
+.heat thead th.z{color:var(--zoom);font-weight:600}
+.heat td{height:22px;min-width:14px}
+.heat td.na{background:repeating-linear-gradient(45deg,#F6F6F4 0 3px,#E6E6E6 3px 5px)}
+.heat td.ab{background:#D8D8D8}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px}.zt th,.zt td{white-space:nowrap;padding:7px 6px;border-bottom:1px solid #F0F0F0;text-align:right;vertical-align:top}
+.zt thead th{font-weight:400;color:var(--g6);font-size:11.5px;border-bottom:1px solid #DDD}.zt th:first-child{text-align:left}
+.zt tbody th{font-weight:600;text-align:left;white-space:normal}.zt small{display:block;font-weight:400;color:var(--g4);font-size:12px}
+.zt td b{font-weight:600}.zt .zc-up b{color:#2E7D5B}.zt .zc-0 b{color:var(--g4);font-weight:400}.zcell{display:flex;align-items:center;gap:7px}.zdot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #502579;background:#fff;box-sizing:border-box;flex:none;vertical-align:-1px}.zc-up .zdot,.zdot.zon{background:#502579}.zc-0 .zdot{border-color:#BBB}.zbar{display:inline-block;width:90px;height:8px;background:#EFEFEF;flex:none;vertical-align:0}.zbar i{display:block;height:100%;background:#BDBDBD}.zbar.zkey{width:40px}.zn{font-size:12px;color:#6B6B6B}.zt td.zc-up{color:#2E7D5B;font-weight:500;white-space:normal}.zt td.zc-0{color:#8A8A8A}.zt td.zm{color:#555;white-space:normal}.zt td{text-align:left}.zt thead th{text-align:left}.zsum{margin:0 0 8px;font-size:14px}
+.lv2{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,4.6fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:4px 18px;align-items:center;padding:11px 0;border-bottom:1px solid #F0F0F0}
+.lv2-hd{padding:0 0 6px;border-bottom:1px solid #DDD;font-size:12px;color:#6B6B6B;font-weight:500}
+.lv2-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.lv2-h b{font-weight:500;font-size:15px}
+.lv2-h small{color:#6B6B6B;font-size:13px;flex-basis:100%}
+.lv2-tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--p);padding:1px 6px}
+.lv2-tag.nt{background:none;color:var(--p);padding:0;text-transform:none;letter-spacing:0;font-size:11px}
+.lv2-b{padding-right:44px}.lv2-tr{position:relative;height:14px;background:#F6F4F8}
+.lv2-base{position:absolute;left:0;top:0;bottom:0;background:#BDBDBD}.lv2-bar{position:absolute;top:0;bottom:0;background:#CFC4DD}.lv2.top .lv2-bar{background:var(--p)}
+.lv2-tk{position:absolute;top:-3px;bottom:-3px;width:1px;background:#fff;z-index:1}
+.lv2-tr em{position:absolute;top:-2px;font-style:normal;font-size:14px;font-weight:600;color:#2E7D5B;white-space:nowrap}
+.lv2-ax{background:none;height:auto;margin-right:44px}.lv2-ax span{position:absolute;transform:translateX(-50%);top:-8px}.lv2-ax span:first-child{transform:none}
+.lv2-p{font-size:14.5px;color:#333}.lv2-p b{font-weight:600}
+.lv2-pt{font-size:14.5px;color:#333}.lv2-pt.up{color:#2E7D5B}.lv2-pt small{color:#8A8A8A;font-size:12px;margin-left:4px}
+.hkey{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-top:12px;font-size:12px;color:var(--g6)}
+.hkey small{color:var(--g4);margin-left:4px}
+.hsw{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.hk-sc{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hk-cap{color:var(--g6)}.hk-bar{display:flex;flex-direction:column;width:300px}
+.hk-tk{display:flex;justify-content:space-between;font-size:11px;color:var(--g6);line-height:1.25;margin-top:3px}.hk-tk>span{width:33%}.hk-tk>span:nth-child(2){text-align:center}.hk-tk>span:last-child{text-align:right}.hk-tk small{margin:0!important;color:var(--g4)}
+.hgrad{display:block;width:300px;height:12px;margin:0;background:linear-gradient(90deg,color-mix(in srgb,#C0504D 85%,#F6F6F4),#F6F6F4 50%,color-mix(in srgb,#2E7D5B 85%,#F6F6F4))}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#FFFFFF;font-size:12px;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0}
+.empty{font-size:13px;color:var(--g6);padding:8px 0;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:14px 40px;padding:18px max(clamp(16px,4vw,80px),0px) 28px;border-top:1px solid var(--ln);background:var(--leg);font-size:12px;color:var(--g4)}
+.legend-g{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.legend-t{flex-basis:100%;font-size:11px;letter-spacing:.04em;color:var(--g6)}
+.legend-i{display:flex;align-items:center;gap:6px}
+.legend-s{flex:none;width:14px;height:14px;display:inline-block}
+.foot{margin:0;padding:0 max(clamp(16px,4vw,80px),0px) 28px;background:var(--leg);font-size:12px;color:var(--g6)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+@media(max-width:1099px){.hm-body{padding:0 0 0 24px}}
+.split{grid-template-columns:280px minmax(0,1fr)}
+.menu{position:relative;padding:0;background:#FFFFFF}
+.crs-in{padding:24px 0 40px;background:#FFFFFF}
+.menu .grp{margin:0;padding:0 24px 10px;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111;cursor:pointer}
+.rail:hover{background:#FAF8FC}
+.rail[aria-current=page]{background:#F4EFF9;box-shadow:inset 3px 0 0 var(--p)}
+.rail b{display:block;font-size:14px;font-weight:600;white-space:nowrap}
+.rail-more{display:block;margin-top:2px;font-size:13px;color:#444;line-height:1.35}
+.dd-bar{display:none;align-items:center;gap:10px;margin-top:20px}
+.dd-l{flex:none;font-size:12px;letter-spacing:.04em;color:#6B6B6B}
+.dd{flex:1 1 auto;min-width:0;min-height:40px;padding:0 10px;border:1px solid #CFCFCF;border-radius:0;background:#FFFFFF;font-family:inherit;font-size:14px;color:#111}
+.dd:focus-visible{outline:2px solid var(--p);outline-offset:1px}
+@media(max-width:1279px){
+ .split{grid-template-columns:92px minmax(0,1fr)}
+ .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
+ .menu:hover .crs-in,.menu:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 var(--ln),8px 0 24px rgba(0,0,0,.10)}
+ .menu:not(:hover):not(:focus-within) .rail-more{display:none}
+ .menu:not(:hover):not(:focus-within) .rail{padding:10px 12px}
+ .menu:not(:hover):not(:focus-within) .rail b{font-size:13px}
+ .menu:not(:hover):not(:focus-within) .grp{padding:0 10px 10px 14px;font-size:11px}
+}
+@media(max-width:859px){.split{grid-template-columns:minmax(0,1fr)}.menu{display:none}.dd-bar{display:flex}.hm-body{padding:0}}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr)}.nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto}}
+@media(max-width:620px){.hrow,.axis{grid-template-columns:minmax(0,1fr) 8em}.hrow>svg,.axis>div{grid-column:1/-1}.axis>span{display:none}.lev{grid-template-columns:7.5em minmax(0,1fr)}.lv2{grid-template-columns:minmax(0,1fr) auto auto}.lv2-b{grid-column:1/-1;grid-row:2}.lv2-hd{display:none}.kp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* sign-in card as in faculty Arete, Telos and TaeSylla (12-15): app name, "Sign in with your Taejae account",
+   the Google button, the account hint, then "<- Paideia" and the credit line under the card */
+#gate{position:fixed;inset:0;z-index:50;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 16px;box-sizing:border-box;overflow-y:auto;font-family:Inter,system-ui,sans-serif;color:#111}
+#gate[hidden]{display:none}
+#gate .card{width:100%;max-width:420px;background:#FFFFFF;box-shadow:0 0 0 1px #D8D8D8}
+#gate .gh{padding:32px 32px 20px;border-bottom:1px solid #E6E6E6}
+#gate .gb{display:flex;align-items:center;gap:12px;font-family:Marcellus,Georgia,serif;font-size:25px;letter-spacing:.06em;color:#111}
+#gate .gb svg{flex:none;width:34px;height:34px}
+#gate .gb>span{flex:none;white-space:nowrap}
+#gate h1{margin:18px 0 0;font-weight:300;font-size:28px;letter-spacing:-0.01em;line-height:1.2;text-wrap:balance}
+#gate h1[hidden]{display:none}
+#gate .gf{padding:24px 32px 32px;display:flex;flex-direction:column;gap:12px}
+#gate .gf p{margin:0;font-size:14px;line-height:1.55;color:#444}
+#gate .gf .note{font-size:13px;color:#6B6B6B}
+#gate .gf .err{min-height:18px;font-size:13px;color:#B42318}
+#gate .gf button{min-height:46px;border:none;background:#502579;color:#FFFFFF;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+#gate .gf .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid #D8D8D8;background:#FFFFFF;color:#111}
+#gate .gf .gbtn:hover{border-color:#111}
+#gate .gf .gbtn svg{flex:none;width:18px;height:18px}
+#gate .gf button[disabled]{opacity:.6;cursor:default}
+#gate .bar{height:3px;background:#EEE9F4;overflow:hidden}
+#gate .bar i{display:block;height:100%;width:40%;background:#502579;animation:gbar 1.1s ease-in-out infinite}
+@keyframes gbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#gate a{color:#502579}
+#gate .by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
+#gate .by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.acct{position:relative}
+button.me{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 6px 0 0;border:none;background:transparent;font-family:inherit;font-size:13px;color:#444;cursor:pointer}
+.me-nm,button.me .pill{white-space:nowrap}
+.acct-m{position:absolute;right:0;top:46px;z-index:20;width:300px;max-width:calc(100vw - 24px);background:#FFFFFF;box-shadow:0 0 0 1px #E0E0E0,0 10px 24px rgba(0,0,0,.08)}
+.acct-m[hidden]{display:none}
+.acct-h{display:flex;flex-direction:column;gap:2px;padding:12px 16px 10px;font-size:12px;color:#444}
+.acct-h b{font-size:14px;font-weight:600;color:#111}
+.acct-h span:empty{display:none}
+.acct-f{padding:10px 16px;border-top:1px solid #EEEEEE;font-size:13px}
+.acct-f a{color:inherit}
+@media(max-width:759px){
+ .top{gap:10px 16px;padding-top:12px;padding-bottom:0}
+ .top>.brand{margin-right:auto}
+ .nav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 0 10px}
+ .nav::-webkit-scrollbar{display:none}
+ .me-nm,button.me .pill{display:none}
+ .nav{gap:12px 22px}
+}
+/* narrow screens: the result and style panels stack, one under the other (the template kept them in three columns) */
+@media(max-width:860px){
+ #rowStyle,.row.kpis{grid-template-columns:minmax(0,1fr)}
+ .row.kpis{grid-template-rows:none;row-gap:36px}
+ .row.kpis>.panel,.row.kpis>.panel:first-child{grid-column:auto;grid-row:auto;grid-template-rows:none}
+}
+@media(max-width:620px){
+ .row.kpis>.panel{grid-template-columns:minmax(0,1fr)}
+ .row.kpis .pesd{grid-column:auto;grid-row:auto}
+}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+ <div class="card">
+  <div class="gh"><div class="gb" id="gateT"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 76 76"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg><span>Arete</span></div><h1 id="gateH">Sign in with your Taejae account</h1></div>
+  <div class="gf" id="gateBody"><p class="note">Checking your sign-in…</p><div class="bar" role="progressbar" aria-label="Checking your sign-in"><i></i></div></div>
+ </div>
+ <p class="by"><a href="/">← Paideia</a><br>Created by Jiyoung Kwahk, Ph.D. · © 2026 Jiyoung Kwahk. All rights reserved.</p>
+</div>
+<div class="prev" hidden role="region" aria-label="Instructor preview controls">
+ <span class="t">INSTRUCTOR PREVIEW · real PES v2.2 data, IDs only · one student per style</span>
+ <span class="sp"></span>
+ <div id="pick" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Student"></div>
+  <span id="nowCtl" style="display:flex;align-items:center;gap:8px;font-size:12px;color:#EDEDED"></span>
+ <div class="vw" role="group" aria-label="View"><button id="m-form" aria-pressed="false">In progress · formative</button><button id="m-sum" aria-pressed="true">Completed · summative</button></div>
+</div>
+
+<header class="top">
+ <a class="brand" href="#home" aria-label="Arete, home">
+  <svg role="img" aria-label="Arete logo: Corona Borealis" width="34" height="34" viewBox="0 0 76 76" style="flex:none;width:34px"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg>
+  <span>Arete</span>
+ </a>
+ <nav class="nav" aria-label="Main">
+  <a href="#home" id="navHome">Home</a><a href="#participation" id="navPart" aria-current="page">Participation</a><a href="#" aria-disabled="true" title="Student-level learning outcomes, coming with Arete for Students">Learning Outcomes <span class="soon">soon</span></a>
+ </nav>
+ <div class="acct"><button type="button" class="me" id="meBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="meAv"></span><span id="meName" class="me-nm"></span><span class="pill" id="mePill">Student</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#444" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></button><div class="acct-m" id="meMenu" role="menu" hidden><div class="acct-h"><b id="mmName"></b><span id="mmRole"></span><span id="mmEmail"></span></div><div class="acct-f"><a href="#signout" role="menuitem">Sign out</a></div></div></div>
+</header>
+
+<main class="hm" id="homeView" hidden aria-label="Home">
+ <p class="greet-h" id="greetHome"></p>
+ <p class="greet-s" id="gsubHome"></p>
+</main>
+
+<main class="hm" id="app">
+ <p class="greet-h" id="greet"></p>
+ <p class="greet-s"><span id="gsub"></span></p>
+ <div class="dd-bar"><label class="dd-l" for="dd-crs">Course</label><select id="dd-crs" class="dd"></select></div>
+ <div class="split">
+  <nav class="menu" aria-label="Courses" id="menu"></nav>
+  <div class="hm-body">
+   <p class="headline" id="headline"></p>
+   <div class="row kpis">
+    <div class="panel" aria-labelledby="kT"><div class="sh"><h2 id="kT">Your result</h2><span class="lbl" id="kL">end of term</span></div><div class="kp" id="kp"></div></div>
+    <div class="panel" aria-labelledby="yT"><div class="sh"><h2 id="yT">Your participation style</h2><span class="lbl" id="yL">one of five across 40 students</span></div><div id="sty"></div></div>
+   </div>
+
+   <section class="sec" aria-labelledby="pT" hidden>
+    <div class="sh"><h2 id="pT">How your points were set</h2><span class="lbl">PES band, capped at 70% below 80% attendance</span></div>
+    <div id="pts"></div>
+   </section>
+
+   <div class="row" id="rowStyle">
+    <section aria-labelledby="rT">
+     <div class="sh"><h2 id="rT">Your habit profile</h2><span class="lbl">term average, SD from section average</span></div>
+     <svg id="radar" viewBox="0 0 330 252" role="img" aria-label="Radar of seven habits: you, the typical member of your style and the section average"></svg><p class="rkey" id="radarKey"></p>
+    </section>
+    <section aria-labelledby="mT">
+     <div class="sh"><h2 id="mT">Where you sit among 40 students</h2><span class="lbl">no names, no sections</span></div>
+     <svg id="map" role="img" aria-label="Style map of 40 students"></svg>
+    </section>
+    <section aria-labelledby="qT">
+     <div class="sh"><h2 id="qT">How common your style is</h2></div>
+     <div id="share"></div>
+    </section>
+   </div>
+
+   <section class="sec" aria-labelledby="lT">
+    <div class="sh"><h2 id="lT">Your term, class by class</h2><span class="lbl">0 = the section's usual level · red bar = 2+ low classes in a row</span></div>
+    <div style="position:relative"><svg id="line" height="240" role="img" aria-label="Class by class engagement index against the section"></svg><div class="tip" id="tip"></div></div>
+    <p class="legline">0 = your section's usual level · red bar under the line = two or more low classes in a row · <i class="sw" style="background:#E8A9A7"></i>absent · <i class="sw" style="background:#D8D8D8"></i>excused or week 1, not counted · <i class="sw" style="background:#2D8CFF;opacity:.25"></i>class on Zoom</p>
+    <div class="halves" id="halves"></div>
+   </section>
+
+   <section class="sec" aria-labelledby="hT">
+    <div class="sh"><h2 id="hT">Seven habits next to the typical classmate</h2><span class="lbl" id="hL">weakest first · focus area = 0.5 SD or more below</span></div>
+    <div class="axis"><span>Habit</span><span>You</span><span>Typical classmate</span><span></span><div><span>−1.5 SD</span><span>your section's usual level</span><span>+1.5 SD</span></div></div>
+    <div id="habits"></div>
+    <p class="legline" id="hLeg">Weakest first · ● end of term, ○ mid-term · Focus area = clearly below your section's usual level · On Zoom checkpoint days, only what you add while another team presents counts</p>
+    <div id="aboutPre"></div>
+   </section>
+
+   <section class="sec" aria-labelledby="xT">
+    <div class="sh"><h2 id="xT">Habit by class</h2><span class="lbl">one cell per habit and class · colour = your level against the section's usual</span></div>
+    <div class="heat"><table id="heat"></table></div>
+    <div class="hkey" aria-label="Heatmap legend">
+     <span class="legend-i hk-sc"><span class="hk-cap">Cell colour: you in that class, against the section's usual level for that habit</span><span class="hk-bar"><i class="hgrad" aria-hidden="true"></i><span class="hk-tk"><span>below usual<br><small>1.5 SD or more</small></span><span>at the usual level<br><small>0</small></span><span>above usual<br><small>1.5 SD or more</small></span></span></span></span>
+     <span class="legend-i"><i class="hsw" style="background:#D8D8D8"></i>Absent <small>(excused and week-1 absences are not counted)</small></span>
+     <span class="legend-i"><i class="hsw" style="background:repeating-linear-gradient(45deg,#F6F6F4 0 3px,#E6E6E6 3px 5px)"></i>Not measured that day</span>
+    </div>
+   </section>
+
+   <div class="row" style="grid-template-columns:minmax(0,1fr)">
+    <section aria-labelledby="vT" id="secLever">
+     <div class="sh"><h2 id="vT">Best lever</h2><span class="lbl" id="vL"></span></div>
+     <p class="legline" style="margin:0 0 6px;font-size:13.5px;color:#444">Your score if, in the classes where a habit was below your section's usual level, it had reached it.</p>
+     <div id="levers"></div>
+    </section>
+    <div id="cps" hidden></div>
+   </div>
+
+
+
+   <section class="sec" id="secSim" aria-labelledby="sT" hidden>
+    <div class="sh"><h2 id="sT">Your guideline for the rest of the term</h2><span class="lbl">one change at a time, from your own classes</span></div>
+    <div id="sim"></div>
+   </section>
+
+   <section class="sec" aria-labelledby="tT">
+    <div class="sh"><h2 id="tT">Take into your next course</h2><span class="lbl">every marked habit, first one first</span></div>
+    <div id="take"></div>
+   </section>
+  </div>
+ </div>
+</main>
+
+<footer id="partFoot">
+ <div class="legend">
+  <div class="legend-g"><span class="legend-t">STAGE IN SECTION</span><span class="legend-i"><i class="legend-s" style="background:var(--grow)"></i>Ready to grow · below 40</span><span class="legend-i"><i class="legend-s" style="background:var(--mom)"></i>Gaining momentum · 40–45</span><span class="legend-i"><i class="legend-s" style="background:var(--stride)"></i>In full stride · 45 and above</span></div>
+  <div class="legend-g"><span class="legend-t">HABITS</span><span class="legend-i"><i class="legend-s" style="background:var(--neg);border-radius:50%"></i>Focus area</span><span class="legend-i"><i class="legend-s" style="background:var(--mom);border-radius:50%"></i>Almost there</span><span class="legend-i"><i class="legend-s" style="background:var(--pos);border-radius:50%"></i>Strength</span></div>
+  <div class="legend-g"><span class="legend-t">CHARTS</span><span class="legend-i"><i class="legend-s" style="background:var(--p);height:3px"></i>You</span><span class="legend-i"><i class="legend-s" style="background:var(--pl)"></i>Section, middle 50%</span><span class="legend-i"><i class="legend-s" style="border:2px solid var(--neg);border-radius:50%"></i>Pre-class not done</span><span class="legend-i"><i class="legend-s" style="background:#D8D8D8"></i>Absent or no record</span><span class="legend-i"><i class="legend-s" style="background:var(--zoom);opacity:.35"></i>Zoom class</span><span class="legend-i"><i class="legend-s" style="background:repeating-linear-gradient(45deg,#F6F6F4 0 3px,#E6E6E6 3px 5px)"></i>Not measured</span></div>
+ </div>
+ <p class="foot">PES compares you with your own section: a whole class can dip while PES still averages 50, so read it next to your class-by-class line. Talk, chat and reactions are signs of participation, not of learning. Pre-class counts only the lesson videos and PDFs the LMS records as done: preparing with classmates, with AI or from other sources is real preparation that the score cannot see.</p>
+</footer>
+
+<script>
+/* Arete for Students · sign-in and data (12-15). Same Firebase project and gateway as Arete; the
+   sign-in is shared with every suite app on paideia.web.app. The gateway returns only this student's
+   own rows of published runs (arete_my_participation); nothing about other students but the
+   section distributions in the run's context. */
+(function () {
+  'use strict';
+  var FIREBASE_CONFIG = { apiKey: 'AIzaSyASF5XZK-0s6Qg0nJQPrfJgDBrJhN0gDh0', authDomain: 'telos-494207.firebaseapp.com', projectId: 'telos-494207', appId: '1:290444850759:web:912b6f2d51bafd5cd6e362', messagingSenderId: '290444850759' };
+  var ALLOWED_DOMAIN = 'taejae.ac.kr', FB_VER = '10.14.1';
+  var GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbx63GSj_76dQUEvw1b9iW1lOpw2vW4X1yZvm_aGnxrz2bUSYC2C8lp1W3K19PT7b6u1/exec';
+  var fb = null, auth = null, user = null;
+  var IDLE_MS = 8 * 3600 * 1000, LAST_KEY = 'paideia_last_active';   // as in the other suite apps
+  // Faculty view (from faculty Arete, AL1): ?student=<student no.> opens that student's page for their
+  // course teacher (drafts too) or advisor (published only). The gateway decides who sees what.
+  var STUDENT = (new URLSearchParams(location.search).get('student') || '').trim();
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var body = function () { return document.getElementById('gateBody'); };
+  function show(html, signin) { document.getElementById('gate').hidden = false; document.getElementById('gateH').hidden = !signin; body().innerHTML = html; }
+  function loading(t) { show('<p class="note">' + esc(t) + '</p><div class="bar" role="progressbar" aria-label="' + esc(t) + '"><i></i></div>'); }
+  function banner(html, href, label) {
+    var b = document.createElement('div');
+    b.setAttribute('role', 'status');
+    b.style.cssText = 'position:sticky;top:0;z-index:60;background:#2E1648;color:#fff;font:13px/1.4 Inter,sans-serif;padding:8px 16px;display:flex;gap:12px;align-items:center';
+    b.innerHTML = '<span style="flex:1">' + html + '</span>' + (href ? '<a href="' + href + '" style="color:#fff">' + esc(label) + '</a>' : '');
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  function touch() { try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) {} }
+  function idle() { try { var a = Number(localStorage.getItem(LAST_KEY)) || 0; return !!a && Date.now() - a > IDLE_MS; } catch (e) { return false; } }
+
+  function gw(op, args) {
+    return user.getIdToken().then(function (tok) {
+      var req = Object.assign({ op: op, idToken: tok }, args || {});
+      var send = function (tries) {
+        return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
+          .then(function (r) { if (!r.ok) throw new Error('The Arete server did not answer.'); return r.json(); })
+          .catch(function (ex) { if (tries > 1) return new Promise(function (res) { setTimeout(res, 800); }).then(function () { return send(tries - 1); }); throw ex; });
+      };
+      return send(2).then(function (res) { if (res.ok) return res.data; var e = new Error(res.message || 'Request failed'); e.status = res.status; throw e; });
+    });
+  }
+
+  function signInCard(err) {
+    show('<button type="button" class="gbtn" id="gateGo"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Sign in with Google</span></button>' +
+         '<p class="note">Use your @' + ALLOWED_DOMAIN + ' Google account.</p><p class="err" role="alert">' + esc(err || '') + '</p>', true);
+    document.getElementById('gateGo').onclick = function () {
+      var b = this; b.disabled = true; b.querySelector('span').textContent = 'Signing in…';
+      var p = new fb.GoogleAuthProvider(); p.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: 'select_account' });
+      fb.signInWithPopup(auth, p).then(function (r) {
+        var em = String(r.user.email || '').toLowerCase();
+        if (em.slice(-(ALLOWED_DOMAIN.length + 1)) !== '@' + ALLOWED_DOMAIN) {
+          return fb.signOut(auth).then(function () { signInCard('Please sign in with your @' + ALLOWED_DOMAIN + ' account (you used ' + em + ').'); });
+        }
+        touch(); user = r.user; open();
+      }, function (ex) { signInCard(ex && ex.code === 'auth/popup-closed-by-user' ? '' : (ex && ex.message) || 'Sign-in failed.'); });
+    };
+  }
+
+  function open() {
+    loading('Opening your results…');
+    var fac = !!STUDENT;
+    Promise.all([gw('me'), gw('rpc', fac ? { fn: 'arete_student_participation', args: { p_student_no: STUDENT } } : { fn: 'arete_my_participation', args: {} })]).then(function (r) {
+      var me = r[0], runs = r[1] || [], note = null;
+      if (fac) {
+        var res = runs; runs = res.runs || [];
+        if (!runs.length) {
+          show('<p>No participation results you can see for this student.</p><p>A course\'s teacher sees its results, drafts included; an advisor sees their advisees\' published results.</p><p><a href="../#al1">Back to Arete</a></p>'); return;
+        }
+        me = { name: (res.student && res.student.name) || STUDENT, email: '', student: true };
+        note = 'Faculty view · <b>' + esc(me.name) + '</b> · as ' + (runs[0].as === 'teacher' ? 'course teacher' : 'advisor') + ' · read-only' +
+          (runs[0].status === 'draft' ? ' · <b>draft</b>: not published, the student does not see this yet' : ' · published to the student') +
+          (runs.length > 1 ? ' · ' + runs.length + ' runs, newest shown' : '');
+      } else if (me.faculty && !me.student) {
+        show('<p>This page is for students. Your Arete is at <a href="../">paideia.web.app/arete</a>; a student\'s results open from their page there.</p>'); return;
+      }
+      if (!me.student) {
+        show('<p>' + esc(me.email) + ' is not in the Taejae student list, so there are no results to show.</p><p><a href="#signout">Sign out</a></p>'); return;
+      }
+      if (!runs.length) {
+        show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>No participation results have been released to you yet. They appear here once your instructor publishes the final results of a completed course.</p><p><a href="#signout">Sign out</a></p>'); return;
+      }
+      var run = runs[0], ctx = run.context || {}, rec = Object.assign({}, run.data, { sid: 'ME', rep: true });
+      var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '',
+                   head: rec.head ? { ME: rec.head } : {}, head_noted: rec.head_noted ? { ME: rec.head_noted } : {}, notes: rec.notes ? { ME: rec.notes } : {},
+                   me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec] };
+      document.getElementById('gate').hidden = true;
+      if (note) banner(note, '../#al1', 'Back to Arete');
+      window.AS_START(DATA);
+    }, function (ex) {
+      if (ex && ex.status === 401) { fb.signOut(auth).then(function () { signInCard('Your sign-in has ended. Please sign in again.'); }); return; }
+      show('<p class="err" role="alert">' + esc((ex && ex.message) || 'Something went wrong.') + '</p><button type="button" onclick="location.reload()">Try again</button>');
+    });
+  }
+
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#signout') { history.replaceState(null, '', location.pathname); if (auth) fb.signOut(auth).then(function () { user = null; signInCard(''); }); }
+  });
+  // the card already shows "Checking your sign-in…" until Firebase answers, as in Telos and TaeSylla
+  Promise.all([import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app.js'), import('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth.js')])
+    .then(function (m) {
+      fb = m[1]; auth = fb.initializeAuth(m[0].initializeApp(FIREBASE_CONFIG), { persistence: fb.browserLocalPersistence, popupRedirectResolver: fb.browserPopupRedirectResolver });
+      var first = true;
+      fb.onAuthStateChanged(auth, function (u) {
+        if (first) {
+          first = false;
+          if (u && idle()) { fb.signOut(auth); signInCard(''); return; }
+          if (u) { user = u; touch(); open(); } else signInCard('');
+          return;
+        }
+        if (!u && user) { user = null; signInCard(''); }   // signed out in another suite tab
+      });
+    }, function () { show('<p class="err" role="alert">The sign-in could not load. Check your connection and reload the page.</p>'); });
+})();
+</script>
+<script>
+window.AS_START=function(DATA){
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const tx=(p,x,y,s,a)=>{const t=el('text',Object.assign({x,y,'font-size':11,fill:'#6B6B6B'},a||{}),p);t.textContent=s;return t};
+const K=['A','P','S','F','H','T','R'];
+const HN={A:'Attendance',P:'Pre-class',S:'Speaking time',F:'Speaking frequency',H:'Hand raises',T:'Chat',R:'Reactions'};
+const HS={A:'Attend',P:'Pre-class',S:'Speak time',F:'Speak freq.',H:'Hand',T:'Chat',R:'React'};
+const ST={'Conversation Starter':{v:'--conv',d:'Gets the discussion going: speaks up far more often than classmates, raises a hand and adds to the chat. Comes to class less prepared from the pre-class AI conversation.',a:'Your voice starts discussions; preparing first gives it more to work with.'},
+ 'Spark Plug':{v:'--spark',d:'Active on every channel at once: speaks, raises a hand, reacts and comes prepared, each a little above most classmates.',a:'You speak, ask and raise a hand: the habits most students find hardest.'},
+ 'Cheer Captain':{v:'--cheer',d:'Keeps the room going without holding the floor: reacts and chats a lot, but speaks up less often than most classmates.',a:'Your reactions and chat keep others going; spoken questions to other teams are the next step.'},
+ 'Wise Owl':{v:'--owl',d:'Prepares well before class, then mostly listens: speaks, chats and reacts less than most classmates.',a:'You prepare and listen well; the class gains when it hears and sees more of you.'},
+ 'Explorer':{v:'--expl',d:'Takes part quietly and in their own way: does less of the pre-class AI conversation, and speaks, chats and reacts less than most classmates. Much of their learning may happen in ways the class data cannot see.',a:'Your next adventure: bring your own way of learning into the class conversation.'}};
+const SORDER=['Conversation Starter','Spark Plug','Cheer Captain','Wise Owl','Explorer'];
+const TC={'Ready to grow':'var(--grow)','Gaining momentum':'var(--mom)','In full stride':'var(--stride)'};
+const ACTION={A:'Be there for every class, the whole time.',P:'Work through the lesson videos and PDFs before class. If you prepare with classmates or with AI, still open the materials in the LMS: that record is the only preparation the score can see.',S:'Speak in every table activity: at least one spoken turn each time.',
+ F:'At checkpoints and Demo Day, ask another team one spoken question, not only in the chat.',H:'Raise a hand when you have a question or an idea.',T:'Use the chat for questions and ideas.',R:'React to classmates\' contributions: it takes seconds.'};
+const SEC=DATA.sec;
+const HEAD=DATA.head;
+// instructor notes by student and habit, entered in the instructor view
+const NOTES=DATA.notes;
+const noteOf=(sid,k)=>(NOTES[sid]||{})[k]||null;
+const HEAD_NOTED=DATA.head_noted;
+const KEYOF={'Attendance':'A','Pre-class learning':'P','Speaking time':'S','Speaking frequency':'F','Hand raises':'H','Chat':'T','Reactions':'R'};
+function icon(style,sz){const c=`var(${ST[style].v})`,W='#fff';let g='';
+ if(style=='Spark Plug')g=`<path d="M55 20 L33 52 L48 52 L42 80 L67 44 L52 44 Z" fill="${W}"/>`;
+ else if(style=='Conversation Starter')g=`<rect x="42" y="22" width="16" height="32" rx="8" fill="${W}"/><path d="M34 46 a16 16 0 0 0 32 0" fill="none" stroke="${W}" stroke-width="4"/><rect x="48" y="62" width="4" height="12" fill="${W}"/><rect x="38" y="72" width="24" height="4" rx="2" fill="${W}"/>`;
+ else if(style=='Cheer Captain')g=`<path d="M50 74 L28 50 A11 11 0 1 1 50 36 A11 11 0 1 1 72 50 Z" fill="${W}"/><path d="M22 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M78 24 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="${W}"/>`;
+ else if(style=='Wise Owl')g=`<path d="M28 40 L31 22 L42 33 Z M72 40 L69 22 L58 33 Z" fill="${W}"/><ellipse cx="50" cy="55" rx="24" ry="25" fill="${W}"/><circle cx="40" cy="51" r="9" fill="${c}"/><circle cx="60" cy="51" r="9" fill="${c}"/><circle cx="40" cy="51" r="6" fill="${W}"/><circle cx="60" cy="51" r="6" fill="${W}"/><circle cx="40" cy="51" r="3" fill="#2b2b2b"/><circle cx="60" cy="51" r="3" fill="#2b2b2b"/><path d="M46 61 L54 61 L50 68 Z" fill="#F4B400"/>`;
+ else g=`<path d="M22 70 L44 34 L54 48 L61 40 L78 70 Z" fill="${W}"/><line x1="44" y1="34" x2="44" y2="18" stroke="${W}" stroke-width="3" stroke-linecap="round"/><path d="M44 18 L58 22 L44 27 Z" fill="#F2A900"/>`;
+ return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="width:${sz}px" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="${c}"/><circle cx="50" cy="50" r="42" fill="none" stroke="${W}" stroke-width="2.5"/>${g}</svg>`}
+const stOf=z=>z==null?['','–']:z<=-0.5?['need','Focus area']:z<=-0.1?['watch','Almost there']:['ok','Strength'];
+const studs=[...SORDER.map(s=>DATA.students.find(x=>x.style==s&&x.rep)).filter(Boolean),...DATA.students.filter(x=>!x.rep)];
+const f=(v,d)=>v==null?'–':(+v).toFixed(d);
+// first release: completed courses only. Set to true to bring back the in-progress (formative) view.
+const SHOW_PROGRESS=false;
+let mode='sum';
+// in-progress course: formative results as of 'today' (preview: an earlier class date, default the mid-term)
+const NOW={};
+const nowIdx=s=>NOW[s.sid]??Math.max(0,s.mids.findIndex(m=>m.asof==s.mid.asof));
+const cm=s=>s.mids[nowIdx(s)];
+function view(s){
+ if(mode=='sum')return {kind:'sum',pes:s.pes,tier:s.tier,z:s.zterm,gains:s.gains,needs:s.needs,watch:s.watch,style:s.style,pc:s.pc,att:s.lms_att,raw:s.raw,typ:s.typ,cut:null,stab:s.stability};
+ const m=cm(s),ci=s.classes.findIndex(c=>c.d==m.asof);return {kind:'form',m,pes:m.pes,tier:m.tier,z:m.zterm,gains:m.gains,needs:m.needs,watch:m.watch,style:m.style,pc:m.pc,att:m.lms_att,raw:m.raw,typ:m.typ,cut:s.classes[ci+1].d,pred:simCalc(s,{A:0,P:0,S:0,H:0,T:0,R:0}).base,get pred_tier(){return tier_of(this.pred)},get flag(){return this.pred<45},n:m.n,rem:m.remaining,fc:m.forecaster};
+}
+function pesHist(s,me,pts){const D=DATA.dist||{sec:{},cross:[]},sec=((D.cross_sec||{})[s.section]||[]).slice(),cr=D.cross.slice(),W=640,H=200,l=8,r=8,T=10,B=140,lo=25,hi=72.5,bw=2.5,x=v=>l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-l-r);
+  const nb=Math.round((hi-lo)/bw),hist=a=>{const h=Array(nb).fill(0);a.forEach(v=>{h[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/bw)))]++});return h};
+ const hs=hist(sec),hc=hist(cr),mx=Math.max(4,...hc,...hs),y=f=>B-f/mx*(B-T-8);
+ const BD=[[lo,35,6],[35,40,7],[40,45,8],[45,55,9],[55,hi,10]],myb=BD.find(b=>me>=b[0]&&me<b[1])||BD[me<lo?0:4];
+ const TRZ=[['Ready to grow',lo,40],['Gaining momentum',40,45],['In full stride',45,hi]],ct0=tier_of(s.pes_cross);let g=TRZ.map(([n,a,b])=>`<rect x="${x(a)}" y="${T-4}" width="${x(b)-x(a)}" height="${B-T+4}" fill="${TC[n]}" opacity="${ct0==n?.08:0}"/>`).join('')+[40,45].map(v=>`<line x1="${x(v)}" x2="${x(v)}" y1="${T-4}" y2="${B+29}" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>`).join('');
+ const bwp=x(lo+bw)-x(lo)-2;
+ const kme=Math.max(0,Math.min(nb-1,Math.floor((s.pes_cross-lo)/bw)));
+ g+=hc.map((c,k)=>{const m=Math.min(hs[k],c),u=k==kme?1:0,X0=x(lo+k*bw)+1;let r='';for(let n=0;n<c;n++){const f=n<u?'#3A1A5C':n<m?'#B9A5D3':'#D6D6D6';r+=`<rect x="${X0}" y="${y(n+1)+1}" width="${bwp}" height="${y(n)-y(n+1)-2}" fill="${f}"/>`}return r}).join('');
+ for(let c=2;c<=mx;c+=2)g+=`<text x="${W-r}" y="${y(c)+4}" text-anchor="end" font-size="10" fill="#B0B0B0">${c}</text>`;
+ g+=`<line x1="${l}" x2="${W-r}" y1="${B}" y2="${B}" stroke="#999"/>`+[35,40,45,55].map(v=>`<text x="${x(v)}" y="${B+14}" text-anchor="middle" font-size="11" fill="#6B6B6B">${v}</text>`).join('');
+ const mk=(v,sym,lab,dy)=>`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${B}" stroke="#111" stroke-width="1.5" ${sym=='◆'?'stroke-dasharray="4 3"':''}/>${sym=='●'?`<circle cx="${x(v)}" cy="${B}" r="6.5" fill="#111" stroke="#fff" stroke-width="2"/>`:`<path d="M${x(v)},${B-9} L${x(v)+8},${B} L${x(v)},${B+9} L${x(v)-8},${B} Z" fill="#fff" stroke="#111" stroke-width="2"/>`}<text x="${x(v)+(v>60?-6:6)}" y="${T+dy}" text-anchor="${v>60?'end':'start'}" font-size="12" fill="#111">${lab}</text>`;
+ const sep=Math.abs(x(me)-x(s.pes_cross))<70;
+ 
+ const tr=[['Ready to grow',lo,40],['Gaining momentum',40,45],['In full stride',45,hi]];
+ const ct=tier_of(s.pes_cross);g+=tr.map(([n,a,b])=>`<rect x="${x(a)}" y="${B+20}" width="${x(b)-x(a)}" height="9" fill="${TC[n]}" opacity="${ct==n?.9:.22}" stroke="#fff" stroke-width="1"/><text x="${n=='Ready to grow'?x(a):n=='In full stride'?x(b):(x(a)+x(b))/2}" y="${B+43}" text-anchor="${n=='Ready to grow'?'start':n=='In full stride'?'end':'middle'}" font-size="11.5" fill="${ct==n?TC[n]:'#9A9A9A'}" font-weight="${ct==n?700:400}">${n}</text>`).join('');
+ return `<svg class="phist" viewBox="0 0 ${W} ${H}" role="img" aria-label="PES distribution: your section and all 40 students, with points for each PES band">${g}</svg><p class="phk"><i class="sw" style="background:#3A1A5C"></i>you &nbsp; <i class="sw" style="background:#B9A5D3"></i>your section (${sec.length}) &nbsp; <i class="sw" style="background:#D6D6D6"></i>other sections (${cr.length-sec.length}) &nbsp;·&nbsp; number of students at each PES among all 40</p>`}
+function ptsStrip(main){const lo=25,hi=70,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),B=[[lo,35,6],[35,40,7],[40,45,8],[45,55,9],[55,hi,10]],me=B.find(b=>main>=b[0]&&main<b[1])||B[main<lo?0:4];
+ return `<div class="pstrip" aria-label="Points for each PES band">${B.map(b=>`<span class="${b==me?'on':''}" style="left:${p(b[0])}%;width:${p(b[1])-p(b[0])}%">${b[2]}</span>`).join('')}${[35,40,45,55].map(x=>`<small style="left:${p(x)}%">${x}</small>`).join('')}</div>`}
+function scaleBar(main,ring,ringLbl){const lo=25,hi=70,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+ return `<div class="scale" aria-hidden="true">${(()=>{const tr=tier_of(main),o=k=>k==tr?.9:.22,c=k=>k==tr?`color:${TC[k]};font-weight:600`:'';
+  return `<span class="b" style="left:0;width:${p(40)}%;background:${TC['Ready to grow']};opacity:${o('Ready to grow')}"></span><span class="b" style="left:${p(40)}%;width:${p(45)-p(40)}%;background:${TC['Gaining momentum']};opacity:${o('Gaining momentum')}"></span><span class="b" style="left:${p(45)}%;right:0;background:${TC['In full stride']};opacity:${o('In full stride')}"></span>
+  <i class="zl" style="left:0;${c('Ready to grow')}">Ready to grow</i><i class="zl" style="left:${(p(40)+p(45))/2}%;transform:translateX(-50%);${c('Gaining momentum')}">Gaining momentum</i><i class="zl" style="right:0;${c('In full stride')}">In full stride</i>`})()}${ring!=null?`<span class="rg" style="left:${p(ring)}%" title="${ringLbl}"></span>`:''}<span class="mk" style="left:${p(main)}%"></span><small style="left:${p(40)}%">40</small><small style="left:${p(45)}%">45</small></div>`}
+const tier_of=v=>v<40?'Ready to grow':v<45?'Gaining momentum':'In full stride';
+function attendance(a){const p=a['●']||0,x=a['X']||0,o=a['O']||0,n=p+x;return {p,x,o,pct:n?p/n:1}}
+function rawOf(s,V,k){const r=V.raw,t=V.typ,att=attendance(V.att);
+ return {A:[Math.round(att.pct*100)+'% of classes'+(att.o?` (${att.o} excused not counted)`:''),V.kind=='sum'?'section '+SEC[s.section].att:'so far'],P:[Math.round(r.preclass*100)+'% done','typical '+Math.round(t.preclass*100)+'%'],
+  S:[f(r.speak_min,1)+' min / class','typical '+f(t.speak_min,1)+' min'],F:[(r.zoom_contrib??0)+' contributions to other teams'+(V.kind=='sum'?', term':' so far'),'typical '+f(t.zoom_contrib,0)],
+  H:[f(r.hands,1)+' / class','typical '+f(t.hands,1)],T:[f(r.chat,1)+' lines / class','typical '+f(t.chat,1)],R:[f(r.emoji,1)+' / class','typical '+f(t.emoji,1)]}[k]}
+function headFor(s,V){
+ if(V.kind=='sum')return headSum(s,V);
+ const g=Object.entries(V.gains).filter(([k])=>!noteOf(s.sid,k)).sort((a,b)=>b[1]-a[1]);const L1=ladder(s,1)[0],z1=L1?cm(s).sim.zf[K.indexOf(L1.k)]:null;const lv=L1?`Change just one thing, <b>${HN[L1.k].toLowerCase()}</b> (${tgtOf(s,L1.k,z1)} → ${tgtOf(s,L1.k,LV(z1,L1.v))}), and you would end near <b>${L1.now.toFixed(1)}</b>.`:(noteOf(s.sid,'P')?'Keep preparing your way, and open the materials in the LMS too, so the record shows it.':'No habit is below the section average: keep it up in the second half.');
+ const fc=`If your recent classes continue, you would end near <b>${V.pred.toFixed(0)}</b>`;
+ return `So far, after ${V.n} classes, you are <b>${V.tier.toLowerCase()}</b>. ${fc}${V.flag?': below 45, so now is the moment to reset.':'.'} ${lv} `}
+const HAB6=['A','P','S','H','T','R'],SIMS={};
+const simSel=sid=>SIMS[sid]||(SIMS[sid]=Object.fromEntries(HAB6.map(k=>[k,0])));
+const STEP={};let ADJ=false;
+const LV=(z,v)=>[z,Math.max(z,0),Math.max(z,.5)][v];
+function tgtOf(s,k,z){const [mu,sd]=cm(s).sim.norm[k],v=mu+z*sd;
+ return k=='A'?Math.round(Math.min(1,Math.max(0,v))*100)+'% of class':k=='P'?Math.round(Math.min(1,Math.max(0,v))*100)+'% done':
+  (k=='S'?f(Math.expm1(v),1)+' min':f(Math.max(0,Math.expm1(v)),1)+({H:' hands',T:' chat lines',R:' reactions'})[k])}
+// ladder: one change per habit, the biggest gain first (as now -> usual -> above usual); skips changes too small to see and habits with an instructor note
+function ladder(s,max){const x=cm(s).sim,sel=Object.fromEntries(HAB6.map(h=>[h,0]));let now=simCalc(s,sel).now;const out=[];
+ while(out.length<max){let best=null;
+  HAB6.forEach(k=>{const z=x.zf[K.indexOf(k)];if(z==null||noteOf(s.sid,k)||sel[k]>0)return;let v=1;while(v<=2&&tgtOf(s,k,LV(z,v))==tgtOf(s,k,z))v++;if(v>2)return;
+   const g=simCalc(s,Object.assign({},sel,{[k]:v})).now-now;if(!best||g>best[2])best=[k,v,g]});
+  if(!best||best[2]<.3)break;const from=sel[best[0]];sel[best[0]]=best[1];now+=best[2];out.push({k:best[0],from,v:best[1],now,sel:Object.assign({},sel)})}
+ return out}
+function simCalc(s,sel){const x=cm(s).sim,n=cm(s).remaining;let d=0;HAB6.forEach(k=>{const z=x.zf[K.indexOf(k)];if(z==null)return;d+=[z,Math.max(z,0),Math.max(z,.5)][sel[k]]-z});
+ const pes=e=>50+10*((x.past_sum+e*n)/(x.past_n+n)-x.pm)/x.ps,f2=x.f+d/6;return {f:x.f,f2,base:pes(x.f),now:pes(f2)}}
+function classesFor(s,V){return s.classes.map((c,i)=>!V.cut?(ASOF!=null&&i>ASOF?Object.assign({},c,{ei:null,future:true}):c):c.d>=V.cut?Object.assign({},c,{ei:null,future:true}):Object.assign({},c,cm(s).cls[c.d]||{ei:null}))}
+const NEXT={A:'be there every class',P:'come in prepared',S:'speak a little longer each class',F:'ask other teams a spoken question',H:'raise your hand at least once a class',T:'put your questions in the chat',R:'react to what classmates say'};
+function headSum(s,V){
+ const d=(s.half[1]-s.half[0])-(s.sec_half[1]-s.sec_half[0]);
+ const trend=d>.1?'and grew stronger in the second half':d<-.1?'but slipped more than your section in the second half':'and kept a steady level all term';
+ const g=Object.entries(V.gains).filter(([k])=>!noteOf(s.sid,k)).sort((a,b)=>b[1]-a[1]);
+ const need=(V.needs?V.needs.split('; '):[]).map(n=>KEYOF[n]).filter(k=>!noteOf(s.sid,k));
+ const k=g.length?g[0][0]:need[0];
+ const next=k?`One change for your next course: <b>${NEXT[k]}</b>${g.length?` (worth +${g[0][1].toFixed(1)} here)`:''}.`:'For your next course: keep doing what you did here.';
+ return `You finished <b>${V.tier.toLowerCase()}</b> (PES ${V.pes.toFixed(1)}, ${s.points} of 10 points) as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>, ${trend}. ${next}`}
+const ASOF=null;
+let cur=studs[0],X=null,Y=null,CV=null;
+function render(){
+ const s=cur,V=view(s);CV=V;const sty=ST[V.style],sec=SEC[s.section];document.documentElement.style.setProperty('--sc',`var(${sty.v})`);
+ document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==s.sid));
+ document.getElementById('m-sum').setAttribute('aria-pressed',mode=='sum');document.getElementById('m-form').setAttribute('aria-pressed',mode=='form');
+ const nm=DATA.me.name,ini=nm.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();document.getElementById('meAv').textContent=ini;document.getElementById('meName').textContent=nm;document.getElementById('mePill').textContent=DATA.me.pill||'Student';document.getElementById('mmName').textContent=nm;document.getElementById('mmRole').textContent=DATA.me.pill=='Faculty view'?'Faculty view · read-only':'Student';document.getElementById('mmEmail').textContent=DATA.me.email||'';{const b=document.getElementById('meBtn'),m=document.getElementById('meMenu'),set=o=>{m.hidden=!o;b.setAttribute('aria-expanded',String(o));};b.onclick=e=>{e.stopPropagation();set(m.hidden);};document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false);});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus();}});m.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});}
+ {const first=String(DATA.me.name||'').trim().split(/\s+/)[0];document.getElementById('greet').textContent='Welcome'+(first?', '+first:'');}
+ const nextCp=V.cut?(s.zoom.find(z=>z.d>=V.cut)||null):null,lastD=V.cut?s.classes.filter(c=>c.d<V.cut).slice(-1)[0].d:null;
+ {const d=new Date(),m=d.getMonth(),term=(m>=7?'Fall ':m<=5?'Spring ':'Summer ')+d.getFullYear();document.getElementById('gsub').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+term;}
+ {const term=DATA.term||'Completed',g=(SHOW_PROGRESS&&V.kind=='form')?'In progress':term;
+  document.getElementById('menu').innerHTML=`<div class="crs-in"><div class="grp">${esc(g)}</div><button type="button" class="rail" aria-current="page" title="${esc(sec.code+' '+sec.name+' · '+term)}"><b>${esc(sec.code)}</b><span class="rail-more">${esc(sec.name)}</span></button></div>`;
+  document.getElementById('dd-crs').innerHTML=`<optgroup label="${esc(g)}"><option selected>${esc(sec.code+' '+sec.name)}</option></optgroup>`;}
+ document.getElementById('headline').innerHTML=headFor(s,V);
+ const att=attendance(V.att);
+ const band=p=>p>=55?['55+',1]:p>=45?['45–55',.9]:p>=40?['40–45',.8]:p>=35?['35–40',.7]:['<35',.6];
+ const ptsNow=V.kind=='sum'?s.points:Math.round(Math.min(band(V.pes)[1],att.pct<.8?.7:1)*10);
+ document.getElementById('kT').textContent='Your result';document.getElementById('kL').textContent=V.kind=='sum'?'end of term':'so far';
+ document.getElementById('kp').innerHTML=V.kind=='sum'?`
+  <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
+  <div><div class="lbl">PARTICIPATION POINTS</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<ptsNow?'on':''}"></i>`).join('')}</div>${att.pct<.8?'<p><b>Capped at 70%</b>: attendance under 80%</p>':''}</div>
+  <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS</div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div><div><div class="lbl">PES · ALL 40 STUDENTS</div><div class="v">${s.pes_cross.toFixed(1)}<small class="vm"><b>${s.pes_cross_mid.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
+  :`<div><div class="lbl">${V.kind=='sum'?'FINAL PES':'PES SO FAR'} · IN SECTION</div><div class="v">${V.pes.toFixed(1)}${V.kind=='sum'?`<small class="vm">● end of term &nbsp;&nbsp;<b>${s.mid.pes.toFixed(1)}</b> ○ mid-term</small>`:''}</div>${V.kind=='sum'?scaleBar(V.pes,s.mid.pes,'mid-term'):scaleBar(V.pes,V.pred,'expected at end')}${V.kind=='sum'?'':'<p>○ expected at end of term</p>'}</div>
+  <div><div class="lbl">EXPECTED AT END OF TERM</div><div class="v">${V.pred.toFixed(1)}</div><span class="chip" style="background:${TC[V.pred_tier]}">${esc(V.pred_tier)}</span><p>${V.flag?'Below 45: your instructor will check in':'Above 45: no check-in needed'} · forecast from ${V.fc=='recent'?'your last 5 classes':'all your classes so far'}</p></div>
+  <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
+  <div><div class="lbl">POINTS IF THE TERM ENDED TODAY</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<ptsNow?'on':''}"></i>`).join('')}</div></div>`;
+ const c=DATA.styles[V.style];
+ document.getElementById('secSim').hidden=V.kind!='form';
+ if(V.kind=='form'){
+  const att2=attendance(V.att),pp=p=>Math.round(Math.min(band(p)[1],att2.pct<.8?.7:1)*10),x=cm(s).sim;
+  const base0=simCalc(s,Object.fromEntries(HAB6.map(h=>[h,0]))).now,gkey=s.sid+'|'+cm(s).asof,L=ladder(s,3);
+  if(!(gkey in STEP)){STEP[gkey]=L.length?1:0;SIMS[s.sid]=L.length?Object.assign({},L[0].sel):Object.fromEntries(HAB6.map(h=>[h,0]))}
+  const sel=simSel(s.sid),r=simCalc(s,sel),tgt=(k,z)=>tgtOf(s,k,z);
+  const one=(k,v)=>{const q=Object.fromEntries(HAB6.map(h=>[h,0]));q[k]=v;return simCalc(s,q).now-r.base};
+  const dl=r.now-r.base,ptsN=pp(r.now),ptsB=pp(r.base);
+  const ACTS={A:'stay in the room for the whole class',P:'finish the videos and PDFs before class',S:'add a comment or question in each discussion',H:'raise your hand when you have a question or an idea',T:'put a question or idea in the chat',R:'react when a classmate says something useful'};
+  const UNIT={A:'',P:'',S:' a class',H:' a class',T:' a class',R:' a class'};
+  const res=p=>`<span class="lad-r"><b>${p.toFixed(1)}</b> ${tier_of(p)} · ${pp(p)} pts</span>`;
+  document.getElementById('sim').innerHTML=`<div class="simwrap"><div>
+   <p class="ctx" style="margin:0 0 6px">If your recent classes continue, you will end near <b>${base0.toFixed(1)}</b> (${tier_of(base0).toLowerCase()}, ${pp(base0)} of 10 points).</p>
+   <div class="guide">${L.length?L.map((st,i)=>{const z=x.zf[K.indexOf(st.k)];return `<div class="att lad${STEP[gkey]==i+1?' on':''}"><span class="dot" style="background:${STEP[gkey]>i?'var(--p)':'#CFC4DD'}"></span><div><span class="s" style="margin:0 0 2px;text-transform:uppercase;letter-spacing:.04em;font-size:11px">${i==0?'Change just this':'Then add this'}</span><b>${HN[st.k]}: ${tgt(st.k,LV(z,st.from))} → ${tgt(st.k,LV(z,st.v))}${UNIT[st.k]}</b><span class="s">${ACTS[st.k]}</span></div><div class="lad-end"><span class="s" style="font-size:11px">${i==0?'you would end near':'together, near'}</span>${res(st.now)}<button type="button" class="go" data-step="${i+1}">${STEP[gkey]==i+1?'Showing ✓':'Show me →'}</button></div></div>`}).join('')
+    :`<p class="ctx">No single change moves you much: keep your habits as they are for the ${V.rem} classes left.</p>`}</div>
+   <details class="adj" ${ADJ?'open':''}><summary>Adjust it yourself</summary>
+   <div class="presets"><span>Quick try</span><button type="button" data-preset="best">My best lever</button><button type="button" data-preset="weak">Every habit below usual → usual</button><button type="button" data-preset="reset">Reset</button></div>`+
+   HAB6.map(k=>{const z=x.zf[K.indexOf(k)];return `<div class="simr"><div><b>${HN[k]}</b><small>${({A:'time in the class room',P:'lesson videos and PDFs before class',S:'speaking time a class',H:'hand raises a class',T:'chat lines a class',R:'reactions a class'})[k]}${noteOf(s.sid,k)?' · instructor note':''}</small></div><div class="seg" role="group" aria-label="${HN[k]} for the rest of the term">${['As now','Usual','Above usual'].map((l,v)=>{const dis=z!=null&&v>0&&z>=[0,0,.5][v],g=v?one(k,v):0;return `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${sel[k]==v}" ${dis?'disabled title="you are already there"':''}>${l}<b>${z==null?'–':tgt(k,[z,Math.max(z,0),Math.max(z,.5)][v])}</b><em>${v==0?'your level now':dis?'already there':(g>=.05?'+':'')+g.toFixed(1)+' PES'}</em></button>`}).join('')}</div></div>`}).join('')+
+   `<p class="note">Each button is a level for a typical class. <b>As now</b>: your level in your last ${V.fc=='recent'?'5 classes':'classes so far'}. <b>Usual</b>: the typical classmate so far. <b>Above usual</b>: the level of the more active third of the section.</p></details></div>
+   <div class="simres"><div class="lbl">EXPECTED END-OF-TERM PES</div>
+    <div class="simout" style="margin-top:6px"><span class="v">${r.now.toFixed(1)}</span>${Math.abs(dl)>=.05?`<span class="delta">+${dl.toFixed(1)}</span>`:''}<span class="chip" style="background:${TC[tier_of(r.now)]}">${tier_of(r.now)}</span></div>
+    ${scaleBar(r.now,r.base,'as now')}<p class="note" style="margin:2px 0 14px">| your what-if &nbsp; ○ if nothing changes (${r.base.toFixed(1)})</p>
+    <div class="lbl">PARTICIPATION POINTS</div><div class="simout" style="margin-top:6px"><span class="v">${ptsN}<small style="font-size:16px;color:var(--g6)"> / 10</small></span>${ptsN>ptsB?`<span class="delta">+${ptsN-ptsB}</span>`:''}</div>
+    <div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<ptsN?'on':''}" ${i>=ptsB&&i<ptsN?'style="background:#2E7D5B"':''}></i>`).join('')}</div>
+    <p class="note">A projection, not a promise: it assumes classmates continue as they are, and uses only the ${V.n} classes so far. The chart below draws the same what-if for the ${V.rem} classes left.</p></div></div>`;
+ }
+ {document.getElementById('yT').textContent=V.kind=='sum'?'Your participation style':'Your style so far';document.getElementById('yL').textContent=V.kind=='sum'?'one of five across 40 students':'nearest of the five styles';
+ document.getElementById('sty').innerHTML=`<div><div class="persona">${icon(V.style,40)}<h3>The ${esc(V.style)}</h3></div><p class="pdesc">${esc(sty.d)}</p></div>
+  <div>${(()=>{const cz=DATA.styles[V.style].centroid,ks='APSFHTR'.split(''),hi=ks.filter((k,i)=>cz[i]>=.3).sort((a,b)=>cz[ks.indexOf(b)]-cz[ks.indexOf(a)]),lo=ks.filter((k,i)=>cz[i]<=-.3).sort((a,b)=>cz[ks.indexOf(a)]-cz[ks.indexOf(b)]);
+  return `<p class="trait">${hi.length?`<span class="up">▲</span> <b>More than most classmates:</b> ${hi.map(k=>HN[k]).join(', ')}<br>`:''}${lo.length?`<span class="dn">▼</span> <b>Less than most classmates:</b> ${lo.map(k=>HN[k]).join(', ')}`:''}</p>`})()}${V.kind=='sum'?`<div class="stab"><span>How sure</span><span class="t"><b style="width:${s.stability*100}%"></b></span><span>${Math.round(s.stability*100)}%: rechecked 200 times, you came out as ${/^[AEIOU]/.test(V.style)?'an':'a'} ${esc(V.style)} ${Math.round(s.stability*200)} times</span></div>`:`<div class="stab"><span>Nearest style to your first ${V.n} classes; it can still change by the end of term.</span></div>`}</div>`;
+ renderShare(V.style);
+ }
+const sg=v=>(v>=0?'+':'')+v.toFixed(2);
+ document.getElementById('halves').innerHTML=V.kind=='sum'?`${s.sec_half[1]<s.sec_half[0]-.1?`<p class="ctx">Your whole section was quieter in the second half. A dip everyone shares does not lower your PES.</p>`:''}`
+  :`<span>You so far: <b>${sg(cm(s).half_me)}</b></span><span>Section so far: <b>${sg(cm(s).half_sec)}</b></span><span>Two or three low classes in a row is the moment to reset</span>`;
+ document.getElementById('rowStyle').hidden=false;document.getElementById('mT').closest('section').hidden=V.kind=='form';document.getElementById('secLever').hidden=V.kind=='form';
+ document.getElementById('hT').textContent=V.kind=='sum'?'Seven habits next to the typical classmate':'Seven habits so far, next to your section so far';
+ document.getElementById('hLeg').hidden=V.kind!='sum';document.getElementById('hL').textContent=V.kind=='sum'?'weakest first · dot = end of term, ring = mid-term · focus area = 0.5 SD or more below':'first '+V.n+' classes only · re-scored on those classes';
+ document.getElementById('tT').textContent=V.kind=='sum'?'Take into your next course':'Set targets for the rest of the term'+(nextCp?` · next check ${nextCp.d}`:'');
+ const order=K.map((k,i)=>[k,V.z[i]]).sort((a,b)=>(a[1]??9)-(b[1]??9));
+ document.getElementById('habits').innerHTML=order.map(([k,z])=>{const st=stOf(z),r=rawOf(s,V,k);return `<div class="hrow"><div><b>${HN[k]}</b>${k=='P'?'<small>LMS record</small>':''}</div><div class="hv">${esc(r[0])}</div><div class="hv ht">${esc(String(r[1]).replace(/^(typical|section) /,''))}</div><div>${noteOf(s.sid,k)&&st[0]!='ok'?'<span class="st noted">Noted by instructor</span>':`<span class="st ${st[0]}">${st[1]}</span>`}</div><svg class="db" height="26" data-z="${z??''}" data-m="${V.kind=='sum'?(s.mid.zterm[K.indexOf(k)]??''):''}" role="img" aria-label="${HN[k]} ${z==null?'not measured':(z>=0?'+':'')+z+' SD'}"></svg></div>`}).join('');
+const pz=V.z[1],pn=noteOf(s.sid,'P');document.getElementById('aboutPre').innerHTML=(pz!=null&&pz<=-0.1)||pn?`<div class="about" role="note">${pn?`<div class="inote"><b>Instructor note</b><q>${esc(pn)}</q> Your instructor reads your pre-class score with this in mind. The LMS record itself stays as it is.</div>`:''}<b>About the pre-class score</b><dl class="adl"><dt>Counted</dt><dd>Each pre-class video or PDF that the LMS marks as done by its deadline.</dd><dt>Not counted</dt><dd>Preparing another way, such as with classmates or AI. The LMS cannot see it.</dd><dt>What to do</dt><dd>Open every pre-class item in the LMS before its deadline, even if you also prepare another way. If you prepared another way this term, tell your instructor.</dd></dl></div>`:'';
+ const g=Object.entries(V.gains).sort((a,b)=>b[1]-a[1]),gm=g.length?g[0][1]:1;
+ document.getElementById('vT').textContent='Best lever';
+ const attL=attendance(V.att),ptsOf=p=>Math.round(Math.min(band(p)[1],attL.pct<.8?.7:1)*10);
+ document.getElementById('vL').textContent=V.kind=='sum'?'if, in the classes where a habit was below the usual level, it had reached it':'if a habit reached the usual level in the classes left';
+ const LLO=30,LHI=Math.max(60,Math.ceil((V.pes+(g[0]?g[0][1]:0)+3)/5)*5),LX=x=>Math.max(0,Math.min(100,(x-LLO)/(LHI-LLO)*100)),LT=[40,45,55].filter(x=>x<LHI);
+ document.getElementById('levers').innerHTML=g.length?`<div class="lv2 lv2-hd"><span>Habit</span><div class="lv2-tr lv2-ax"><span style="left:0">${LLO}</span>${LT.map(x=>`<span style="left:${LX(x)}%">${x}</span>`).join('')}<span style="left:100%">${LHI}</span></div><span>PES</span><span>Points / 10</span></div>`+g.slice(0,3).map(([k,v],i)=>{const nn=noteOf(s.sid,k),top=i==0&&!nn,ki=K.indexOf(k),zs=s.classes.filter(c=>c.att!='W'&&c.z&&c.z[ki]!=null).map(c=>c.z[ki]),nb=zs.filter(z=>z<0).length,p1=V.pes+v,a0=ptsOf(V.pes),a1=ptsOf(p1);
+  return `<div class="lv2${top?' top':''}"><div class="lv2-h"><b>${HN[k]}</b>${top?'<span class="lv2-tag">best lever</span>':''}${nn?'<span class="lv2-tag nt">noted by instructor</span>':''}<small>below usual in ${nb} of ${zs.length} classes${k=='F'?' (Zoom)':''}</small></div>
+   <div class="lv2-b"><div class="lv2-tr">${LT.map(x=>`<i class="lv2-tk" style="left:${LX(x)}%"></i>`).join('')}<span class="lv2-base" style="width:${LX(V.pes)}%"></span><span class="lv2-bar" style="left:${LX(V.pes)}%;width:${LX(p1)-LX(V.pes)}%"></span><em style="left:calc(${LX(p1)}% + 6px)">+${v.toFixed(1)}</em></div></div>
+   <div class="lv2-p">${V.pes.toFixed(1)} → <b>${p1.toFixed(1)}</b></div>
+   <div class="lv2-pt ${a1>a0?'up':''}">${a1>a0?`${a0} → <b>${a1}</b>`:`${a0} <small>same band</small>`}</div></div>`}).join('')+(g.length>3?`<p class="note">Smaller levers: ${g.slice(3).map(([k,v])=>HN[k].toLowerCase()+' +'+v.toFixed(1)).join(', ')}.</p>`:'')+(V.gains.F!=null&&g.slice(0,3).some(([k])=>k=='F')?`<p class="note">Speaking frequency is counted only in Zoom classes, so it moves PES less than habits counted in every class.</p>`:'')+(V.kind=='form'?`<p class="note">Timing is the biggest lever: changed now, a habit counts in about half the term's classes; changed in the last weeks, in about a quarter.</p>`:''):'<p class="empty">Every habit is at or above the typical level.</p>';
+ const needs=V.needs?V.needs.split('; '):[],watch=V.watch?V.watch.split('; '):[],gb=g.filter(([k])=>!noteOf(s.sid,k)),best=gb.length?gb[0][0]:null;
+ let items=[...needs.map(n=>[KEYOF[n],'Focus area','var(--neg)']),...watch.map(n=>[KEYOF[n],'Almost there','var(--mom)'])];
+ if(best&&!items.some(i=>i[0]==best))items.unshift([best,'Best lever','var(--p)']);
+ if(!items.length)items=[[s.lever,'Your next step','var(--p)']];
+ document.getElementById('take').innerHTML=items.map(([k,why,cl])=>{const nn=noteOf(s.sid,k);return nn?`<div class="att"><span class="dot" style="background:var(--p)"></span><div><b>${HN[k]} · Noted by instructor</b><span class="s">“${esc(nn)}” Keep preparing that way, and open the materials in your own LMS account too, so the record shows it.</span></div></div>`:`<div class="att"><span class="dot" style="background:${cl}"></span><div><b>${HN[k]} · ${esc(why)}${k==best&&why!='Best lever'?' · best lever':''}</b><span class="s">${esc(ACTION[k])}</span></div></div>`}).join('');
+ const cps={};s.zoom.filter(z=>/^CP/.test(z.cp)&&(!V.cut||z.d<V.cut)).forEach(z=>{const q=cps[z.cp]||(cps[z.cp]={own:0,peer:0,contrib:0,chat:0,d:z.d,did:z.did});q.own+=z.own;q.peer+=z.peer;q.contrib+=z.contrib;q.chat+=z.chat});
+ const mx=Math.max(120,...Object.values(cps).map(q=>q.own+q.peer));
+ const E=Object.entries(cps),took=E.filter(([n,q])=>q.peer>0||q.contrib>0||q.chat>0).length;
+ const youDid=q=>[q.peer>0?'spoke up'+(q.peer>=1?` (${Math.round(q.peer)} s)`:' briefly'):'',q.contrib>0?`added ${q.contrib} point${q.contrib>1?'s':''}`:'',q.chat>0?`chatted (${q.chat} line${q.chat>1?'s':''})`:''].filter(Boolean);
+ const most=q=>{const a=[['spoke up',q.did[0]],['added a point',q.did[1]],['chatted',q.did[2]]].sort((x,y)=>y[1]-x[1]);return `${a[0][1]} of ${q.did[3]} ${a[0][0]}`};
+ document.getElementById('cps').innerHTML=E.length?`<p class="zsum">You took part in <b>${took} of ${E.length}</b> checkpoint${E.length>1?'s':''} while other teams presented.</p><table class="zt"><thead><tr><th scope="col">Checkpoint</th><th scope="col">What you did</th><th scope="col">Most common in class</th></tr></thead><tbody>`+
+  E.map(([n,q])=>{const y=youDid(q);return `<tr><th scope="row">${esc(n.replace(/^CP\d+ /,''))}<small>${esc(q.d)}</small></th><td class="${y.length?'zc-up':'zc-0'}">${y.length?'✓ '+y.join(', '):'– nothing recorded'}</td><td class="zm">${most(q)}</td></tr>`}).join('')+`</tbody></table>
+  <p class="note">Only what you add while <b>another team</b> presents counts. Your own team's talk is graded by the presentation rubric.</p>`:'<p class="empty">No Zoom checkpoint yet.</p>';
+ const b=band(V.pes);
+ document.getElementById('pT').textContent=V.kind=='sum'?'How your points were set':'Your points if the term ended today';
+ document.getElementById('pts').innerHTML=`<p style="margin:0;font-size:14px;max-width:80ch">PES ${V.pes.toFixed(1)} falls in band <b>${b[0]} → ${b[1]*100}%</b> of 10 points. Attendance ${Math.round(att.pct*100)}% is ${att.pct>=.8?'above':'below'} the 80% floor${att.o||(V.att&&V.att['W'])?', with '+[att.o?'excused absences':'',V.att&&V.att['W']?'week-1 absences':''].filter(Boolean).join(' and ')+' left out':''}. ${V.kind=='sum'?'Result':'Today'}: <b>${ptsNow} / 10</b>.${V.kind=='form'?' Points are set once, at the end of term.':''}</p>`;
+ document.getElementById('nowCtl').innerHTML=V.kind=='form'?`Today is <input type="range" id="nowR" min="0" max="${s.mids.length-1}" value="${nowIdx(s)}" aria-label="Simulated today" style="accent-color:#FFFFFF"> <b>${V.m.asof}</b>`:'';
+ drawAll();
+}
+function drawRadar(){const s=cur,V=CV,v=document.getElementById('radar');v.innerHTML='';const cx=165,cy=138,R=95,rr=z=>Math.max(3,(Math.max(-1.4,Math.min(1.6,z??0))+1.5)/3.1*R);
+ const pt=(i,z)=>{const a=-Math.PI/2+i*2*Math.PI/7;return [cx+rr(z)*Math.cos(a),cy+rr(z)*Math.sin(a)]};
+ [-1,0,1].forEach(z=>el('polygon',{points:K.map((k,i)=>pt(i,z).join(',')).join(' '),fill:'none',stroke:z==0?'#111111':'#E6E6E6','stroke-width':z==0?1.2:1},v));
+ K.forEach((k,i)=>{const e=pt(i,1.6);el('line',{x1:cx,y1:cy,x2:e[0],y2:e[1],stroke:'#E6E6E6'},v);const [x,y]=pt(i,2.08);const z=V.z[i],hi=z!=null&&Math.abs(z)>=.5;
+  tx(v,x,y+4,HS[k],{'text-anchor':x<cx-5?'end':x>cx+5?'start':'middle','font-size':12,fill:hi?(z<0?'#C0504D':'#2E7D5B'):'#111111','font-weight':hi?600:400})});
+ const c=DATA.styles[V.style].centroid;
+ el('polygon',{points:K.map((k,i)=>pt(i,c[i]).join(',')).join(' '),fill:'none',stroke:'var(--sc)','stroke-width':1.6,'stroke-dasharray':'4 3'},v);
+ el('polygon',{points:K.map((k,i)=>pt(i,V.z[i]).join(',')).join(' '),fill:'#502579','fill-opacity':.14,stroke:'#502579','stroke-width':2.4},v);
+ K.forEach((k,i)=>{const [x,y]=pt(i,V.z[i]);el('circle',{cx:x,cy:y,r:3.4,fill:'#502579'},v)});
+ document.getElementById('radarKey').innerHTML=`<span><i style="border-top:2.4px solid #502579"></i>you</span><span><i style="border-top:1.6px dashed var(--sc)"></i>typical ${esc(V.style)}</span><span><i style="border-top:1.2px solid #111"></i>section average</span>`}
+const ln=document.getElementById('line'),tip=document.getElementById('tip');
+function drawLine(){const s=cur,V=CV,C=classesFor(s,V);ln.innerHTML='';const w=ln.clientWidth,h=240,L=34,R=10,T=20,B=26,n=C.length,x=i=>L+i*(w-L-R)/(n-1);
+ const vals=C.filter(c=>!c.future).flatMap(c=>[c.ei,c.q[0],c.q[2]]).concat(V.cut?[simCalc(s,simSel(s.sid)).f2]:[]).filter(v=>v!=null),lo=Math.min(-1,...vals)-.1,hi=Math.max(1,...vals)+.1,y=v=>T+(hi-v)/(hi-lo)*(h-T-B);X=x;Y=y;
+ [-1,0,1].forEach(v=>{el('line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:v==0?'#CFCFCF':'#EEEEEE'},ln);tx(ln,L-6,y(v)+4,(v>0?'+':'')+v,{'text-anchor':'end'})});
+ const cw=Math.max(4,(w-L-R)/(n-1)*.7);
+ C.forEach((c,i)=>{if(c.future){el('rect',{x:x(i)-cw/2,y:T,width:cw,height:h-T-B,fill:'#FAFAF8'},ln);return}if(c.src=='Zoom')el('rect',{x:x(i)-cw/2,y:T,width:cw,height:h-T-B,fill:'#2D8CFF',opacity:.12},ln);if(c.att=='X')el('rect',{x:x(i)-cw/2,y:T,width:cw,height:h-T-B,fill:'#E8A9A7',opacity:.55},ln);else if(c.ei==null||c.att=='O')el('rect',{x:x(i)-cw/2,y:T,width:cw,height:h-T-B,fill:'#D8D8D8',opacity:.7},ln)});
+ {const B_=C.map((c,i)=>[i,c]).filter(([i,c])=>!c.future);el('polygon',{points:B_.map(([i,c])=>x(i)+','+y(c.q[2])).join(' ')+' '+B_.map(([i,c])=>x(i)+','+y(c.q[0])).reverse().join(' '),fill:'#EEE9F4'},ln)}
+ const hi_=C.findIndex(c=>c.d==(V.cut||s.half_date));
+ el('line',{x1:x(hi_)-((w-L-R)/(n-1))/2,x2:x(hi_)-((w-L-R)/(n-1))/2,y1:T-6,y2:h-B,stroke:'#111111','stroke-width':1},ln);
+ tx(ln,x(hi_)-((w-L-R)/(n-1))/2+5,T+4,V.cut?'to come':'mid-term check',{fill:'#111111'});
+ (V.cut?[[0,hi_-1,cm(s).half_me]]:ASOF!=null?[]:[[0,hi_-1,s.half[0]],[hi_,n-1,s.half[1]]]).forEach(([a,b,v])=>el('line',{x1:x(a),x2:x(b),y1:y(v),y2:y(v),stroke:'#502579','stroke-width':1.5,'stroke-dasharray':'6 4',opacity:.8},ln));
+ if(!V.cut&&ASOF!=null&&ASOF<n-1){const a=x(ASOF)+((w-L-R)/(n-1))/2;el('line',{x1:a,x2:a,y1:T-6,y2:h-B,stroke:'#502579','stroke-width':1.5},ln);tx(ln,a+5,T+16,'as of '+C[ASOF].d,{fill:'#502579'})}
+ if(V.cut){const r=simCalc(s,simSel(s.sid)),a=x(hi_),b=x(n-1);el('line',{x1:a,x2:b,y1:y(r.f),y2:y(r.f),stroke:'#8A8A8A','stroke-width':1.5,'stroke-dasharray':'3 4'},ln);tx(ln,b,y(r.f)+(r.f2>r.f?14:-6),'as now',{'text-anchor':'end',fill:'#6B6B6B'});if(Math.abs(r.f2-r.f)>.005){el('line',{x1:a,x2:b,y1:y(r.f2),y2:y(r.f2),stroke:'#502579','stroke-width':2.4,'stroke-dasharray':'8 4'},ln);tx(ln,b,y(r.f2)+(r.f2>r.f?-6:14),'your what-if',{'text-anchor':'end',fill:'#502579'})}}
+ {let run=[];const runs=[];C.forEach((c,i)=>{if(!c.future&&c.ei!=null&&c.att!='O'&&c.ei<c.q[0])run.push(i);else{if(run.length>=2)runs.push(run);run=[]}});if(run.length>=2)runs.push(run);
+  runs.forEach(r=>{const a=x(r[0])-cw/2,b=x(r[r.length-1])+cw/2;el('rect',{x:a,y:h-B-5,width:b-a,height:4,fill:'#C0504D'},ln);tx(ln,(a+b)/2,h-B-9,'low run',{'text-anchor':'middle',fill:'#C0504D'})})}
+ let seg=[];const segs=[];C.forEach((c,i)=>{if(c.ei==null||c.att=='O'){if(seg.length)segs.push(seg);seg=[]}else seg.push(x(i)+','+y(c.ei))});if(seg.length)segs.push(seg);
+ segs.forEach(sg=>el('polyline',{points:sg.join(' '),fill:'none',stroke:'#502579','stroke-width':2.4,'stroke-linejoin':'round'},ln));
+ C.forEach((c,i)=>{if(c.ei==null||c.att=='O')return;const np=c.src=='Engageli'&&c.pre!=null&&c.pre<.5;el('circle',{cx:x(i),cy:y(c.ei),r:np?5:2.8,fill:np?'#FFFFFF':'#502579',stroke:np?'#C0504D':'none','stroke-width':2},ln)});
+ const step=Math.ceil(n/7);C.forEach((c,i)=>{if(i%step==0||i==n-1)tx(ln,x(i),h-6,c.d,{'text-anchor':i==0?'start':i==n-1?'end':'middle'})})}
+ln.addEventListener('pointermove',e=>{if(!X)return;const C=classesFor(cur,CV),r=ln.getBoundingClientRect(),px=e.clientX-r.left;let bi=0,bd=1e9;C.forEach((c,i)=>{const d=Math.abs(X(i)-px);if(d<bd){bd=d;bi=i}});
+ const c=C[bi];if(c.future){tip.textContent=c.d+'  to come';tip.style.left=Math.min(Math.max(X(bi),130),r.width-130)+'px';tip.style.top='30px';tip.style.opacity=1;return}const fl=[c.src=='Zoom'?'Zoom':'',c.att=='X'?'absent':c.att=='O'?'excused':c.att=='W'?'week 1 absence, not counted':'',c.ei==null&&c.att!='W'?'no record':'',c.src=='Engageli'&&c.pre!=null&&c.pre<.5?'pre-class not done':''].filter(Boolean).join(' · ');
+ tip.textContent=`${c.d}  you ${c.ei==null?'–':(c.ei>=0?'+':'')+c.ei.toFixed(2)} · section median ${(c.q[1]>=0?'+':'')+c.q[1].toFixed(2)}${fl?'  ('+fl+')':''}`;
+ tip.style.left=Math.min(Math.max(X(bi),130),r.width-130)+'px';tip.style.top=Y(Math.max(c.ei??c.q[2],c.q[2]))+'px';tip.style.opacity=1});
+ln.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+function drawDb(){document.querySelectorAll('svg.db').forEach(v=>{v.innerHTML='';if(v.dataset.z==='')return;const w=v.clientWidth,z=+v.dataset.z,x=q=>6+(Math.max(-1.5,Math.min(1.5,q))+1.5)/3*(w-12),yy=13;
+ el('rect',{x:x(-1.5),y:yy-7,width:x(-.5)-x(-1.5),height:14,fill:'#C0504D',opacity:.08},v);
+ el('rect',{x:x(-1.5),y:yy-.5,width:x(1.5)-x(-1.5),height:1,fill:'#CFCFCF'},v);
+ el('line',{x1:x(0),x2:x(0),y1:yy-10,y2:yy+10,stroke:'#111111','stroke-width':1.5},v);
+ el('line',{x1:x(0),x2:x(z),y1:yy,y2:yy,stroke:z<0?'#C0504D':'#2E7D5B','stroke-width':4,opacity:.35},v);
+ if(v.dataset.m!==''&&v.dataset.m!=null){el('circle',{cx:x(+v.dataset.m),cy:yy,r:6,fill:'#FFFFFF',stroke:'#111111','stroke-width':1.5,opacity:.7},v)}
+ const k=stOf(z)[0];el('circle',{cx:x(z),cy:yy,r:6.5,fill:k=='need'?'#C0504D':k=='watch'?'#B97A00':'#2E7D5B'},v)})}
+function drawMap(){const s=cur,V=CV,v=document.getElementById('map');v.innerHTML='';const w=v.clientWidth,h=Math.max(270,v.clientHeight||270),P=DATA.map,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+ const x0=Math.min(...xs)-.35,x1=Math.max(...xs)+.35,y0=Math.min(...ys)-.35,y1=Math.max(...ys)+.35,x=q=>(q-x0)/(x1-x0)*w,y=q=>h-22-(q-y0)/(y1-y0)*(h-32);
+ const cen=SORDER.map(n=>[n,DATA.styles[n].pc]);const nx=48,ny=26,cw=w/nx,ch=(h-32)/ny;
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const px=x0+(i+.5)/nx*(x1-x0),py=y1-(j+.5)/ny*(y1-y0);let b=0,bd=1e9;cen.forEach((c,k)=>{const d=(px-c[1][0])**2+(py-c[1][1])**2;if(d<bd){bd=d;b=k}});el('rect',{x:i*cw,y:10+j*ch,width:cw+.5,height:ch+.5,fill:`var(${ST[cen[b][0]].v})`,opacity:.12},v)}
+ P.forEach(p=>el('circle',{cx:x(p[0]),cy:y(p[1]),r:4.2,fill:`var(${ST[p[2]].v})`,stroke:'#FFFFFF','stroke-width':1},v));
+ cen.forEach(([n,c])=>tx(v,Math.min(Math.max(x(c[0]),55),w-55),y(c[1])-16,n,{'text-anchor':'middle','font-size':12,'font-weight':600,fill:`var(${ST[n].v})`}));
+ el('circle',{cx:x(V.pc[0]),cy:y(V.pc[1]),r:10,fill:'none',stroke:'#111111','stroke-width':2.2},v);
+ tx(v,x(V.pc[0])+14,y(V.pc[1])+17,V.cut?'You, so far':'You',{'font-size':13,'font-weight':600,fill:'#111111'});
+ tx(v,w,h-4,'→ speaks, asks, raises a hand',{'text-anchor':'end'});tx(v,0,h-4,'↑ prepares and reacts')}
+function drawHeat(){const s=cur,C=classesFor(s,CV).filter(c=>!c.future);
+ const cell=(c,i)=>{if(c.ei==null||c.att=='X'||c.att=='O'||c.att=='W')return 'class="ab"';const z=c.z[i];if(z==null)return 'class="na"';const a=Math.min(1,Math.abs(z)/1.5);return `style="background:color-mix(in srgb,${z<0?'#C0504D':'#2E7D5B'} ${Math.round(a*85)}%,#F6F6F4)"`};
+ document.getElementById('heat').innerHTML='<thead><tr class="hn"><th>Class</th>'+C.map((c,j)=>`<th>${j+1}</th>`).join('')+'</tr><tr class="hd"><th>Date</th>'+C.map(c=>`<th scope="col">${esc(c.d)}</th>`).join('')+'</tr><tr class="hc"><th>Project checkpoint</th>'+C.map(c=>{const z=c.src=='Zoom'?s.zoom.find(q=>q.d==c.d&&/^CP/.test(q.cp)):null;return `<th title="${z?esc(z.cp):''}">${z?esc(z.cp.split(' ')[0]):''}</th>`}).join('')+'</tr></thead><tbody>'+
+ K.map((k,i)=>`<tr><th scope="row">${HN[k]}</th>`+C.map(c=>`<td ${cell(c,i)} title="${esc(HN[k]+' · '+c.d+' · '+(c.att=='W'?'week 1 absence, not counted':c.ei==null?'no record':c.att=='X'?'absent':c.att=='O'?'excused':c.z[i]==null?'not measured':(c.z[i]>=0?'+':'')+c.z[i].toFixed(2)+' SD'))}"></td>`).join('')+'</tr>').join('')+'</tbody>'}
+document.addEventListener('input',e=>{if(e.target.id=='nowR'){NOW[cur.sid]=+e.target.value;render();document.getElementById('nowR').focus()}});
+function renderShare(me){const S=DATA.styles,names=Object.keys(S),tot=names.reduce((a,k)=>a+S[k].n,0);
+ const order=[me,...names.filter(k=>k!=me)],r=80,cx=100,cy=100;let a0=-Math.PI/2;
+ const arc=(a,b)=>{const p=(t,rr)=>[cx+rr*Math.cos(t),cy+rr*Math.sin(t)],[x1,y1]=p(a,r),[x2,y2]=p(b,r),[x3,y3]=p(b,52),[x4,y4]=p(a,52),L=b-a>Math.PI?1:0;
+  return `M${x1},${y1}A${r},${r} 0 ${L} 1 ${x2},${y2}L${x3},${y3}A52,52 0 ${L} 0 ${x4},${y4}Z`};
+ const segs=order.map(k=>{const a1=a0+S[k].n/tot*2*Math.PI,d=arc(a0,a1);a0=a1;return `<path d="${d}" fill="${k==me?`var(${ST[k].v})`:'#E4E0EA'}" stroke="#fff" stroke-width="2"><title>${esc(k)}: ${S[k].n} of ${tot}</title></path>`}).join('');
+ const pct=Math.round(S[me].n/tot*100);
+ document.getElementById('share').innerHTML=`<svg class="shr-d" viewBox="0 0 200 200" role="img" aria-label="${S[me].n} of ${tot} students are ${esc(me)}s">${segs}
+  <text x="100" y="98" text-anchor="middle" style="font:500 30px Inter,sans-serif;fill:var(${ST[me].v})">${pct}%</text><text x="100" y="120" text-anchor="middle" style="font:12px Inter,sans-serif;fill:#6B6B6B">${S[me].n} of ${tot} students</text></svg>
+  <ul class="shr-l">${[...names].sort((x,y)=>S[y].n-S[x].n).map(k=>`<li class="${k==me?'me':''}"><i style="background:${k==me?`var(${ST[k].v})`:'#E4E0EA'}"></i>${esc(k)}<span>${Math.round(S[k].n/tot*100)}%</span></li>`).join('')}</ul>`}
+function drawAll(){drawRadar();drawLine();drawDb();drawMap();drawHeat()}
+document.getElementById('pick').innerHTML=studs.map(s=>`<button class="tg" data-id="${esc(s.sid)}" aria-pressed="false">${icon(s.style,24)}<span>${s.rep?esc(s.style):'Instructor note'} · ${esc(s.sid)}</span></button>`).join('');
+document.getElementById('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=studs.find(s=>s.sid==b.dataset.id);location.hash=cur.sid.toLowerCase();render()});
+const fromHash=()=>{const h=location.hash.slice(1).toUpperCase();const m=studs.find(s=>s.sid==h);if(m)cur=m};
+fromHash();window.addEventListener('hashchange',()=>{fromHash();render()});
+if(!SHOW_PROGRESS){document.querySelector('.vw').hidden=true;document.querySelectorAll('.prog').forEach(e=>e.hidden=true)}
+document.getElementById('m-sum').addEventListener('click',()=>{mode='sum';render()});document.getElementById('m-form').addEventListener('click',()=>{mode='form';render()});
+document.getElementById('sim').addEventListener('toggle',e=>{if(e.target.classList.contains('adj'))ADJ=e.target.open},true);
+document.getElementById('sim').addEventListener('click',e=>{const sb=e.target.closest('button[data-step]');if(sb){const key=cur.sid+'|'+cm(cur).asof,L=ladder(cur,3),i=+sb.dataset.step;STEP[key]=i;SIMS[cur.sid]=Object.assign({},L[i-1].sel);render();return}const pb=e.target.closest('button[data-preset]');if(pb){const sel=simSel(cur.sid),x=cm(cur).sim,p=pb.dataset.preset;HAB6.forEach(k=>sel[k]=0);
+ if(p=='weak')HAB6.forEach(k=>{const z=x.zf[K.indexOf(k)];if(z!=null&&z<0)sel[k]=1});
+ if(p=='best'){const b=HAB6.map(k=>{const q=Object.fromEntries(HAB6.map(h=>[h,0]));q[k]=1;return [k,simCalc(cur,q).now]}).sort((a,b)=>b[1]-a[1])[0];if(b)sel[b[0]]=1}
+ render();return}const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;simSel(cur.sid)[b.dataset.k]=+b.dataset.v;render()});
+document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mode=b.dataset.m;render()});
+render();
+const showView=()=>{const home=location.hash==='#home';document.title='Arete · '+(home?'Home':'Participation');document.getElementById('homeView').hidden=!home;document.getElementById('app').hidden=home;document.getElementById('partFoot').hidden=home;
+ document.getElementById('navHome').toggleAttribute('aria-current',home);if(home)document.getElementById('navHome').setAttribute('aria-current','page');
+ document.getElementById('navPart').toggleAttribute('aria-current',!home);if(!home)document.getElementById('navPart').setAttribute('aria-current','page');
+ document.getElementById('greetHome').textContent=document.getElementById('greet').textContent;document.getElementById('gsubHome').textContent=document.getElementById('gsub').textContent;
+ if(!home)drawAll()};
+window.addEventListener('hashchange',showView);showView();
+const ro=new ResizeObserver(()=>{drawLine();drawDb();drawMap()});ro.observe(document.getElementById('app'));
+};
+</script>
+</body>
+</html>
