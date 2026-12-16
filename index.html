@@ -73,12 +73,14 @@ body{margin:0;background:#FFFFFF}
 @media (max-width:1279px){
   .nav{gap:10px 18px !important;font-size:13px !important}
 }
-@media all{   /* 12-16: the student list stays narrow (first names) at every width; it opens on hover/focus */
-  .stu-col{flex:0 0 110px !important;width:110px;max-width:110px !important;position:relative;border-right:none !important}
-  .stu-in{position:absolute;top:0;left:0;bottom:0;width:110px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;z-index:5;background:#FFFFFF;box-shadow:inset -1px 0 0 #E6E6E6;transition:width .15s ease,box-shadow .15s ease}
+@media all{   /* 12-16: the student list stays narrow (full names, no numbers) at every width; it opens on hover/focus */
+  .stu-col{flex:0 0 190px !important;width:190px;max-width:190px !important;position:relative;border-right:none !important}
+  .stu-in{position:absolute;top:0;left:0;bottom:0;width:190px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;z-index:5;background:#FFFFFF;box-shadow:inset -1px 0 0 #E6E6E6;transition:width .15s ease,box-shadow .15s ease}
   .stu-col:hover .stu-in,.stu-col:focus-within .stu-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
-  .stu-col:not(:hover):not(:focus-within) .stu-nm,.stu-col:not(:hover):not(:focus-within) .stu-no,.stu-col:not(:hover):not(:focus-within) .stu-note{display:none !important}
-  .stu-col:not(:hover):not(:focus-within) .stu-sh{display:block !important}
+  .stu-col:not(:hover):not(:focus-within) .stu-sh,.stu-col:not(:hover):not(:focus-within) .stu-no,.stu-col:not(:hover):not(:focus-within) .stu-note{display:none !important}
+  .stu-col:not(:hover):not(:focus-within) .stu-nm{display:block !important;font-size:13px !important}
+  .stu-col:not(:hover):not(:focus-within) .stu-nm>span+span{display:none !important}
+  .stu-col:not(:hover):not(:focus-within) .stu-nm>span{font-size:13px !important}
   .stu-col:not(:hover):not(:focus-within) .stu{padding:9px 14px !important}
   .stu-col:not(:hover):not(:focus-within) .stu-h{padding:0 14px 10px !important;font-size:13px !important}
 }
@@ -124,7 +126,7 @@ body{margin:0;background:#FFFFFF}
 .stu-col:hover .stu-in,.stu-col:focus-within .stu-in{width:340px !important}
 .stu-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stu-no{flex:none}
-.stu-col .stu{height:38px;box-sizing:border-box}
+.stu-col .stu:not(:has(.stu-nm>span)){height:38px;box-sizing:border-box}   /* AL0 one-line rows */
 </style>
 </head>
 <body>
