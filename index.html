@@ -267,10 +267,22 @@ body{margin:0;background:#FFFFFF}
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{course.meta}}</span>
 </div>
-<div role="region" aria-label="Course data" style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 10px 10px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8">
-<span style="font-size: 13px; font-weight: 600">Course data</span>
-<span style="font-size: 13px; color: #6B6B6B">{{dataSum}}</span>
-<button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button>
+<div class="cdata" style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
+<div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600">Learning Outcomes data</span>
+<button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
+<span style="font-size: 13px; color: #6B6B6B">{{loSum}}</span>
+</div>
+<div role="region" aria-label="Participation data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
+<template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
+<span style="margin-left: auto; display: flex; gap: 8px">
+<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
+<template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
+</span></div>
+<span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
+<template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
+</div>
 </div>
 <template data-if="dataOpen">
 <div aria-label="Course ratings workbook" style="margin-top: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
@@ -290,16 +302,6 @@ body{margin:0;background:#FFFFFF}
 <div role="tablist" aria-label="Workbook tabs" style="display: flex; overflow-x: auto; background: #F5F5F3; border-top: 1px solid #D4D4D4; padding: 0 6px">
 <template data-for="wb.tabs" data-as="t"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.s}}">{{t.t}}</button></template>
 </div>
-</div>
-<div role="region" aria-label="Participation results" style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: #F5F5F3; box-shadow: 0 0 0 1px #D4D4D4">
-<span style="font-size: 13px; font-weight: 600">Participation results</span>
-<template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
-<span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
-<span style="margin-left: auto; display: flex; gap: 8px">
-<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
-<template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
-</span>
-<template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
 </div>
 <template data-if="rc">
 <div role="region" aria-label="Latest upload" style="margin-top: 12px; padding: 12px 16px; background: #FFFBEB; box-shadow: inset 0 0 0 1px #F2B705">
@@ -2985,7 +2987,7 @@ class Component extends DCLogic {
     const nStu = S.students.length;
     const pesV = this.pesVals(S, role);
     // Course data (workbook, participation import) is folded unless asked for or an import is under way
-    const dataOpen = !!(this.state.dataOpen || this.state.imp || (this.pesMsg && /\u2026$/.test(this.pesMsg.t)));
+    const dataOpen = !!(this.state.dataOpen || this.state.imp);   // the workbook (Learning Outcomes data) opens below both columns
     return {
       ready: true, legend: [ARETE.LEG.levels()],
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
@@ -3006,9 +3008,8 @@ class Component extends DCLogic {
       pesSrc: 'student/?embed=1&student=' + encodeURIComponent(stu.no) + '&offering=' + encodeURIComponent(S.o.offering_id),
       pes: pesV,
       dataOpen: dataOpen ? 'true' : false, dataLabel: dataOpen ? 'Hide' : 'Show and import',
+      loSum: 'Rubric ratings workbook' + (S.lastDate ? ' \u00b7 uploaded up to ' + fmtDate(S.lastDate) : ' \u00b7 no ratings yet'),
       toggleData: () => this.setState({ dataOpen: !dataOpen, imp: dataOpen ? null : this.state.imp }),
-      dataSum: ['Ratings workbook' + (S.lastDate ? ' \u00b7 uploaded up to ' + fmtDate(S.lastDate) : ' \u00b7 no ratings yet'),
-                'Participation' + (pesV.status ? ' \u00b7 ' + pesV.status.toLowerCase() : ' \u00b7 none yet')].join('   |   '),
       cols: cols, rows: rows, res: res, rec: rec, readMain: readings.filter((g) => g.id === 'progress'), readCps: readings.filter((g) => g.id !== 'progress'),
       resTitle: isClo ? 'CLO results' : 'PLO results',
       readLabel: reading === 'progress' ? 'Progress' : 'CP' + cpN[curCp.checkpoint_id] + ' ' + curCp.label,
@@ -3046,7 +3047,7 @@ class Component extends DCLogic {
       release: () => this.pesRelease(run, !pub),
       pick: () => { const el = document.getElementById('al0-pes-file'); if (el) { el.value = ''; el.click(); } },
       importFile: (e) => this.pesImport(S, e),
-      msg: m ? m.t : '', msgStyle: 'flex: 1 1 100%; margin: 0; font-size: 13px; color: ' + (m && m.bad ? '#8A3A0A' : '#1E6B34')
+      msg: m ? m.t : '', msgStyle: 'margin: 0; font-size: 13px; line-height: 1.5; color: ' + (m && m.bad ? '#8A3A0A' : '#1E6B34')
     };
   }
   pesImport(S, e) {
