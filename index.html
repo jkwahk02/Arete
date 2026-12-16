@@ -342,11 +342,20 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
 <template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
 <template data-if="dataOpen"><span style="margin-left: auto; display: flex; gap: 8px">
-<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
+<button type="button" class="xb" onClick="{{pes.export}}" title="Download the participation results workbook for this course, with the class list. The PES notebook fills it." style="background: #FFFFFF">Export</button>
+<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".xlsx" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the filled participation results workbook. It comes in as a draft." style="background: #FFFFFF">Import</button></template>
 <template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
 </span></template></div>
 <span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
 <template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
+<template data-if="pes.prev">
+<div role="region" aria-label="Participation import preview" style="padding: 10px 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #2E1648">
+<div style="font-size: 14px; font-weight: 600">{{pes.prev.title}}</div><div class="lbl" style="margin-top: 2px">{{pes.prev.file}}</div>
+<p style="margin: 6px 0 0; font-size: 13px; line-height: 1.5">{{pes.prev.sum}}</p>
+<template data-if="pes.prev.hasProblems"><ul style="margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #8A3A0A"><template data-for="pes.prev.problems" data-as="x"><li>{{x}}</li></template></ul></template>
+<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px"><template data-if="pes.prev.ok"><button type="button" class="xb" onClick="{{pes.prev.go}}" style="background: #2E1648; color: #FFFFFF; box-shadow: none">Import as draft</button></template><button type="button" class="xb" onClick="{{pes.prev.cancel}}">Cancel</button></div>
+</div>
+</template>
 </div>
 </div>
 </section>
@@ -2806,7 +2815,7 @@ class Component extends DCLogic {
     super(props);
     this.state = { role: null, menu: false, set: 'CLO', view: 'lo', off: null, stu: null, inc: {}, wbTab: null, reading: null, open: {}, defsOpen: false, defsM: {} };
     this.courses = null; this.data = {}; this.err = null; this.busy = {};
-    this.pesRuns = null; this.pesMsg = null;
+    this.pesRuns = null; this.pesMsg = null; this.pesPrev = null;
   }
 
   // ---------- loading (shared with AL2: ARETE.course) ----------
@@ -2988,7 +2997,7 @@ class Component extends DCLogic {
     const nStu = S.students.length;
     const pesV = this.pesVals(S, role);
     // Course data (workbook, participation import) is folded unless asked for or an import is under way
-    const dataOpen = !!(this.state.dataOpen || this.state.imp || (this.pesMsg && /\u2026$/.test(this.pesMsg.t)));   // one Show/Hide for both columns
+    const dataOpen = !!(this.state.dataOpen || this.state.imp || this.pesPrev || (this.pesMsg && /\u2026$/.test(this.pesMsg.t)));   // one Show/Hide for both columns
     return {
       ready: true, legend: [ARETE.LEG.levels()],
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
@@ -3041,25 +3050,113 @@ class Component extends DCLogic {
       statusStyle: pub ? tag('#E7F3EA', '#1E6B34') : tag('#FFF4CC', '#6B5300'),
       sub: run ? [run.label || run.kind, run.students + ' students', run.cutoff_date ? 'cutoff ' + fmt(run.cutoff_date) : '',
                   pub ? 'students see it' + (run.released_at ? ' since ' + fmt(run.released_at) : '') : 'students don\u2019t see it yet'].filter(Boolean).join(' \u00b7 ')
-               : 'None yet. Import the file the PES notebook makes for this course.',
+               : 'None yet. Export the workbook, let the PES notebook fill it, then import it.',
       canRelease: !!run && role === 'Course faculty',
       releaseLabel: pub ? 'Take back to draft' : 'Publish to students',
       releaseStyle: pub ? 'background: #FFFFFF' : 'background: #2E1648; color: #FFFFFF; box-shadow: none',
       release: () => this.pesRelease(run, !pub),
       pick: () => { const el = document.getElementById('al0-pes-file'); if (el) { el.value = ''; el.click(); } },
-      importFile: (e) => this.pesImport(S, e),
+      importFile: (e) => this.pesRead(S, e), export: () => this.pesExport(S),
+      prev: this.pesPrev ? Object.assign({ go: () => this.pesImport(), cancel: () => { this.pesPrev = null; this.setState({}); } }, this.pesPrev) : null,
       msg: m ? m.t : '', msgStyle: 'margin: 0; font-size: 13px; line-height: 1.5; color: ' + (m && m.bad ? '#8A3A0A' : '#1E6B34')
     };
   }
-  pesImport(S, e) {
+  // the Participation results workbook (same layout as PES Growth Board/builder/pes_workbook.py):
+  // README, Run (label | value), Students (headers in row 1; Detail = the notebook's page data), Context (hidden)
+  pesExport(S) {
+    const STAGES = ['In full stride', 'Gaining momentum', 'Ready to grow'];
+    const o = S.o, course = o.course_id + ' ' + (o.title || (o.courses && o.courses.title) || '');
+    const runs = (this.pesRuns || []).filter((x) => String(x.offering_id) === String(o.offering_id));
+    ARETE.db.exceljs().then((EX) => {
+      const wb = new EX.Workbook(), head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2E1648' } } };
+      const rd = wb.addWorksheet('README');
+      ['Participation results workbook (Arete · AL0 › Participation data)', '',
+       '1. This file has the class list of ' + course + ' · ' + S.term + '.',
+       '2. The PES notebook fills Run, Students and Context. Check the Students sheet; you may correct Stage, PES,',
+       '   Participation points, Absences and Style (for example after an excused absence). Leave Detail and Context as they are.',
+       '3. Import the file under Participation data. It comes in as a draft: open a few students under Participation,',
+       '   then Publish to students. Each student sees only their own page.', '',
+       'Stages: ' + STAGES.join(' / ') + '. Names are for reading only and are not imported.'].forEach((l, i) => { rd.getCell(i + 1, 1).value = l; });
+      rd.getCell(1, 1).font = { bold: true, size: 13 }; rd.getColumn(1).width = 110;
+      const run = wb.addWorksheet('Run'), last = runs[0];
+      [['Course', course], ['Offering ID', o.offering_id], ['Run ID', last ? last.run_id : o.course_id + '-' + S.term.replace(/\s+/g, '') + '-final'],
+       ['Label', last ? last.label || '' : S.term + ' · end of term'], ['Kind', 'final'], ['Cutoff date', ''], ['Notebook version', '']]
+        .forEach((kv, i) => { run.getCell(i + 1, 1).value = kv[0]; run.getCell(i + 1, 1).font = { bold: true }; run.getCell(i + 1, 2).value = kv[1]; });
+      run.getColumn(1).width = 20; run.getColumn(2).width = 60;
+      const st = wb.addWorksheet('Students', { views: [{ state: 'frozen', xSplit: 2, ySplit: 1 }] });
+      ['No.', 'Name', 'Section', 'Stage', 'PES', 'Participation points', 'Absences', 'Style', 'Detail'].forEach((h, j) => { const c = st.getCell(1, j + 1); c.value = h; c.font = head.font; c.fill = head.fill; });
+      S.students.forEach((s, i) => {
+        st.getCell(i + 2, 1).value = String(s.no); st.getCell(i + 2, 1).numFmt = '@';
+        st.getCell(i + 2, 2).value = ARETE.who(s.no, s.name) || '';
+        st.getCell(i + 2, 4).dataValidation = { type: 'list', allowBlank: true, formulae: ['"' + STAGES.join(',') + '"'] };
+      });
+      [12, 24, 12, 20, 8, 20, 10, 22, 12].forEach((w, j) => { st.getColumn(j + 1).width = w; });
+      st.getColumn(9).hidden = true;
+      const cx = wb.addWorksheet('Context'); cx.getCell(1, 1).value = 'Context (from the notebook; leave as it is)'; cx.state = 'hidden';
+      return wb.xlsx.writeBuffer();
+    }).then((buf) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = 'Participation results ' + o.course_id + ' ' + S.term + '.xlsx'; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }).catch((e) => { this.pesMsg = { t: 'Could not export: ' + e.message, bad: true }; this.setState({}); });
+  }
+  pesRead(S, e) {
     const file = e.target.files && e.target.files[0]; if (!file) return;
-    this.pesMsg = { t: 'Importing ' + file.name + '…' }; this.setState({});
-    file.text().then((txt) => {
-      let body; try { body = JSON.parse(txt); } catch (x) { throw new Error('this is not a participation results file (.json)'); }
-      if (!body || !body.p_run || !Array.isArray(body.p_rows)) throw new Error('this is not a participation results file');
-      if (String(body.p_run.offering_id) !== String(S.o.offering_id)) throw new Error('this file is for another course (offering ' + body.p_run.offering_id + ')');
-      return ARETE.db.rpc('arete_pes_import', body);
-    }).then((res) => {
+    this.pesMsg = { t: 'Reading ' + file.name + '…' }; this.pesPrev = null; this.setState({});
+    Promise.all([ARETE.db.xlsx(), file.arrayBuffer()]).then(([X, buf]) => {
+      this.pesMsg = null;
+      this.pesPrev = Object.assign({ file: file.name }, this.pesParse(S, X, X.read(buf, { type: 'array' })));
+      this.setState({ dataOpen: true });
+    }).catch((ex) => { this.pesMsg = { t: 'Could not read the file: ' + ex.message, bad: true }; this.setState({}); });
+  }
+  pesParse(S, X, wb) {
+    const STAGES = ['In full stride', 'Gaining momentum', 'Ready to grow'], problems = [];
+    const grid = (name) => wb.Sheets[name] ? X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' }) : null;
+    const bad = (t) => ({ title: 'This is not a participation results workbook', sum: t, problems: [], hasProblems: false, ok: false });
+    const runG = grid('Run'), stG = grid('Students'), cxG = grid('Context');
+    if (!runG || !stG) return bad('It needs the sheets Run and Students. Export the workbook here and fill that one.');
+    const kv = {}; runG.forEach((r) => { if (r[0] !== '') kv[String(r[0]).trim()] = r[1]; });
+    const str = (v) => (v == null ? '' : String(v)).trim();
+    const date = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : typeof v === 'number' ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10) : str(v));
+    if (str(kv['Offering ID']) !== String(S.o.offering_id)) return bad('It is for another course (offering ' + (str(kv['Offering ID']) || 'none') + '), not ' + S.o.course_id + '.');
+    let context = {};
+    const cxTxt = (cxG || []).slice(1).map((r) => str(r[0])).join('');
+    if (cxTxt) { try { context = JSON.parse(cxTxt); } catch (x) { problems.push('The Context sheet was changed and cannot be read; the page would miss its course charts.'); } }
+    else problems.push('The Context sheet is empty: run the PES notebook to fill it.');
+    const H = (stG[0] || []).map(str), col = (h) => H.indexOf(h);
+    const need = ['No.', 'Stage', 'Detail'].filter((h) => col(h) < 0);
+    if (need.length) return bad('The Students sheet has no column ' + need.join(', ') + '.');
+    const roster = {}; S.students.forEach((s) => { roster[String(s.no)] = s; });
+    const rows = [], seen = {}, count = {};
+    stG.slice(1).forEach((r, i) => {
+      const no = str(r[col('No.')]), stage = str(r[col('Stage')]), det = str(r[col('Detail')]), at = 'Row ' + (i + 2) + (no ? ' (' + no + ')' : '');
+      if (!no || (!stage && !det)) return;                        // not in this run
+      if (!roster[no]) { problems.push(at + ': not in this course’s class list'); return; }
+      if (seen[no]) { problems.push(at + ': this student is listed twice'); return; } seen[no] = true;
+      if (STAGES.indexOf(stage) < 0) { problems.push(at + ': Stage must be ' + STAGES.join(', ')); return; }
+      let data; try { data = det ? JSON.parse(det) : null; } catch (x) { data = null; }
+      if (!data) { problems.push(at + ': no notebook detail; run the PES notebook to fill it'); return; }
+      data.tier = stage;
+      [['PES', 'pes'], ['Participation points', 'points'], ['Absences', 'absences']].forEach(([h, k]) => {
+        const v = col(h) >= 0 ? r[col(h)] : ''; if (v !== '' && v != null && !isNaN(Number(v))) data[k] = Number(v); });
+      const sty = col('Style') >= 0 ? str(r[col('Style')]) : ''; if (sty) data.style = sty;
+      rows.push({ student_no: no, tier: stage, data: data }); count[stage] = (count[stage] || 0) + 1;
+    });
+    const missing = S.students.filter((s) => !seen[String(s.no)]).length;
+    const runId = str(kv['Run ID']);
+    if (!runId) problems.push('The Run sheet has no Run ID.');
+    const body = { p_run: { run_id: runId, offering_id: S.o.offering_id, label: str(kv['Label']), kind: str(kv['Kind']) || 'final',
+                            cutoff_date: date(kv['Cutoff date']), notebook_version: str(kv['Notebook version']), context: context }, p_rows: rows };
+    const ok = !!rows.length && !!runId && !problems.length;
+    return { body: body, ok: ok, problems: problems.slice(0, 12).concat(problems.length > 12 ? ['… and ' + (problems.length - 12) + ' more'] : []), hasProblems: !!problems.length,
+      title: ok ? 'Ready to import ' + rows.length + ' students' : rows.length ? 'Fix these before importing' : 'No students to import',
+      sum: [body.p_run.label || runId, STAGES.filter((s) => count[s]).map((s) => count[s] + ' ' + s.toLowerCase()).join(', '),
+            missing ? missing + ' in the class list not in this run' : '', 'It comes in as a draft.'].filter(Boolean).join(' · ') };
+  }
+  pesImport() {
+    const prev = this.pesPrev; if (!prev || !prev.ok) return;
+    this.pesPrev = null; this.pesMsg = { t: 'Importing ' + prev.file + '…' }; this.setState({});
+    ARETE.db.rpc('arete_pes_import', prev.body).then((res) => {
       this.pesMsg = { t: 'Imported ' + res.students + ' students as a draft' + (res.was_published ? '. It was published; students no longer see it until you publish again.' : '. Check a few students under Participation, then publish.') };
       this.pesRuns = null; this.setState({});
     }, (ex) => { this.pesMsg = { t: 'Not imported: ' + String(ex.message || ex).replace(/^\d+ /, ''), bad: true }; this.setState({}); });
