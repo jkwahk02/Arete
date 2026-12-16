@@ -267,19 +267,20 @@ body{margin:0;background:#FFFFFF}
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{course.meta}}</span>
 </div>
-<div class="cdata" style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
-<div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
-<div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 600">Learning Outcomes data</span>
+<div style="margin-top: 20px; display: flex; align-items: center; gap: 12px"><span class="lbl">Course data</span>
 <button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
+<div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
+<div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Learning Outcomes data</span></div>
 <span style="font-size: 13px; color: #6B6B6B">{{loSum}}</span>
 </div>
 <div role="region" aria-label="Participation data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
 <template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
-<span style="margin-left: auto; display: flex; gap: 8px">
+<template data-if="dataOpen"><span style="margin-left: auto; display: flex; gap: 8px">
 <template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
 <template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
-</span></div>
+</span></template></div>
 <span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
 <template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
 </div>
@@ -2987,7 +2988,7 @@ class Component extends DCLogic {
     const nStu = S.students.length;
     const pesV = this.pesVals(S, role);
     // Course data (workbook, participation import) is folded unless asked for or an import is under way
-    const dataOpen = !!(this.state.dataOpen || this.state.imp);   // the workbook (Learning Outcomes data) opens below both columns
+    const dataOpen = !!(this.state.dataOpen || this.state.imp || (this.pesMsg && /\u2026$/.test(this.pesMsg.t)));   // one Show/Hide for both columns
     return {
       ready: true, legend: [ARETE.LEG.levels()],
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
