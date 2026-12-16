@@ -510,7 +510,7 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
         var res = runs; runs = res.runs || [];
         if (OFFERING) runs = runs.filter(function (x) { return x.course && String(x.course.offering_id) === OFFERING; });
         if (!runs.length) {
-          show('<p>' + (OFFERING ? 'No participation results for this student in this course yet.' : 'No participation results you can see for this student.') + '</p><p>A course\'s teacher sees its results, drafts included; an advisor sees their advisees\' published results.</p>' + (EMBED ? '' : '<p><a href="../#al1">Back to Arete</a></p>')); return;
+          show('<p>' + (OFFERING ? 'No participation results yet.' : 'No participation results you can see for this student.') + '</p>' + (EMBED ? '' : '<p><a href="../#al1">Back to Arete</a></p>')); return;
         }
         me = { name: (res.student && res.student.name) || STUDENT, email: '', student: true };
         note = 'Faculty view · <b>' + esc(me.name) + '</b> · as ' + (runs[0].as === 'teacher' ? 'course teacher' : 'advisor') + ' · read-only' +
