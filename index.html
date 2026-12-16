@@ -113,6 +113,19 @@ body{margin:0;background:#FFFFFF}
   .top > a:first-child > svg{width:28px !important;height:28px !important}
 }
 </style>
+<style>
+/* 12-16: rails open wider with each course (code + name) and each student (name + no.) on one line,
+   a long name ends in ...; rows keep the same height open or closed, so nothing jumps */
+.crs:hover .crs-in,.crs:focus-within .crs-in{width:400px !important}
+.crs .rail{display:flex !important;align-items:baseline;gap:10px;white-space:nowrap;padding-top:10px !important;padding-bottom:10px !important}
+.crs .rail>span:first-child{flex:none}
+.crs .rail-more{margin-top:0 !important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crs .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu-col:hover .stu-in,.stu-col:focus-within .stu-in{width:340px !important}
+.stu-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu-no{flex:none}
+.stu-col .stu{height:38px;box-sizing:border-box}
+</style>
 </head>
 <body>
 <div id="app"></div>

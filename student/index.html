@@ -222,7 +222,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 .rail:hover{background:#FAF8FC}
 .rail[aria-current=page]{background:#F4EFF9;box-shadow:inset 3px 0 0 var(--p)}
 .rail b{display:block;font-size:14px;font-weight:600;white-space:nowrap}
-.rail-more{display:block;margin-top:2px;font-size:13px;color:#444;line-height:1.35}
+.rail-more{display:block;min-width:0;font-size:13px;color:#444;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail{display:flex !important;align-items:baseline;gap:10px;white-space:nowrap}
+.rail b{flex:none}
 .dd-bar{display:none;align-items:center;gap:10px;margin-top:20px}
 .dd-l{flex:none;font-size:12px;letter-spacing:.04em;color:#6B6B6B}
 .dd{flex:1 1 auto;min-width:0;min-height:40px;padding:0 10px;border:1px solid #CFCFCF;border-radius:0;background:#FFFFFF;font-family:inherit;font-size:14px;color:#111}
@@ -230,7 +232,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 @media all{  /* 12-16: Arete keeps the rail narrow at every width; it opens on hover/focus */
  .split{grid-template-columns:92px minmax(0,1fr)}
  .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
- .menu:hover .crs-in,.menu:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 var(--ln),8px 0 24px rgba(0,0,0,.10)}
+ .menu:hover .crs-in,.menu:focus-within .crs-in{width:400px;box-shadow:inset -1px 0 0 var(--ln),8px 0 24px rgba(0,0,0,.10)}
  .menu:not(:hover):not(:focus-within) .rail-more{display:none}
  .menu:not(:hover):not(:focus-within) .rail{padding:10px 12px}
  .menu:not(:hover):not(:focus-within) .rail b{font-size:13px}
