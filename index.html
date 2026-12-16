@@ -397,9 +397,9 @@ body{margin:0;background:#FFFFFF}
 <div class="dd-bar dd-in"><label class="dd-l" for="dd-stu">Student</label><select id="dd-stu" class="dd" onChange="{{pickStuDd}}"><template data-for="students" data-as="s"><option value="{{s.key}}" selected="{{s.cur}}">{{s.name}} {{s.no}}</option></template></select></div>
 <section aria-labelledby="st-h" style="display: flex; flex-direction: column; gap: 40px">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
-<div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
 <h2 id="st-h" style="margin: 0; font-weight: 300; font-size: 34px; letter-spacing: -0.01em">{{stu.name}} <span style="font-size: 16px; color: #6B6B6B">{{stu.no}}</span></h2>
-<div role="group" aria-label="View" class="vw" style="display: flex; margin-top: 14px">
+<div role="group" aria-label="View" class="vw" style="display: flex">
 <button type="button" class="tg" onClick="{{showLo}}" aria-pressed="{{isLo}}" style="{{tgLo}}">Learning Outcomes</button>
 <button type="button" class="tg" onClick="{{showPes}}" aria-pressed="{{isPes}}" style="{{tgPes}}">Participation</button>
 </div>
