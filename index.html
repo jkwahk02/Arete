@@ -269,24 +269,12 @@ body{margin:0;background:#FFFFFF}
 </div>
 <div style="margin-top: 20px; display: flex; align-items: center; gap: 12px"><span class="lbl">Course data</span>
 <button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
-<div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px">
+<div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start">
 <div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
 <div style="display: flex; align-items: center; gap: 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Learning Outcomes data</span></div>
 <span style="font-size: 13px; color: #6B6B6B">{{loSum}}</span>
-</div>
-<div role="region" aria-label="Participation data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
-<template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
-<template data-if="dataOpen"><span style="margin-left: auto; display: flex; gap: 8px">
-<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
-<template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
-</span></template></div>
-<span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
-<template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
-</div>
-</div>
 <template data-if="dataOpen">
-<div aria-label="Course ratings workbook" style="margin-top: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
+<div aria-label="Course ratings workbook" style="margin-top: 4px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: #F5F5F3; border-bottom: 1px solid #D4D4D4">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" fill="#1D6F42"></rect><path d="M5 5l6 6M11 5l-6 6" stroke="#FFFFFF" stroke-width="1.6"></path></svg>
 <span style="font-size: 13px; font-weight: 600">{{wb.title}}</span>
@@ -349,6 +337,18 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </template>
+</div>
+<div role="region" aria-label="Participation data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">Participation data</span>
+<template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
+<template data-if="dataOpen"><span style="margin-left: auto; display: flex; gap: 8px">
+<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
+<template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
+</span></template></div>
+<span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
+<template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
+</div>
+</div>
 </section>
 
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1 1 auto">
