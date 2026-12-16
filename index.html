@@ -267,7 +267,13 @@ body{margin:0;background:#FFFFFF}
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{course.meta}}</span>
 </div>
-<div aria-label="Course ratings workbook" style="margin-top: 20px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
+<div role="region" aria-label="Course data" style="margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 10px 10px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8">
+<span style="font-size: 13px; font-weight: 600">Course data</span>
+<span style="font-size: 13px; color: #6B6B6B">{{dataSum}}</span>
+<button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button>
+</div>
+<template data-if="dataOpen">
+<div aria-label="Course ratings workbook" style="margin-top: 12px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: #F5F5F3; border-bottom: 1px solid #D4D4D4">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" fill="#1D6F42"></rect><path d="M5 5l6 6M11 5l-6 6" stroke="#FFFFFF" stroke-width="1.6"></path></svg>
 <span style="font-size: 13px; font-weight: 600">{{wb.title}}</span>
@@ -284,6 +290,16 @@ body{margin:0;background:#FFFFFF}
 <div role="tablist" aria-label="Workbook tabs" style="display: flex; overflow-x: auto; background: #F5F5F3; border-top: 1px solid #D4D4D4; padding: 0 6px">
 <template data-for="wb.tabs" data-as="t"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.s}}">{{t.t}}</button></template>
 </div>
+</div>
+<div role="region" aria-label="Participation results" style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: #F5F5F3; box-shadow: 0 0 0 1px #D4D4D4">
+<span style="font-size: 13px; font-weight: 600">Participation results</span>
+<template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
+<span style="font-size: 13px; color: #6B6B6B">{{pes.sub}}</span>
+<span style="margin-left: auto; display: flex; gap: 8px">
+<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".json" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the participation results file made by the PES notebook (.json). It comes in as a draft." style="background: #FFFFFF">Import</button></template>
+<template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
+</span>
+<template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
 </div>
 <template data-if="rc">
 <div role="region" aria-label="Latest upload" style="margin-top: 12px; padding: 12px 16px; background: #FFFBEB; box-shadow: inset 0 0 0 1px #F2B705">
@@ -329,6 +345,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </div>
 </template>
+</template>
 </section>
 
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1 1 auto">
@@ -348,7 +365,12 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
 <div>
 <h2 id="st-h" style="margin: 0; font-weight: 300; font-size: 34px; letter-spacing: -0.01em">{{stu.name}} <span style="font-size: 16px; color: #6B6B6B">{{stu.no}}</span></h2>
+<div role="group" aria-label="View" class="vw" style="display: flex; margin-top: 14px">
+<button type="button" class="tg" onClick="{{showLo}}" aria-pressed="{{isLo}}" style="{{tgLo}}">Learning Outcomes</button>
+<button type="button" class="tg" onClick="{{showPes}}" aria-pressed="{{isPes}}" style="{{tgPes}}">Participation</button>
 </div>
+</div>
+<template data-if="isLo">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <div role="group" aria-label="Outcome set" style="display: flex">
@@ -356,7 +378,12 @@ body{margin:0;background:#FFFFFF}
 <button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button>
 </div>
 </div>
+</template>
 </div>
+<template data-if="isPes">
+<div id="pes-slot" data-src="{{pesSrc}}" style="min-height: 240px"></div>
+</template>
+<template data-if="isLo">
 <template data-if="defsOpen">
 <div style="box-shadow: inset 0 0 0 1px #2E1648">
 <div style="{{defsGrid}}">
@@ -441,6 +468,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </div>
 </div>
+</template>
 </section>
 </div>
 </div>
@@ -1131,7 +1159,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1236,7 +1264,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1294,7 +1322,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1358,7 +1386,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1416,7 +1444,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1474,7 +1502,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1534,7 +1562,7 @@ button{font-family:inherit;cursor:pointer}
 .crs{flex:0 0 280px;width:280px;box-sizing:border-box;border-right:1px solid #E6E6E6;position:relative}
 .crs-in{padding:24px 0 40px;background:#FFFFFF}
 .grp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:1279px){
+@media all{   /* 12-16: Arete keeps the course rail narrow at every width; it opens on hover/focus */
   .crs{flex:0 0 92px;width:92px}
   .crs-in{position:absolute;top:0;left:0;bottom:0;width:92px;overflow-x:hidden;overflow-y:auto;z-index:6;transition:width .15s ease,box-shadow .15s ease}
   .crs:hover .crs-in,.crs:focus-within .crs-in{width:280px;box-shadow:inset -1px 0 0 #E6E6E6,8px 0 24px rgba(0,0,0,.10)}
@@ -1649,6 +1677,7 @@ button{font-family:inherit;cursor:pointer}
     var y = window.scrollY, ae = document.activeElement, fid = ae && ae.id && ae.tagName === 'INPUT' ? ae.id : null, s0 = fid ? ae.selectionStart : null, s1 = fid ? ae.selectionEnd : null;
     app.replaceChildren(frag);
     window.scrollTo(0, y);
+    if (window.ARETE && ARETE.pesView) ARETE.pesView.place();
     if (fid) { var n = document.getElementById(fid); if (n) { n.focus(); try { n.setSelectionRange(s0, s1); } catch (e) {} } }
   }
 
@@ -1728,6 +1757,30 @@ button{font-family:inherit;cursor:pointer}
   };
   // classes in page scripts are written as "class Component extends DCLogic"
   window.DCLogic = DCLogic;
+  // AL0 › student › Participation (12-16): the student's own participation page (student/?embed=1) in a frame.
+  // The page is redrawn on every change, which would reload a frame inside it, so the frame lives on <body>
+  // and is laid over the #pes-slot placeholder; the embedded page reports its height.
+  ARETE.pesView = (function () {
+    var fr = null, cur = '', h = 0;
+    function place() {
+      var slot = document.getElementById('pes-slot');
+      if (!slot) { if (fr) fr.style.display = 'none'; return; }
+      var src = slot.getAttribute('data-src');
+      if (!fr) { fr = document.createElement('iframe'); fr.title = 'Participation results'; fr.setAttribute('style', 'position: absolute; border: 0; background: #FFFFFF; z-index: 1'); document.body.appendChild(fr); }
+      if (src !== cur) { cur = src; h = 0; fr.src = src; }
+      var hh = Math.max(h, 240); if (slot.style.height !== hh + 'px') slot.style.height = hh + 'px';
+      var r = slot.getBoundingClientRect();
+      fr.style.display = 'block'; fr.style.left = (r.left + window.scrollX) + 'px'; fr.style.top = (r.top + window.scrollY) + 'px';
+      fr.style.width = r.width + 'px'; fr.style.height = hh + 'px';
+    }
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.arete !== 'pes-height' || !fr || e.source !== fr.contentWindow) return;
+      var n = Math.ceil(e.data.h); if (n !== h) { h = n; place(); }
+    });
+    window.addEventListener('resize', place);
+    if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(document.body);
+    return { place: place, reload: function () { cur = ''; } };
+  })();
 })();
 </script>
 <script>
@@ -2748,8 +2801,9 @@ ARETE.page("al0", "AL0 Assessment", {}, function (DCLogic) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { role: null, menu: false, set: 'CLO', off: null, stu: null, inc: {}, wbTab: null, reading: null, open: {}, defsOpen: false, defsM: {} };
+    this.state = { role: null, menu: false, set: 'CLO', view: 'lo', off: null, stu: null, inc: {}, wbTab: null, reading: null, open: {}, defsOpen: false, defsM: {} };
     this.courses = null; this.data = {}; this.err = null; this.busy = {};
+    this.pesRuns = null; this.pesMsg = null;
   }
 
   // ---------- loading (shared with AL2: ARETE.course) ----------
@@ -2929,6 +2983,9 @@ class Component extends DCLogic {
     const hasTitle = !isClo;
     const tgOn = 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111';
     const nStu = S.students.length;
+    const pesV = this.pesVals(S, role);
+    // Course data (workbook, participation import) is folded unless asked for or an import is under way
+    const dataOpen = !!(this.state.dataOpen || this.state.imp || (this.pesMsg && /\u2026$/.test(this.pesMsg.t)));
     return {
       ready: true, legend: [ARETE.LEG.levels()],
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
@@ -2944,6 +3001,14 @@ class Component extends DCLogic {
         s: s.no === stuNo ? 'background: #F4EFF9; box-shadow: inset 3px 0 0 #502579' : '', pick: () => { ARETE.course.sel.stu = s.no; this.setState({ stu: s.no }); } })),
       stu: { name: ARETE.who(stu.no, stu.name), no: ARETE.sno(stu.no) }, isClo: isClo, isPlo: !isClo, tgClo: isClo ? tgOn : '', tgPlo: isClo ? '' : tgOn,
       showClo: () => this.setState({ set: 'CLO' }), showPlo: () => this.setState({ set: 'PLO' }),
+      isLo: this.state.view !== 'pes', isPes: this.state.view === 'pes', tgLo: this.state.view !== 'pes' ? tgOn : '', tgPes: this.state.view === 'pes' ? tgOn : '',
+      showLo: () => this.setState({ view: 'lo' }), showPes: () => this.setState({ view: 'pes' }),
+      pesSrc: 'student/?embed=1&student=' + encodeURIComponent(stu.no) + '&offering=' + encodeURIComponent(S.o.offering_id),
+      pes: pesV,
+      dataOpen: dataOpen ? 'true' : false, dataLabel: dataOpen ? 'Hide' : 'Show and import',
+      toggleData: () => this.setState({ dataOpen: !dataOpen, imp: dataOpen ? null : this.state.imp }),
+      dataSum: ['Ratings workbook' + (S.lastDate ? ' \u00b7 uploaded up to ' + fmtDate(S.lastDate) : ' \u00b7 no ratings yet'),
+                'Participation' + (pesV.status ? ' \u00b7 ' + pesV.status.toLowerCase() : ' \u00b7 none yet')].join('   |   '),
       cols: cols, rows: rows, res: res, rec: rec, readMain: readings.filter((g) => g.id === 'progress'), readCps: readings.filter((g) => g.id !== 'progress'),
       resTitle: isClo ? 'CLO results' : 'PLO results',
       readLabel: reading === 'progress' ? 'Progress' : 'CP' + cpN[curCp.checkpoint_id] + ' ' + curCp.label,
@@ -2954,6 +3019,56 @@ class Component extends DCLogic {
       defsTitleHead: hasTitle ? 'padding: 8px 12px; font-size: 12px; color: #6B6B6B; border-bottom: 1px solid #E6DEF0' : 'display: none',
       gridStyle: 'display: grid; grid-template-columns: minmax(260px, 1.6fr) 72px 72px repeat(' + Math.max(cols.length, 1) + ', minmax(64px, 1fr)); align-items: center; min-width: ' + (420 + cols.length * 70) + 'px'
     };
+  }
+
+  // ---------- participation results (PES): import the notebook's file as a draft, publish to students ----------
+  loadPes() {
+    if (this.busy.pes) return; this.busy.pes = true;
+    ARETE.db.rpc('arete_pes_runs', {}).then((r) => { this.pesRuns = r || []; }, (e) => { this.pesRuns = []; this.pesMsg = { t: 'Could not read participation results: ' + e.message, bad: true }; })
+      .then(() => { this.busy.pes = false; ARETE.pesView.reload(); this.setState({}); });
+  }
+  pesVals(S, role) {
+    if (this.pesRuns == null) { this.loadPes(); return { sub: 'Reading…', status: '', canRelease: false, pick: () => {}, importFile: () => {}, msg: '', msgStyle: '' }; }
+    const off = S.o.offering_id, runs = this.pesRuns.filter((x) => String(x.offering_id) === String(off))
+      .sort((a, b) => String(b.cutoff_date || '').localeCompare(String(a.cutoff_date || '')));
+    const run = runs[0], pub = run && run.status === 'published', m = this.pesMsg;
+    const tag = (bg, fg) => 'font-size: 12px; font-weight: 600; padding: 2px 8px; background: ' + bg + '; color: ' + fg;
+    const fmt = (d) => { const x = d ? new Date(String(d).slice(0, 10) + 'T00:00:00') : null; return x && !isNaN(x) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
+    return {
+      status: run ? (pub ? 'Published' : 'Draft') : '',
+      statusStyle: pub ? tag('#E7F3EA', '#1E6B34') : tag('#FFF4CC', '#6B5300'),
+      sub: run ? [run.label || run.kind, run.students + ' students', run.cutoff_date ? 'cutoff ' + fmt(run.cutoff_date) : '',
+                  pub ? 'students see it' + (run.released_at ? ' since ' + fmt(run.released_at) : '') : 'students don\u2019t see it yet'].filter(Boolean).join(' \u00b7 ')
+               : 'None yet. Import the file the PES notebook makes for this course.',
+      canRelease: !!run && role === 'Course faculty',
+      releaseLabel: pub ? 'Take back to draft' : 'Publish to students',
+      releaseStyle: pub ? 'background: #FFFFFF' : 'background: #2E1648; color: #FFFFFF; box-shadow: none',
+      release: () => this.pesRelease(run, !pub),
+      pick: () => { const el = document.getElementById('al0-pes-file'); if (el) { el.value = ''; el.click(); } },
+      importFile: (e) => this.pesImport(S, e),
+      msg: m ? m.t : '', msgStyle: 'flex: 1 1 100%; margin: 0; font-size: 13px; color: ' + (m && m.bad ? '#8A3A0A' : '#1E6B34')
+    };
+  }
+  pesImport(S, e) {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    this.pesMsg = { t: 'Importing ' + file.name + '…' }; this.setState({});
+    file.text().then((txt) => {
+      let body; try { body = JSON.parse(txt); } catch (x) { throw new Error('this is not a participation results file (.json)'); }
+      if (!body || !body.p_run || !Array.isArray(body.p_rows)) throw new Error('this is not a participation results file');
+      if (String(body.p_run.offering_id) !== String(S.o.offering_id)) throw new Error('this file is for another course (offering ' + body.p_run.offering_id + ')');
+      return ARETE.db.rpc('arete_pes_import', body);
+    }).then((res) => {
+      this.pesMsg = { t: 'Imported ' + res.students + ' students as a draft' + (res.was_published ? '. It was published; students no longer see it until you publish again.' : '. Check a few students under Participation, then publish.') };
+      this.pesRuns = null; this.setState({});
+    }, (ex) => { this.pesMsg = { t: 'Not imported: ' + String(ex.message || ex).replace(/^\d+ /, ''), bad: true }; this.setState({}); });
+  }
+  pesRelease(run, publish) {
+    if (publish && !window.confirm('Publish ' + (run.label || 'these results') + ' to its ' + run.students + ' students? Each student sees only their own page.')) return;
+    this.pesMsg = { t: publish ? 'Publishing…' : 'Taking back…' }; this.setState({});
+    ARETE.db.rpc('arete_pes_release', { p_run_id: run.run_id, p_publish: publish }).then(() => {
+      this.pesMsg = { t: publish ? 'Published. Students see their own results now.' : 'Back to draft. Students no longer see it.' };
+      this.pesRuns = null; this.setState({});
+    }, (ex) => { this.pesMsg = { t: 'Stopped: ' + String(ex.message || ex).replace(/^\d+ /, ''), bad: true }; this.setState({}); });
   }
 
   // ---------- export: the course workbook, ready to fill (and the layout Import reads) ----------
