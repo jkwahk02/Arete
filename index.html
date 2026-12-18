@@ -3037,13 +3037,13 @@ class Component extends DCLogic {
             const r = rs.find((x) => x.item_id === i.item_id), lv = r ? r.level : '';
             const hot = S.recentKey[k.checkpoint_id + '|i' + i.item_id + '|' + stuNo];
             rows.push({ isCrit: true, name: i.code + ' ' + i.name, lv: lv || (hot ? '—' : '·'), chip: (lv ? chip(lv) + '; opacity: 0.7' : 'color: #C8C8C8') + (hot ? '; outline: 2px solid #F2B705; outline-offset: 2px' : ''), w: '—',
-              nameStyle: 'padding: 9px 0 9px 44px; border-bottom: 1px solid #EEEEEE; font-size: 13px; font-style: italic; color: #6B6B6B',
+              nameStyle: 'padding: 9px 16px 9px 44px; border-bottom: 1px solid #EEEEEE; font-size: 13px; font-style: italic; color: #6B6B6B',
               cells: cols.map(() => ({ t: '', style: '' })) });
           });
           const r = rs.find((x) => x.criterion_id === c.criterion_id), lv = r ? r.level : '';
           const hot = S.recentKey[k.checkpoint_id + '|c' + c.criterion_id + '|' + stuNo];
           rows.push({ isCrit: true, name: c.code + ' ' + c.name, lv: lv || (hot ? '—' : '·'), chip: (lv ? chip(lv) : 'color: #C8C8C8') + (hot ? '; outline: 2px solid #F2B705; outline-offset: 2px' : ''), w: (Math.round(c.w * 10) / 10).toString(),
-            nameStyle: 'padding: 9px 0 9px 28px; border-bottom: 1px solid #EEEEEE; font-size: 14px',
+            nameStyle: 'padding: 9px 16px 9px 28px; border-bottom: 1px solid #EEEEEE; font-size: 14px',
             cells: cols.map((col) => links(c.criterion_id).includes(col.id) && lv ? { t: lv, style: chip(lv) } : { t: '·', style: 'color: #C8C8C8' }) });
         });
       });
@@ -3133,7 +3133,7 @@ class Component extends DCLogic {
       defs: defs.map((d) => Object.assign({ titleStyle: hasTitle ? 'padding: 9px 12px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #F0ECF5' : 'display: none' }, d)),
       defsGrid: 'display: grid; grid-template-columns: 80px ' + (hasTitle ? '220px ' : '') + '1fr',
       defsTitleHead: hasTitle ? 'padding: 8px 12px; font-size: 12px; color: #6B6B6B; border-bottom: 1px solid #E6DEF0' : 'display: none',
-      gridStyle: 'display: grid; grid-template-columns: minmax(280px, 1fr) 64px 64px repeat(' + Math.max(cols.length, 1) + ', 60px); align-items: center; min-width: ' + (408 + cols.length * 60) + 'px'   /* outcome columns fixed, the criterion column takes the rest (user, 12-19) */
+      gridStyle: 'display: grid; grid-template-columns: minmax(300px, 2.4fr) 72px 64px repeat(' + Math.max(cols.length, 1) + ', minmax(60px, 0.4fr)); align-items: center; min-width: ' + (436 + cols.length * 60) + 'px'   /* outcome columns fixed, the criterion column takes the rest (user, 12-19) */
     };
   }
 
