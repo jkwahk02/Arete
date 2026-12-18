@@ -293,6 +293,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 <div style="margin-top: 32px; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 1</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Prepare course data</span>
 <button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
+<template data-if="dataOpen">   <!-- the two data cards show only when STEP 1 is open (user, 12-19) -->
 <div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start">
 <div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
 <div style="display: flex; align-items: center; gap: 10px; min-height: 30px"><span style="font-size: 15px; font-weight: 600">Learning Outcomes data</span></div>
@@ -382,6 +383,7 @@ body{margin:0;background:#FFFFFF}
 </template>
 </div>
 </div>
+</template>
 </section>
 
 <div class="pad" style="padding: 22px 40px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 2</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check each student’s results</span></div>
