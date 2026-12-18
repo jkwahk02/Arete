@@ -742,10 +742,10 @@ body{margin:0;background:#FFFFFF}
 <span style="font-size: 14px; opacity: 0.8">Result</span><h2 id="res-h" style="margin: 0; font-size: 18px; font-weight: 600">{{resTitle}}</h2><span style="font-size: 15px; opacity: 0.85">{{resSub}}</span>
 </div>
 <div style="overflow-x: auto"><div style="{{resGrid}}">
-<template data-for="resHead" data-as="h"><span class="cellh" style="{{h.s}}">{{h.t}}</span></template>
+<template data-for="resHead" data-as="h"><span class="cellh" style="align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; {{h.s}}">{{h.t}}</span></template>
 <template data-for="resRows" data-as="r">
 <span class="cell" title="{{r.tip}}" style="font-weight: 600">{{r.code}} <span style="font-weight: 400; color: #6B6B6B">{{r.tag}}</span></span>
-<span class="cell"><span class="bar"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
+<span class="cell" style="display: flex; align-items: center"><span class="bar" style="flex: 1; height: 18px"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
 <span class="cell" style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.pp}}</span>
 <span class="cell" style="text-align: right; color: #6B6B6B; font-variant-numeric: tabular-nums">{{r.n}}</span>
 <span class="cell" style="text-align: right; font-variant-numeric: tabular-nums">{{r.c4}}</span>
@@ -758,14 +758,15 @@ body{margin:0;background:#FFFFFF}
 <section aria-labelledby="m-h" class="sec">
 <div class="sh"><h2 id="m-h">By method</h2></div>
 <template data-for="mBands" data-as="b">
-<div style="margin-top: 14px; padding: 10px 14px; background: #2E1648; color: #FFFFFF; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline"><span style="font-size: 17px; font-weight: 600">{{b.name}}</span><span style="font-size: 15px; opacity: 0.85">{{b.meta}}</span></div>
+<div style="margin-top: 32px; margin-bottom: 4px; padding: 12px 14px; background: #2E1648; color: #FFFFFF; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline"><span style="font-size: 17px; font-weight: 600">{{b.name}}</span><span style="font-size: 15px; opacity: 0.85">{{b.meta}}</span></div>
 <template data-if="b.empty"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; font-size: 15px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE"><span>{{b.empty}}</span><template data-for="b.jumps" data-as="j"><button type="button" class="xb" onClick="{{j.pick}}" title="{{j.tip}}">{{j.t}}</button></template></div></template>
 <div style="overflow-x: auto"><div style="display: grid; grid-template-columns: minmax(240px, 1.6fr) minmax(220px, 2fr) 70px minmax(140px, 1fr); min-width: 700px">
+<span class="cellh" style="padding: 10px 12px 8px 0; align-self: stretch; display: flex; align-items: flex-end; padding-left: 14px">Criterion</span><span class="cellh" style="padding: 10px 12px 8px 0; align-self: stretch; display: flex; align-items: flex-end">Students by result</span><span class="cellh" style="padding: 10px 12px 8px 0; align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-end">% P+</span><span class="cellh" style="padding: 10px 12px 8px 0; align-self: stretch; display: flex; align-items: flex-end; padding-left: 14px">Outcome</span>
 <template data-for="b.rows" data-as="r">
-<span class="cell">{{r.name}}</span>
-<span class="cell"><span class="bar"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
-<span class="cell" style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.pp}}</span>
-<span class="cell" style="color: #6B6B6B">{{r.feeds}}</span>
+<span class="cell" style="padding: 13px 28px 13px 14px">{{r.name}}</span>
+<span class="cell" style="padding: 13px 12px 13px 0; display: flex; align-items: center"><span class="bar" style="flex: 1; height: 18px"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
+<span class="cell" style="padding: 13px 12px 13px 0; display: flex; align-items: center; justify-content: flex-end; font-weight: 600; font-variant-numeric: tabular-nums">{{r.pp}}</span>
+<span class="cell" style="padding: 13px 12px 13px 14px; display: flex; align-items: center; color: #6B6B6B">{{r.feeds}}</span>
 </template>
 </div></div>
 </template>
