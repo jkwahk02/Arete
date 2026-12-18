@@ -474,7 +474,7 @@ body{margin:0;background:#FFFFFF}
 <span style="font-size: 12px; opacity: 0.8">Result</span>
 <span style="font-size: 16px; font-weight: 600">{{resTitle}}</span>
 <span role="group" aria-label="Reading" style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px">
-<template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.4); font-size: 12px; opacity: 0.8">By checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template>
+<template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.4); font-size: 12px; opacity: 0.8">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template>
 </span>
 </div>
 <span style="align-self: stretch; padding: 10px 0 10px 14px; background: #F3EFF7"></span><span style="align-self: stretch; padding: 10px 0; background: #F3EFF7"></span><span style="align-self: stretch; padding: 10px 0; background: #F3EFF7"></span>
@@ -708,7 +708,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span class="lbl">Reading</span>
-<span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">By checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
+<span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button></span>
@@ -3092,7 +3092,7 @@ class Component extends DCLogic {
       stop: () => this.setState({ finOpen: false, finMsg: '' }),
       box: 'margin-top: 18px; padding: 12px 14px; box-shadow: inset 0 0 0 1px ' + (F ? '#2E1648' : '#CFCFCF') + '; background: ' + (F ? '#F3EFF7' : '#FFFFFF'),
     };
-    const readings = [{ t: resName, id: 'progress', tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once the course is finalized in AL2') }].concat(ratedCps.map((k) => ({ t: 'CP' + cpN[k.checkpoint_id], id: k.checkpoint_id, tip: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' · on its own' })))
+    const readings = [{ t: 'All checkpoints', id: 'progress', tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once the course is finalized in AL2') }].concat(ratedCps.map((k) => ({ t: 'CP' + cpN[k.checkpoint_id], id: k.checkpoint_id, tip: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' · on its own' })))
       .map((g) => ({ t: g.t, id: g.id, tip: g.tip, on: reading === g.id, s: rBtn(reading === g.id), pick: () => this.setState({ reading: g.id }) }));
     const curCp = reading === 'progress' ? null : ratedCps.find((k) => k.checkpoint_id === reading);
 
@@ -4142,7 +4142,7 @@ class Component extends DCLogic {
     const pools = {}; S.students.forEach((s) => { pools[s.no] = K.pick(S, s.no, poolCps); });
     const rBtn = (on) => 'min-height: 32px; padding: 0 12px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; ' + (on ? 'background: #2E1648; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #111111; box-shadow: inset 0 0 0 1px #CFCFCF');
     const cpN = {}; cps.forEach((k, i) => { cpN[k.checkpoint_id] = i + 1; });
-    const readings = [{ id: 'progress', t: resName, tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once you finalize the course') }]
+    const readings = [{ id: 'progress', t: 'All checkpoints', tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once you finalize the course') }]
       .concat(rated.map((k) => ({ id: k.checkpoint_id, t: 'CP' + cpN[k.checkpoint_id], tip: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' · on its own' })))
       .map((g) => ({ t: g.t, id: g.id, tip: g.tip, on: reading === g.id, s: rBtn(reading === g.id), pick: () => this.setState({ reading: g.id }) }));
     // a judgement (Meets / Below standard) only on the result of a finalized course; otherwise a reading (On track)
