@@ -869,7 +869,7 @@ body{margin:0;background:#FFFFFF}
 </aside>
 <div class="lay2-main" style="flex: 999 1 640px; min-width: 0; padding: 24px 40px 100px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
-<span style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></span>
+<span style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the program assessment report, to print or save as PDF">Print report</button><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></span>
 </div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 80px 220px 1fr">
@@ -4392,6 +4392,99 @@ class Component extends DCLogic {
     return Object.assign(base, this.programVals(this.P, role));
   }
 
+  // AL3 program report (user, 12-19): a print page in a new window, A4, three pages. Pages 1-2 come from Arete;
+  // page 3 is written by the program in the window and printed with it (not stored in Arete yet).
+  openReport() {
+    const P = this.P; if (!P) return;
+    const K = ARETE.course, COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['E', 'P', 'D', 'NI'], MIN_N = 5;
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const keep = this.state.set, at = {};
+    ['plo', 'ilo'].forEach((k) => { this.state.set = k; at[k] = this.programVals(P, ''); });
+    this.state.set = keep;
+    const now = new Date(), acadYear = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+    const today = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const who = P.undeclared ? 'students' : 'majors', nMaj = P.students.filter((s) => s.role !== 'minor').length;
+    const rows = (v) => { const out = []; let g = ''; v.resRows.forEach((r) => { if (!r.row) g = r.grp; else out.push(Object.assign({ scope: g }, r)); }); return out; };
+    const plo = rows(at.plo), ilo = rows(at.ilo);
+    const small = (r) => r.cnt && r.tot > 0 && r.tot < MIN_N;
+    const pctOf = (r) => !r.tot ? '\u2014' : small(r) ? '\u2014' : r.pp;
+    const bar = (r) => {
+      if (!r.tot) return '<div class="bar"><i class="std"></i></div>';
+      if (small(r)) return '<div class="bar small">fewer than ' + MIN_N + ' ' + who + '</div>';
+      return '<div class="bar">' + LV.filter((l) => r.cnt[l]).map((l) => '<span style="width:' + (r.cnt[l] / r.tot * 100) + '%;background:' + COL[l] + '">' + (r.cnt[l] / r.tot >= 0.08 ? r.cnt[l] : '') + '</span>').join('') + '<i class="std" style="left:' + (r.stdN || 75) + '%"></i></div>';
+    };
+    const table = (list) => {
+      let h = '<div class="rr head"><span>Outcome</span><span>' + (who[0].toUpperCase() + who.slice(1)) + ' by result \u00b7 dashed line = standard</span><span class="r">% P+</span><span class="r">n</span><span class="r">Judgement</span></div>', g = '';
+      list.forEach((r) => {
+        if (r.scope !== g) { g = r.scope; h += '<div class="grp">' + esc(g) + '</div>'; }
+        h += '<div class="rr"><span><b>' + esc(r.code) + '</b> ' + esc(r.title) + '</span>' + bar(r) + '<span class="r' + (r.meets === false && !small(r) ? ' bad' : '') + '">' + pctOf(r) + '</span><span class="r">' + (r.tot || 0) + '</span><span class="r' + (r.meets === false && !small(r) ? ' bad' : '') + '">' + (small(r) ? '\u2014' : esc(r.judge)) + '</span></div>';
+      });
+      return h;
+    };
+    // evidence coverage: every course on the map, its I/R/A per PLO and its state this term
+    const curKey = K.curKey(), cur = P.offs.filter((o) => K.termKey(o) === curKey);
+    const ratedOff = new Set(P.S.filter((S) => Object.keys(S.R).length).map((S) => S.o.offering_id));
+    const bases = [...new Set(P.cm.map((c) => c.course_base_id))].sort();
+    const stOf = (b) => { const os = cur.filter((o) => o.course_base_id === b);
+      return !os.length ? ['not offered this term', 'mute'] : os.some((o) => ratedOff.has(o.offering_id)) ? ['ratings in', ''] : os.some((o) => P.rubOff.has(o.offering_id)) ? ['rubric, no ratings yet', 'warn'] : ['no rubric', 'bad']; };
+    const cov = '<table class="t"><tr><th>Course</th>' + P.plos.map((p) => '<th>' + esc(p.plo_code) + '</th>').join('') + '<th class="l">This term</th></tr>' +
+      bases.map((b) => { const st = stOf(b); return '<tr><td class="l">' + esc(b) + '</td>' + P.plos.map((p) => { const c = P.cm.find((x) => x.course_base_id === b && x.plo_id === p.plo_id); return '<td>' + (c ? esc(c.levels || '') : '') + '</td>'; }).join('') + '<td class="l ' + st[1] + '">' + st[0] + '</td></tr>'; }).join('') + '</table>';
+    const nRatedCourses = bases.filter((b) => stOf(b)[0] === 'ratings in').length;
+    // graduating class, counts only (no names)
+    const g = at.plo.grad, y4 = g.rows.length;
+    const gradRows = g.head.map((code, i) => { const c = { pp: 0, below: 0, none: 0 }; g.rows.forEach((r) => { const t = r.cells[i].t; if (t === 'E' || t === 'P') c.pp++; else if (t === 'D' || t === 'NI') c.below++; else c.none++; });
+      const t = plo.find((r) => r.code === code) || {};
+      return '<div class="rr g"><span><b>' + esc(code) + '</b> ' + esc(t.title || '') + '</span><div class="bar">' + (y4 ? '<span style="width:' + c.pp / y4 * 100 + '%;background:#55555F">' + (c.pp || '') + '</span><span style="width:' + c.below / y4 * 100 + '%;background:#B9B9C2;color:#222">' + (c.below || '') + '</span>' : '') + '</div><span class="r mute">' + c.none + ' without a result</span></div>'; }).join('');
+    // findings, from the numbers
+    const fnd = [];
+    plo.concat(ilo.filter((r) => r.scope === 'All I, R, A')).filter((r) => r.meets === false && !small(r)).forEach((r) => fnd.push(r.code + ' is below the ' + r.std + ' standard in ' + r.scope + ' (' + r.pp + ' at P or above).'));
+    plo.filter(small).forEach((r) => fnd.push(r.code + ' in ' + r.scope + ' rests on ' + r.tot + ' ' + who + ': not reported.'));
+    const noRub = bases.filter((b) => stOf(b)[0] === 'no rubric');
+    if (noRub.length) fnd.push(noRub.length + ' course' + (noRub.length > 1 ? 's' : '') + ' on the map run this term without a rubric: ' + noRub.join(', ') + '.');
+    fnd.push(nRatedCourses + ' of ' + bases.length + ' courses on the map have ratings this term.');
+    const onTrack = plo.filter((r) => r.scope === 'All I, R, A' && r.meets).length;
+    const anyOpen = plo.some((r) => r.open);
+    const tile = (k, v) => '<div class="tile"><div class="lb">' + k + '</div><div class="v">' + v + '</div></div>';
+    const withEv = Math.max(0, ...plo.filter((r) => r.scope === 'All I, R, A').map((r) => r.tot || 0));
+    const foot = (n) => '<div class="foot"><span>Arete \u00b7 ' + esc(P.prog.name) + ' \u00b7 ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</span><span>page ' + n + ' of 3</span></div>';
+    const box = (ph, h) => '<div class="box" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px"></div>';
+    const act = '<tr>' + ['Action', 'Outcome', 'Owner', 'Due'].map(() => '<td class="l" contenteditable="true"></td>').join('') + '</tr>';
+    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(P.prog.name) + ' \u00b7 program assessment report ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</title><style>' +
+      '@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B1B1B;font-size:10.5pt;line-height:1.45}' +
+      '.tool{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#2E1648;color:#fff;font-size:13px}.tool button{font:inherit;padding:6px 14px;border:none;background:#fff;color:#2E1648;font-weight:600;cursor:pointer}' +
+      '.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:16mm 15mm;position:relative;display:flex;flex-direction:column}' +
+      'h1{font-size:19pt;font-weight:600;margin:2px 0}h2{font-size:12pt;font-weight:600;margin:18px 0 8px;padding-bottom:4px;border-bottom:1.2px solid #1B1B1B}.lb{font-size:8.5pt;color:#666}' +
+      '.top{display:flex;justify-content:space-between;align-items:flex-start;border-top:5px solid #2E1648;padding-top:10px}.tag{font-size:8.5pt;color:#2E1648;border:1px dashed #2E1648;padding:3px 8px}' +
+      '.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.tile{background:#F3EFF7;padding:8px 10px}.tile .v{font-size:16pt;font-weight:300;margin-top:2px}' +
+      'ul{margin:0;padding-left:18px}li{margin:2px 0}' +
+      '.rr{display:grid;grid-template-columns:42% 1fr 40px 30px 74px;gap:8px;align-items:center;padding:4px 0;border-bottom:.5px solid #E6E6E6;font-size:9.5pt}.rr.head{font-size:8pt;color:#666;border-bottom:1px solid #1B1B1B}.rr.g{grid-template-columns:42% 1fr 110px}' +
+      '.grp{font-weight:600;color:#2E1648;margin:8px 0 2px;font-size:9.5pt}.r{text-align:right}.bad{color:#A33A1A;font-weight:600}.warn{color:#8A5A0A}.mute{color:#888}' +
+      '.bar{position:relative;display:flex;height:13px;background:#E6E6E6}.bar span{display:flex;align-items:center;justify-content:center;height:100%;font-size:7pt;font-weight:600;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bar.small{background:none;font-size:8pt;color:#888}' +
+      '.std{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed #2E1648}' +
+      '.t{width:100%;border-collapse:collapse;font-size:8.5pt}.t td,.t th{padding:3px 4px;border-bottom:.5px solid #E2E2E2;text-align:center;font-weight:400}.t th{color:#666;border-bottom:1px solid #1B1B1B}.t .l{text-align:left}' +
+      '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
+      '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
+      '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+      '</style></head><body><div class="tool">Program assessment report \u00b7 write page 3, then <button onclick="window.print()">Print or save as PDF</button><span style="opacity:.75">What you type here is not saved in Arete.</span></div>' +
+      // page 1
+      '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 program assessment report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
+      '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
+      '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
+      '<h2>PLO results \u00b7 share of ' + who + ' at Proficient or above</h2>' + table(plo) +
+      '<div class="legend">E Exemplary \u00b7 P Proficient \u00b7 D Developing \u00b7 NI Needs improvement. Judgement reads On track or Watch until every course behind it is finalized. Results on fewer than ' + MIN_N + ' ' + who + ' are not reported.</div>' + foot(1) + '</section>' +
+      // page 2
+      '<section class="page"><h2 style="margin-top:0">ILO results \u00b7 through this program\u2019s PLO \u2192 ILO links</h2>' + table(ilo) +
+      '<h2>Evidence coverage \u00b7 curriculum map</h2>' + cov +
+      '<h2>Graduating class \u00b7 ' + esc(g.when) + ' \u00b7 ' + y4 + ' Year-4 ' + who + '</h2>' + (y4 ? gradRows + '<div class="legend">dark = P or above \u00b7 light = below P \u00b7 result to date, All I, R, A</div>' : '<div class="mute">No Year-4 ' + who + '.</div>') + foot(2) + '</section>' +
+      // page 3
+      '<section class="page"><h2 style="margin-top:0">Interpretation</h2><div class="lb" style="margin-bottom:4px">What do the results say, and what may explain them?</div>' + box('Written by the program before the report is issued.', 150) +
+      '<h2>Decisions and actions</h2><table class="t"><tr><th class="l" style="width:52%">Action</th><th class="l">Outcome</th><th class="l">Owner</th><th class="l">Due</th></tr>' + act + act + act + act + '</table>' +
+      '<h2>Last year\u2019s actions \u00b7 follow-up</h2>' + box(acadYear === 2026 ? 'None recorded: ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' is the first year in Arete.' : 'What was done, and what changed.', 70) +
+      '<h2>Appendix \u00b7 method</h2><div style="font-size:9pt;color:#444">A ' + who.slice(0, -1) + '\u2019s level on a PLO is the credit-weighted median of their course results on the curriculum map, finalized or not; a tie goes to the lower level. All I, R, A uses every rated course on the map; A only the A courses. An ILO result rolls the same ' + who + ' up through the program\u2019s PLO \u2192 ILO links. % P+ is the share of ' + who + ' with a result at Exemplary or Proficient, against the program\u2019s standard of performance. No student names appear in this report.</div>' +
+      '<div style="margin-top:28px;display:flex;gap:40px;font-size:9.5pt"><span>Program chair ____________________</span><span>Date ____________</span></div>' + foot(3) + '</section></body></html>';
+    const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
   programVals(P, role) {
     const K = ARETE.course, COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['NI', 'D', 'P', 'E'];
     const now = new Date(), acadYear = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1;
@@ -4430,7 +4523,7 @@ class Component extends DCLogic {
         majors.forEach((s) => { const r = studentLevel(s.no, p, aOnly); if (r) { n[r.lv]++; if (r.open) open = true; } });
         const tot = n.E + n.P + n.D + n.NI, pp = tot ? Math.round((n.E + n.P) / tot * 100) : null;
         const std = p.std != null ? Number(p.std) : null, meets = std != null && pp != null ? pp >= std : null;
-        resRows.push({ row: true, grp: '', code: p.code, title: p.title, tip: p.tip, pp: pp == null ? '\u2014' : pp + '%', n: tot ? tot + ' / ' + majors.length : 'no result yet',
+        resRows.push({ row: true, grp: '', code: p.code, title: p.title, tip: p.tip, cnt: n, tot: tot, stdN: std, meets: meets, open: open, pp: pp == null ? '\u2014' : pp + '%', n: tot ? tot + ' / ' + majors.length : 'no result yet',
           std: std != null ? std + '%' : '\u2014',
           segs: LV.filter((l) => n[l]).map((l) => ({ t: n[l] / tot >= 0.08 ? String(n[l]) : '', tip: l + ': ' + n[l], s: 'display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #FFFFFF; width: ' + (n[l] / tot * 100) + '%; background: ' + COL[l] })),
           // a judgement once every course behind it is finalized; until then a reading
@@ -4503,7 +4596,8 @@ class Component extends DCLogic {
       setName: set.toUpperCase(), onPlo: set === 'plo', onIlo: set === 'ilo',
       tgPlo: set === 'plo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
       tgIlo: set === 'ilo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
-      showPlo: () => this.setState({ set: 'plo' }), showIlo: () => this.setState({ set: 'ilo' })
+      showPlo: () => this.setState({ set: 'plo' }), showIlo: () => this.setState({ set: 'ilo' }),
+      printReport: () => this.openReport()
     };
   }
 }
