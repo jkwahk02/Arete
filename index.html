@@ -4069,7 +4069,8 @@ class Component extends DCLogic {
     });
     // each block's result as its own band below it, as at the foot of AL0 (user, 12-19)
     for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].rsBlock) blocks.splice(i + 1, 0, Object.assign({ kind: 'Result', title: (i === 0 ? 'ILO' : 'PLO') + ' results',
-      meta: blocks[i].kind === 'Every student' ? '' : blocks[i].title, band: band('#2E1648').replace('margin-top: 36px', 'margin-top: 20px'), note: '' }, blocks[i].rsBlock));
+      meta: blocks[i].kind === 'Every student' ? '' : blocks[i].title, // a lighter heading than the category bands above (user, 12-19): part of the block, not a new one
+      band: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; padding: 12px 14px 4px; color: #2E1648; background: #F3EFF7; border-top: 3px solid #2E1648', note: '' }, blocks[i].rsBlock));
     // 3. every course, by term, with the Telos requirement it satisfies
     // one tidy list: a row per course, the term named once at the top of its group (user, 12-19)
     const trRows = [];
