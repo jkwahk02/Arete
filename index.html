@@ -617,15 +617,15 @@ body{margin:0;background:#FFFFFF}
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{stu.name}} <span style="font-size: 18px; color: #6B6B6B">{{stu.no}}</span></h1>
 <span style="font-size: 15px; color: #6B6B6B">{{stu.meta}}</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button></span></div>
+
+
+<template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button></span><span style="font-size: 15px; color: #6B6B6B">{{setNote}}</span></div></template>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 90px 240px 1fr">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="padding: 9px 12px; font-size: 15px; font-weight: 500; border-bottom: 1px solid #F0ECF5">{{d.title}}</span><span style="padding: 9px 12px; font-size: 15px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
 </div></div>
 </template>
-
-
-<template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 28px"><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button></span><span style="font-size: 15px; color: #6B6B6B">{{setNote}}</span></div></template>
 <template data-for="blocks" data-as="g">
 <div style="{{g.band}}"><span style="font-size: 14px; opacity: 0.8">{{g.kind}}</span><h2 style="margin: 0; font-size: 17px; font-weight: 600">{{g.title}}</h2><span style="font-size: 15px; opacity: 0.85">{{g.meta}}</span></div>
 <template data-if="g.note"><p style="margin: 0; padding: 12px 0; font-size: 15px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE">{{g.note}}</p></template>
@@ -4088,9 +4088,12 @@ class Component extends DCLogic {
 
     const y = yearOf(s);
     return Object.assign(out, {
-      hasDefs: progs.some((g) => g.live), defsOpen: !!this.state.defsOpen && progs.some((g) => g.live),
-      defsLabel: (this.state.defsOpen ? 'Hide' : 'Show') + ' PLO Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
-      defs: progs.filter((g) => g.live).flatMap((g, i, a) => g.plos.map((p) => ({ code: a.length > 1 ? g.pr.code + ' ' + p.plo_code : p.plo_code, title: p.title, def: p.definition || '' }))),
+      // definitions follow the ILO / PLO selector, as on AL0 (user, 12-19)
+      hasDefs: al1Set === 'ilo' ? (P.ilos || []).length > 0 : progs.some((g) => g.live),
+      defsOpen: !!this.state.defsOpen && (al1Set === 'ilo' ? (P.ilos || []).length > 0 : progs.some((g) => g.live)),
+      defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (al1Set === 'ilo' ? 'ILO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
+      defs: al1Set === 'ilo' ? (P.ilos || []).map((i) => ({ code: i.ilo_code, title: i.title, def: i.definition || i.description || 'Institution-wide definition not in Arete yet.' }))
+        : progs.filter((g) => g.live).flatMap((g, i, a) => g.plos.map((p) => ({ code: a.length > 1 ? g.pr.code + ' ' + p.plo_code : p.plo_code, title: p.title, def: p.definition || '' }))),
       ready: true, legend: [ARETE.LEG.levels(), { t: 'Course squares (hover for the course)', items: [
         { s: 'background: #111111', t: 'finalized course' }, { s: 'border: 1.5px dashed #111111', t: 'course in progress' },
         { s: 'background: repeating-linear-gradient(135deg, #CFCFCF 0 2px, #FFFFFF 2px 5px)', t: 'taken before measurement began (Fall 2026)' },
