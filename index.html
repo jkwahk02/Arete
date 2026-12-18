@@ -291,13 +291,6 @@ body{margin:0;background:#FFFFFF}
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{course.meta}}</span>
 </div>
-<div style="{{fin.box}}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><span style="font-size: 14px; font-weight: 600">{{fin.head}}</span><span style="font-size: 13px; color: #6B6B6B">{{fin.sub}}</span>
-<span style="margin-left: auto; display: flex; gap: 8px"><template data-if="fin.cancel"><button type="button" class="xb" onClick="{{fin.stop}}">Cancel</button></template><template data-if="fin.btn"><button type="button" class="xb" onClick="{{fin.act}}">{{fin.btn}}</button></template></span></div>
-<template data-if="fin.open"><p style="margin: 10px 0 6px; font-size: 13px; color: #444444">Check what is in before you finalize. Students without a rating count as no evidence; you can reopen the course later.</p>
-<ul style="margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7"><template data-for="fin.checks" data-as="c"><li><span style="{{c.s}}">{{c.mark}}</span> {{c.t}}</li></template></ul></template>
-<template data-if="fin.msg"><p style="margin: 8px 0 0; font-size: 13px; color: #8A3A0A">{{fin.msg}}</p></template>
-</div>
 <div style="margin-top: 32px; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 1</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Prepare course data</span>
 <button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
 <div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start">
@@ -484,24 +477,24 @@ body{margin:0;background:#FFFFFF}
 <template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.4); font-size: 12px; opacity: 0.8">By checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template>
 </span>
 </div>
-<span style="padding: 10px 0 10px 14px; background: #F3EFF7"></span><span style="padding: 10px 0; background: #F3EFF7"></span><span style="padding: 10px 0; background: #F3EFF7"></span>
+<span style="align-self: stretch; padding: 10px 0 10px 14px; background: #F3EFF7"></span><span style="align-self: stretch; padding: 10px 0; background: #F3EFF7"></span><span style="align-self: stretch; padding: 10px 0; background: #F3EFF7"></span>
 <template data-for="cols" data-as="c"><span title="{{c.tip}}" style="padding: 10px 0; background: #F3EFF7; font-size: 13px; font-weight: 600; text-align: center; color: #2E1648">{{c.code}}</span></template>
 
-<span style="padding: 14px 0 14px 14px; background: #F3EFF7; font-size: 14px; font-weight: 600">Weighted median</span>
-<span style="padding: 14px 0; background: #F3EFF7; font-size: 12px; color: #444444; grid-column: span 2">50% of the weight</span>
+<span style="align-self: stretch; display: flex; align-items: center; box-sizing: border-box; padding: 14px 0 14px 14px; background: #F3EFF7; font-size: 14px; font-weight: 600">Weighted median</span>
+<span style="align-self: stretch; display: flex; align-items: center; box-sizing: border-box; padding: 14px 12px 14px 0; background: #F3EFF7; font-size: 12px; color: #444444; grid-column: span 2">50% of the weight</span>
 <template data-for="res" data-as="m">
-<span style="padding: 14px 8px; background: #F3EFF7">
+<span style="align-self: stretch; display: flex; align-items: center; box-sizing: border-box; padding: 14px 8px; background: #F3EFF7"><span style="flex: 1">
 <span style="position: relative; display: flex; height: 16px; background: #FFFFFF">
 <template data-for="m.segs" data-as="g"><span class="seg" style="{{g.style}}"></span></template>
 <span aria-hidden="true" style="position: absolute; left: 50%; top: -5px; bottom: -5px; border-left: 2px solid #111111"></span>
 </span>
-</span>
+</span></span>
 </template>
 
-<span style="padding: 14px 0 16px 14px; background: #F3EFF7; font-size: 15px; font-weight: 600; border-top: 1px solid #DCD3E8">{{readLabel}}</span>
-<span style="padding: 14px 0 16px; background: #F3EFF7; font-size: 12px; color: #444444; border-top: 1px solid #DCD3E8; grid-column: span 2">{{readSub}}</span>
+<span style="align-self: stretch; display: flex; align-items: center; box-sizing: border-box; padding: 14px 0 16px 14px; background: #F3EFF7; font-size: 15px; font-weight: 600; border-top: 1px solid #DCD3E8">{{readLabel}}</span>
+<span style="align-self: stretch; display: flex; align-items: center; box-sizing: border-box; padding: 14px 12px 16px 0; background: #F3EFF7; font-size: 12px; line-height: 1.4; color: #444444; border-top: 1px solid #DCD3E8; grid-column: span 2">{{readSub}}</span>
 <template data-for="res" data-as="m">
-<span style="padding: 14px 0 16px; background: #F3EFF7; text-align: center; border-top: 1px solid #DCD3E8"><span style="{{m.big}}">{{m.lv}}</span><span style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #2E1648; font-variant-numeric: tabular-nums">{{m.pp}}</span></span>
+<span style="align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 14px 0 16px; background: #F3EFF7; text-align: center; border-top: 1px solid #DCD3E8"><span style="{{m.big}}">{{m.lv}}</span><span style="display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #2E1648; font-variant-numeric: tabular-nums">{{m.pp}}</span></span>
 </template>
 
 </div>
@@ -509,6 +502,16 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </section>
+</div>
+</div>
+<div class="pad" style="padding: 22px 40px 18px; border-top: 1px solid #111111; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 14px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 3</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Finalize term results</span></div>
+<div class="pad" style="padding: 0 40px 64px">
+<div style="{{fin.box}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><span style="font-size: 14px; font-weight: 600">{{fin.head}}</span><span style="font-size: 13px; color: #6B6B6B">{{fin.sub}}</span>
+<span style="margin-left: auto; display: flex; gap: 8px"><template data-if="fin.cancel"><button type="button" class="xb" onClick="{{fin.stop}}">Cancel</button></template><template data-if="fin.btn"><button type="button" class="xb" onClick="{{fin.act}}">{{fin.btn}}</button></template></span></div>
+<template data-if="fin.open"><p style="margin: 10px 0 6px; font-size: 13px; color: #444444">Check what is in before you finalize. Students without a rating count as no evidence; you can reopen the course later.</p>
+<ul style="margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7"><template data-for="fin.checks" data-as="c"><li><span style="{{c.s}}">{{c.mark}}</span> {{c.t}}</li></template></ul></template>
+<template data-if="fin.msg"><p style="margin: 8px 0 0; font-size: 13px; color: #8A3A0A">{{fin.msg}}</p></template>
 </div>
 </div>
 </template>
@@ -3129,7 +3132,7 @@ class Component extends DCLogic {
       fin: fin, cols: cols, rows: rows, res: res, readMain: readings.filter((g) => g.id === 'progress'), readCps: readings.filter((g) => g.id !== 'progress'),
       resTitle: isClo ? 'CLO results' : 'PLO results',
       readLabel: reading === 'progress' ? resName : 'CP' + cpN[curCp.checkpoint_id] + ' ' + curCp.label,
-      readSub: reading === 'progress' ? 'latest rating of each criterion' + (S.final ? ' \u00b7 course finalized' : ' \u00b7 course in progress') : 'this checkpoint on its own',
+      readSub: reading === 'progress' ? 'latest rating per criterion' : 'this checkpoint on its own',
       readNote: 'black line = 50% of the weight · % = share of weight at Proficient or above · N/O left out',
       defs: defs.map((d) => Object.assign({ titleStyle: hasTitle ? 'padding: 9px 12px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #F0ECF5' : 'display: none' }, d)),
       defsGrid: 'display: grid; grid-template-columns: 80px ' + (hasTitle ? '220px ' : '') + '1fr',
