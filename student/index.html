@@ -329,6 +329,31 @@ dialog.how::backdrop{background:rgba(30,16,46,.45)}
 .how-t tr.hcur td,.how-t tr.hcur th{background:var(--pt);font-weight:600}
 .how-t .need{color:var(--neg)}.how-t .watch{color:var(--mom)}.how-t .ok{color:var(--pos)}
 .how-steps{margin:6px 0 0;padding-left:20px}.how-steps li{margin:6px 0;max-width:78ch}
+.hf{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:14px 0 6px;padding:0;list-style:none}
+.hf li{position:relative}.hf li:not(.hf-end)::after{content:'';position:absolute;right:-7px;top:50%;width:12px;height:12px;border-top:2px solid var(--p);border-right:2px solid var(--p);transform:translateY(-50%) rotate(45deg);opacity:.5}
+.hf a{display:flex;flex-direction:column;gap:2px;height:100%;margin-right:10px;padding:10px 12px;background:var(--pt);color:var(--ink);text-decoration:none;border-radius:4px}
+.hf li.hf-end a{margin-right:0;background:var(--p);color:#fff}.hf li.hf-end small,.hf li.hf-end span{color:#E6DCF2}
+.hf small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--g6)}.hf b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.hf b em{font-style:normal;font-size:13px;font-weight:400}.hf span{font-size:12px;color:var(--g4)}
+svg.hc{display:block;width:100%;height:auto;margin-top:6px}
+.hp{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.hp-b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:#F5F5F5;color:var(--g6);border-radius:4px;text-align:center}
+.hp-b b{font-size:20px;color:var(--g4)}.hp-r{font-size:11px}.hp-b.on{background:var(--p);color:#E6DCF2}.hp-b.on b{color:#fff}.hp-you{font-size:11px}
+.ha{display:grid;grid-template-columns:90px 1fr 48px;gap:10px;align-items:center;margin-top:14px;font-size:13px}
+.ha-b{position:relative;height:12px;background:#F0F0F0;border-radius:2px}.ha-b i{position:absolute;left:0;top:0;bottom:0;background:var(--p);opacity:.75;border-radius:2px}
+.ha-b em{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--neg)}.ha-b em::after{position:absolute;top:-15px;left:-10px;font-size:10px;font-style:normal;color:var(--neg)}
+.ha-v{font-weight:600;text-align:right}
+.hr{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;background:var(--pt);border-radius:4px}.hr b{font-size:26px}.hr b em{font-style:normal;font-size:14px;font-weight:400}.hr>span:first-child{flex:1;font-weight:600}
+@media (max-width:640px){.hf{grid-template-columns:1fr 1fr;row-gap:8px}.hf li:nth-child(2)::after{display:none}.hp{grid-template-columns:repeat(3,1fr)}}
+.hx{margin-top:8px;padding:12px 14px;border:1px solid var(--ln);border-radius:4px;background:var(--pan)}
+.hx-d{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--g6);margin-bottom:8px}
+.hx-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hz{display:inline-flex;flex-direction:column;align-items:center;min-width:74px;padding:4px 8px;border:1px solid #CCC;border-left-width:4px;border-radius:3px;background:#fff;line-height:1.2}
+.hz small{font-size:10px;color:var(--g6)}.hz b{font-variant-numeric:tabular-nums}
+.hx-op{color:var(--g6);font-size:16px}
+.hx-eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:14px}.hx-eq>span{display:inline-block;line-height:1.25}.hx-eq small{display:block;font-size:10px;color:var(--g6)}
+.hx-res{padding:4px 10px;background:var(--pt);border-radius:3px;color:var(--p)}.hx-res b{font-size:17px}
+.hx-n{margin:8px 0 0!important;font-size:13px;color:var(--g4)}
+.ha-b em::after{content:attr(data-l)}
 .how-f{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln);font-size:12px;color:var(--g6)}
 </style>
 </head>
@@ -630,7 +655,7 @@ function view(s){
 function pesHist(s,me,pts){const D=DATA.dist||{sec:{},cross:[]},sec=((D.cross_sec||{})[s.section]||[]).slice(),cr=D.cross.slice(),W=640,H=200,l=8,r=8,T=10,B=140,lo=25,hi=72.5,bw=2.5,x=v=>l+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-l-r);
   const nb=Math.round((hi-lo)/bw),hist=a=>{const h=Array(nb).fill(0);a.forEach(v=>{h[Math.max(0,Math.min(nb-1,Math.floor((v-lo)/bw)))]++});return h};
  const hs=hist(sec),hc=hist(cr),mx=Math.max(4,...hc,...hs),y=f=>B-f/mx*(B-T-8);
- const BD=[[lo,35,8],[35,40,8.5],[40,45,9],[45,55,9.5],[55,hi,10]],myb=BD.find(b=>me>=b[0]&&me<b[1])||BD[me<lo?0:4];
+ const BD=[[lo,35,PV[0]],[35,40,PV[1]],[40,45,PV[2]],[45,55,PV[3]],[55,hi,PV[4]]],myb=BD.find(b=>me>=b[0]&&me<b[1])||BD[me<lo?0:4];
  const TRZ=[['Ready to grow',lo,40],['Gaining momentum',40,45],['In full stride',45,hi]],ct0=tier_of(s.pes_cross);let g=TRZ.map(([n,a,b])=>`<rect x="${x(a)}" y="${T-4}" width="${x(b)-x(a)}" height="${B-T+4}" fill="${TC[n]}" opacity="${ct0==n?.08:0}"/>`).join('')+[40,45].map(v=>`<line x1="${x(v)}" x2="${x(v)}" y1="${T-4}" y2="${B+29}" stroke="#888" stroke-width="1" stroke-dasharray="3 3"/>`).join('');
  const bwp=x(lo+bw)-x(lo)-2;
  const kme=Math.max(0,Math.min(nb-1,Math.floor((s.pes_cross-lo)/bw)));
@@ -643,15 +668,17 @@ function pesHist(s,me,pts){const D=DATA.dist||{sec:{},cross:[]},sec=((D.cross_se
  const tr=[['Ready to grow',lo,40],['Gaining momentum',40,45],['In full stride',45,hi]];
  const ct=tier_of(s.pes_cross);g+=tr.map(([n,a,b])=>`<rect x="${x(a)}" y="${B+20}" width="${x(b)-x(a)}" height="9" fill="${TC[n]}" opacity="${ct==n?.9:.22}" stroke="#fff" stroke-width="1"/><text x="${n=='Ready to grow'?x(a):n=='In full stride'?x(b):(x(a)+x(b))/2}" y="${B+43}" text-anchor="${n=='Ready to grow'?'start':n=='In full stride'?'end':'middle'}" font-size="11.5" fill="${ct==n?TC[n]:'#9A9A9A'}" font-weight="${ct==n?700:400}">${n}</text>`).join('');
  return `<svg class="phist" viewBox="0 0 ${W} ${H}" role="img" aria-label="PES distribution: your section and all 40 students, with points for each PES band">${g}</svg><p class="phk"><i class="sw" style="background:#3A1A5C"></i>you &nbsp; <i class="sw" style="background:#B9A5D3"></i>your section (${sec.length}) &nbsp; <i class="sw" style="background:#D6D6D6"></i>other sections (${cr.length-sec.length}) &nbsp;·&nbsp; number of students at each PES among all 40</p>`}
-function ptsStrip(main){const lo=25,hi=70,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),B=[[lo,35,8],[35,40,8.5],[40,45,9],[45,55,9.5],[55,hi,10]],me=B.find(b=>main>=b[0]&&main<b[1])||B[main<lo?0:4];
+function ptsStrip(main){const lo=25,hi=70,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)),B=[[lo,35,PV[0]],[35,40,PV[1]],[40,45,PV[2]],[45,55,PV[3]],[55,hi,PV[4]]],me=B.find(b=>main>=b[0]&&main<b[1])||B[main<lo?0:4];
  return `<div class="pstrip" aria-label="Points for each PES band">${B.map(b=>`<span class="${b==me?'on':''}" style="left:${p(b[0])}%;width:${p(b[1])-p(b[0])}%">${b[2]}</span>`).join('')}${[35,40,45,55].map(x=>`<small style="left:${p(x)}%">${x}</small>`).join('')}</div>`}
 function scaleBar(main,ring,ringLbl){const lo=25,hi=70,p=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
  return `<div class="scale" aria-hidden="true">${(()=>{const tr=tier_of(main),o=k=>k==tr?.9:.22,c=k=>k==tr?`color:${TC[k]};font-weight:600`:'';
   return `<span class="b" style="left:0;width:${p(40)}%;background:${TC['Ready to grow']};opacity:${o('Ready to grow')}"></span><span class="b" style="left:${p(40)}%;width:${p(45)-p(40)}%;background:${TC['Gaining momentum']};opacity:${o('Gaining momentum')}"></span><span class="b" style="left:${p(45)}%;right:0;background:${TC['In full stride']};opacity:${o('In full stride')}"></span>
   <i class="zl" style="left:0;${c('Ready to grow')}">Ready to grow</i><i class="zl" style="left:${(p(40)+p(45))/2}%;transform:translateX(-50%);${c('Gaining momentum')}">Gaining momentum</i><i class="zl" style="right:0;${c('In full stride')}">In full stride</i>`})()}${ring!=null?`<span class="rg" style="left:${p(ring)}%" title="${ringLbl}"></span>`:''}<span class="mk" style="left:${p(main)}%"></span><small style="left:${p(40)}%">40</small><small style="left:${p(45)}%">45</small></div>`}
 const tier_of=v=>v<40?'Ready to grow':v<45?'Gaining momentum':'In full stride';
-// points on the 8-10 scale (12-16): 10 squares, a half-filled one for .5
-const CAP=8.5,dotsOf=n=>Array.from({length:10},(_,i)=>`<i class="${i+1<=n?'on':i<n?'half':''}"></i>`).join('');
+// points scale (12-18): the run's context.method (bands, cap) when the export adds it, else the 8-10 scale (12-16).
+// DA321 Fall 2026 uses the notebook's 6-10 points. 10 squares, a half-filled one for .5
+const PSC=(DATA.method&&DATA.method.bands&&DATA.method.bands.length==5)?DATA.method:{cap:8.5,bands:[[55,10],[45,9.5],[40,9],[35,8.5],[-1e9,8]]},PV=PSC.bands.map(b=>b[1]).reverse();
+const CAP=PSC.cap,dotsOf=n=>Array.from({length:10},(_,i)=>`<i class="${i+1<=n?'on':i<n?'half':''}"></i>`).join('');
 function attendance(a){const p=a['●']||0,x=a['X']||0,o=a['O']||0,n=p+x;return {p,x,o,pct:n?p/n:1}}
 function rawOf(s,V,k){const r=V.raw,t=V.typ,att=attendance(V.att);
  return {A:[Math.round(att.pct*100)+'% of classes'+(att.o?` (${att.o} excused not counted)`:''),V.kind=='sum'?'section '+SEC[s.section].att:'so far'],P:[Math.round(r.preclass*100)+'% done','typical '+Math.round(t.preclass*100)+'%'],
@@ -703,12 +730,12 @@ function render(){
   document.getElementById('dd-crs').innerHTML=`<optgroup label="${esc(g)}"><option selected>${esc(sec.code+' '+sec.name)}</option></optgroup>`;}
  document.getElementById('headline').innerHTML=headFor(s,V);
  const att=attendance(V.att);
- const band=p=>p>=55?['55+',10]:p>=45?['45–55',9.5]:p>=40?['40–45',9]:p>=35?['35–40',8.5]:['<35',8];
+ const band=p=>p>=55?['55+',PV[4]]:p>=45?['45–55',PV[3]]:p>=40?['40–45',PV[2]]:p>=35?['35–40',PV[1]]:['<35',PV[0]];
  const ptsNow=V.kind=='sum'?s.points:Math.min(band(V.pes)[1],att.pct<.8?CAP:10);
  document.getElementById('kT').textContent='Your result';document.getElementById('kL').textContent=V.kind=='sum'?'end of term':'so far';
  document.getElementById('kp').innerHTML=V.kind=='sum'?`
   <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
-  <div><div class="lbl">PARTICIPATION POINTS</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at 8.5</b>: attendance under 80%</p>':''}</div>
+  <div><div class="lbl">PARTICIPATION POINTS</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at ${CAP}</b>: attendance under 80%</p>':''}</div>
   <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS</div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
   :`<div><div class="lbl">${V.kind=='sum'?'FINAL PES':'PES SO FAR'} · IN SECTION</div><div class="v">${V.pes.toFixed(1)}${V.kind=='sum'?`<small class="vm">● end of term &nbsp;&nbsp;<b>${s.mid.pes.toFixed(1)}</b> ○ mid-term</small>`:''}</div>${V.kind=='sum'?scaleBar(V.pes,s.mid.pes,'mid-term'):scaleBar(V.pes,V.pred,'expected at end')}${V.kind=='sum'?'':'<p>○ expected at end of term</p>'}</div>
   <div><div class="lbl">EXPECTED AT END OF TERM</div><div class="v">${V.pred.toFixed(1)}</div><span class="chip" style="background:${TC[V.pred_tier]}">${esc(V.pred_tier)}</span><p>${V.flag?'Below 45: your instructor will check in':'Above 45: no check-in needed'} · forecast from ${V.fc=='recent'?'your last 5 classes':'all your classes so far'}</p></div>
@@ -782,7 +809,7 @@ const pz=V.z[1],pn=noteOf(s.sid,'P');document.getElementById('aboutPre').innerHT
   <p class="note">Only what you add while <b>another team</b> presents counts. Your own team's talk is graded by the presentation rubric.</p>`:'<p class="empty">No Zoom checkpoint yet.</p>';
  const b=band(V.pes);
  document.getElementById('pT').textContent=V.kind=='sum'?'How your points were set':'Your points if the term ended today';
- document.getElementById('pts').innerHTML=`<p style="margin:0;font-size:14px;max-width:80ch">PES ${V.pes.toFixed(1)} falls in band <b>${b[0]} → ${b[1]} of 10 points</b> (bands: under 35 → 8, 35–40 → 8.5, 40–45 → 9, 45–55 → 9.5, 55 and over → 10). Attendance ${Math.round(att.pct*100)}% is ${att.pct>=.8?'above':'below'} the 80% floor${att.o||(V.att&&V.att['W'])?', with '+[att.o?'excused absences':'',V.att&&V.att['W']?'week-1 absences':''].filter(Boolean).join(' and ')+' left out':''}. ${V.kind=='sum'?'Result':'Today'}: <b>${ptsNow} / 10</b>.${V.kind=='sum'&&s.points_kept?' Your points stay at the level they had before excused classes were taken out: taking them out can move everyone\'s PES a little, and no one loses points by it.':''}${V.kind=='sum'&&s.excused&&s.excused.length?' Excused '+(s.excused.length>1?'classes':'class')+' ('+s.excused.join(', ')+') '+(s.excused.length>1?'do':'does')+' not count for or against you.':''}${V.kind=='form'?' Points are set once, at the end of term.':''}</p>`;
+ document.getElementById('pts').innerHTML=`<p style="margin:0;font-size:14px;max-width:80ch">PES ${V.pes.toFixed(1)} falls in band <b>${b[0]} → ${b[1]} of 10 points</b> (bands: under 35 → ${PV[0]}, 35–40 → ${PV[1]}, 40–45 → ${PV[2]}, 45–55 → ${PV[3]}, 55 and over → ${PV[4]}). Attendance ${Math.round(att.pct*100)}% is ${att.pct>=.8?'above':'below'} the 80% floor${att.o||(V.att&&V.att['W'])?', with '+[att.o?'excused absences':'',V.att&&V.att['W']?'week-1 absences':''].filter(Boolean).join(' and ')+' left out':''}. ${V.kind=='sum'?'Result':'Today'}: <b>${ptsNow} / 10</b>.${V.kind=='sum'&&s.points_kept?' Your points stay at the level they had before excused classes were taken out: taking them out can move everyone\'s PES a little, and no one loses points by it.':''}${V.kind=='sum'&&s.excused&&s.excused.length?' Excused '+(s.excused.length>1?'classes':'class')+' ('+s.excused.join(', ')+') '+(s.excused.length>1?'do':'does')+' not count for or against you.':''}${V.kind=='form'?' Points are set once, at the end of term.':''}</p>`;
  document.getElementById('nowCtl').innerHTML=V.kind=='form'?`Today is <input type="range" id="nowR" min="0" max="${s.mids.length-1}" value="${nowIdx(s)}" aria-label="Simulated today" style="accent-color:#FFFFFF"> <b>${V.m.asof}</b>`:'';
  drawAll();
 }
@@ -881,26 +908,52 @@ function openHow(focus){
  const tier=V.pes<METHOD.tiers[0]?'Ready to grow':V.pes<METHOD.tiers[1]?'Gaining momentum':'In full stride';
  const sg=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
  const exc=s.excused&&s.excused.length?s.excused:[];
+ const COL={need:'var(--neg)',watch:'var(--mom)',ok:'var(--pos)','':'#BBB'};
+ const all=(s.classes||[]),counted=all.filter(c=>c.ei!=null&&c.att!='O'&&c.att!='W'),nEx=all.filter(c=>c.att=='O'||c.att=='W').length;
+ // a worked example: the student's last counted class where they were present
+ const ex=[...counted].reverse().find(c=>c.att!='X'&&c.z&&c.src=='Engageli')||[...counted].reverse().find(c=>c.att!='X'&&c.z)||counted[counted.length-1];
+ const zs=ex&&ex.z?ex.z:[],meas=K.map((k,i)=>[k,zs[i]]).filter(([k,v])=>v!=null);
+ const chip=([k,v])=>{const c=Math.max(-METHOD.zclip,Math.min(METHOD.zclip,v));return `<span class="hz" style="border-color:${COL[stOf(c)[0]]}"><small>${esc(HN[k])}</small><b>${sg(c)}</b></span>`};
+ const sd=(V.pes-50)/10;
+ // PES scale: section average 50, one SD = 10; stage zones under it
+ const PW=700,PH=62,lo=20,hi=80,px=v=>20+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(PW-40);
+ let pg=[['Ready to grow',lo,METHOD.tiers[0]],['Gaining momentum',METHOD.tiers[0],METHOD.tiers[1]],['In full stride',METHOD.tiers[1],hi]].map(([n,a,b])=>`<rect x="${px(a)}" y="26" width="${px(b)-px(a)}" height="10" fill="${TC[n]}" opacity="${n==tier?.85:.22}"/>`).join('');
+ pg+=[30,40,50,60,70].map(v=>`<line x1="${px(v)}" x2="${px(v)}" y1="22" y2="40" stroke="${v==50?'#555':'#BBB'}"/><text x="${px(v)}" y="54" text-anchor="middle" font-size="11" fill="${v==50?'#111':'#6B6B6B'}">${v}${v==50?' · section average':''}</text>`).join('');
+ pg+=`<path d="M${px(V.pes)},22 l-7,-12 h14 z" fill="#502579"/><text x="${px(V.pes)+(V.pes>65?-10:10)}" y="13" text-anchor="${V.pes>65?'end':'start'}" font-size="12" font-weight="600" fill="#502579">you ${V.pes.toFixed(1)}</text>`;
+ const BA=B.slice().reverse(),ap=Math.round(att.pct*100),fl=Math.round(METHOD.floor*100);
+ const bandRow=BA.map(b=>`<div class="hp-b${b===band?' on':''}"><span class="hp-r">PES ${esc(b[2])}</span><b>${b[1]}</b></div>`).join('');
  document.getElementById('howB').innerHTML=`
- <div class="how-res" id="howRes"><span>Final PES <b>${V.pes.toFixed(1)}</b></span><span class="ar">→</span><span>${esc(tier)}</span><span class="ar">→</span><span>band ${esc(band[2])}</span><span class="ar">→</span><span><b>${pts}</b> / 10 points</span></div>
- <p>PES (Participation and Engagement Score) describes how you took part compared with the other students in your own section (${esc(s.section||'')}${s.n_students?', '+s.n_students+' students':''}). 50 is the section average, and every 10 points is one standard deviation.</p>
- <h3 id="howPes">1 · What is counted</h3>
- <p>Seven habits, each counting equally, from three sources: the LMS (preparation), Engageli (live class) and Zoom (checkpoints and Demo Day).</p>
- <table class="how-t"><thead><tr><th scope="col">Habit</th><th scope="col">What is counted</th><th scope="col" class="n">You, term average</th><th scope="col">Reading</th></tr></thead><tbody>${K.map((k,i)=>{const v=z[i],r=stOf(v);return `<tr><th scope="row">${esc(HN[k])}</th><td>${esc(METHOD.habits[k]||'')}</td><td class="n">${sg(v)} SD</td><td class="${r[0]}">${esc(r[1])}</td></tr>`}).join('')}</tbody></table>
- <p class="note">“You, term average” is how far you were from the typical student in your course, in standard deviations (SD): 0 is typical, +1 is one SD above. Counts such as minutes or messages are compared on a log scale, so a few very high numbers do not dominate.</p>
- <h3>2 · From habits to PES</h3>
- <ol class="how-steps">
-  <li><b>Compare each habit, in each class.</b> Your value is compared with everyone in your course on the same platform: z = (your value − course average) ÷ SD, capped at ±${METHOD.zclip} so one habit cannot dominate.</li>
-  <li><b>One score per class.</b> The class's Engagement Index is the average of the habits measured in that class, each with equal weight. A habit that is not measured that day (for example speaking frequency outside Zoom) is simply left out, not counted as zero.</li>
-  <li><b>Your term score.</b> The average of your class scores over the term.${exc.length?` Your excused ${exc.length>1?'classes':'class'} (${exc.map(esc).join(', ')}) ${exc.length>1?'are':'is'} left out, so ${exc.length>1?'they do':'it does'} not count for or against you.`:' Classes excused by the university are left out.'}</li>
-  <li><b>PES.</b> PES = 50 + 10 × (your term score − section average) ÷ section SD.</li>
+ <ol class="hf" id="howRes" aria-label="How your points were calculated, in four steps">
+  <li><a href="#howS1"><small>1 · Each class</small><b>7</b><span>habits → one class score</span></a></li>
+  <li><a href="#howS2"><small>2 · The term</small><b>${counted.length}</b><span>class scores averaged</span></a></li>
+  <li><a href="#howS3"><small>3 · PES</small><b>${V.pes.toFixed(1)}</b><span>against your section</span></a></li>
+  <li class="hf-end"><a href="#howPts"><small>4 · Points</small><b>${pts}<em> / 10</em></b><span>band${att.pct<METHOD.floor?' + attendance cap':''}</span></a></li>
  </ol>
- <p class="note">The habit averages in the table show where your PES comes from, but adding them up does not give your PES exactly, because each class averages only the habits measured in it.</p>
- <h3 id="howPts">3 · From PES to points</h3>
- <p>Stage: under ${METHOD.tiers[0]} Ready to grow · ${METHOD.tiers[0]}–${METHOD.tiers[1]} Gaining momentum · ${METHOD.tiers[1]} and over In full stride.</p>
- <table class="how-t"><thead><tr><th scope="col">PES band</th><th scope="col" class="n">Points / 10</th></tr></thead><tbody>${B.map((b,i)=>`<tr class="${i==bi?'hcur':''}"><td>${esc(b[2])}${i==bi?' · <span>your PES '+V.pes.toFixed(1)+'</span>':''}</td><td class="n">${b[1]}</td></tr>`).join('')}</tbody></table>
- <p>Attendance: ${Math.round(att.pct*100)}% (official LMS${att.o?', '+att.o+' excused left out':''}). ${att.pct<METHOD.floor?`Below ${Math.round(METHOD.floor*100)}%, points are capped at ${METHOD.cap}.`:`At or above ${Math.round(METHOD.floor*100)}%, so there is no cap.`}${capped?` Your points are capped at ${pts}.`:''}</p>
+
+ <h3 id="howS1">1 · Each class: seven habits → one class score</h3>
+ <p>For each habit, your value in that class is compared with everyone in your course: how many standard deviations (SD) above or below the course average. Then the habits measured that day are averaged, each with equal weight.</p>
+ ${ex?`<div class="hx"><span class="hx-d">Example · your class on ${esc(ex.d)}${ex.src=='Zoom'?' (Zoom)':''}</span>
+  <div class="hx-r">${meas.map(chip).join('<span class="hx-op">+</span>')}</div>
+  <div class="hx-eq"><span>÷ ${meas.length} habits measured</span><span class="hx-op">=</span><span class="hx-res">class score <b>${sg(ex.ei)}</b></span></div></div>`:''}
+ <p class="note">A habit not measured that day (for example speaking frequency outside Zoom) is left out, not counted as zero. Each habit is capped at ±${METHOD.zclip} SD, and minutes and counts are compared on a log scale, so one very high number cannot dominate.</p>
+
+ <h3 id="howS2">2 · The term: average of your class scores</h3>
+ <div class="hx"><div class="hx-eq"><span class="hx-res">term score</span><span class="hx-op">=</span><span>average of your <b>${counted.length}</b> class scores</span></div>
+ <p class="hx-n">${nEx?`${nEx} excused ${nEx>1?'classes are':'class is'} left out${exc.length?' ('+exc.map(esc).join(', ')+')':''}, so ${nEx>1?'they do':'it does'} not count for or against you. `:''}A class you missed without an excuse still counts, with attendance at zero.</p></div>
+
+ <h3 id="howS3">3 · PES: your term score against your section</h3>
+ <p>Your term score is placed among your section's (${esc(s.section||'')}) term scores, on a scale where the section average is <b>50</b> and one SD is <b>10</b>.</p>
+ <div class="hx"><div class="hx-eq"><span>PES</span><span class="hx-op">=</span><span>50</span><span class="hx-op">+</span><span>10 × <b>(${sd<0?'−':'+'}${Math.abs(sd).toFixed(2)})</b><small>your SD from the section average</small></span><span class="hx-op">=</span><span class="hx-res"><b>${V.pes.toFixed(1)}</b></span></div>
+ <svg class="hc" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Your PES on the section scale">${pg}</svg>
+ <p class="hx-n">Stage: under ${METHOD.tiers[0]} Ready to grow · ${METHOD.tiers[0]}–${METHOD.tiers[1]} Gaining momentum · ${METHOD.tiers[1]} and over In full stride. You: <b style="color:${TC[tier]}">${esc(tier)}</b>.</p></div>
+
+ <h3 id="howPts">4 · Points: your PES band, then the attendance check</h3>
+ <div class="hp">${bandRow}</div>
+ <div class="ha"><span class="ha-l">Attendance</span><span class="ha-b"><i style="width:${ap}%"></i><em style="left:${fl}%" data-l="${fl}%"></em></span><span class="ha-v">${ap}%</span></div>
+ <p class="hl2">${att.pct<METHOD.floor?`Under ${fl}% attendance, points are capped at <b>${METHOD.cap}</b>${capped?`: band ${band[1]} → <b>${pts}</b>`:''}.`:`${fl}% or more, so no cap: band ${band[1]} stays.`}${att.o?' Excused absences are left out.':''}</p>
+ <div class="hr"><span>Your participation points</span><b>${pts}<em> / 10</em></b><span class="dots">${dotsOf(pts)}</span></div>
  <p class="how-f">Talk, chat and reactions are signs of participation, not of learning, and preparing with classmates, with AI or from other sources is real preparation that the score cannot see. PES informs your instructor's judgement; it does not replace it. ${esc(METHOD.version)}.</p>`;
+ document.querySelectorAll('#howRes a').forEach(a=>a.onclick=e=>{e.preventDefault();const d=document.getElementById('howDlg'),t=document.getElementById(a.getAttribute('href').slice(1));d.scrollTop=Math.max(0,t.offsetTop-d.querySelector('.how-h').offsetHeight-8)});
  const d=document.getElementById('howDlg');if(!d.open)d.showModal();
  // inside faculty Arete the page is one tall frame, so centring would put the dialog off screen: place it in the part of the frame the parent window shows
  if(document.documentElement.classList.contains('embed')){let top=24,h=window.innerHeight-48;try{const r=window.frameElement.getBoundingClientRect(),ph=window.parent.innerHeight;top=Math.max(0,-r.top)+24;h=Math.min(ph-48,820);}catch(e){const b=d._from&&d._from.getBoundingClientRect();if(b)top=Math.max(0,b.top+window.scrollY-40);h=640;}d.style.position='absolute';d.style.inset='auto 0';d.style.margin='0 auto';d.style.top=top+'px';d.style.maxHeight=h+'px';}
