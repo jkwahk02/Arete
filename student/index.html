@@ -223,6 +223,9 @@ svg text{font-family:Inter,sans-serif}
 .sfoot .who small{display:block;font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g6)}
 .sfoot .fine{font-size:13px;color:var(--g6)}
 .embed .sfoot{display:none}
+/* View as (owner only, read-only), as in Ergon: a pill at the foot of the window */
+.viewas{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;background:#111;color:#F5F1E8;padding:9px 16px;border-radius:999px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.viewas b{color:#F2C14E;font-weight:500}.viewas a{color:#F2C14E;margin-left:10px}
 button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2px}
 @media(max-width:1099px){.hm-body{padding:0 0 0 24px}}
 .split{grid-template-columns:280px minmax(0,1fr)}
@@ -503,6 +506,13 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
   // course list or banner), and it tells the page around it how tall it is
   var EMBED = !!STUDENT && new URLSearchParams(location.search).get('embed') === '1';
   var OFFERING = (new URLSearchParams(location.search).get('offering') || '').trim();   // AL0: only this course's run
+  // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
+  // (kept in sessionStorage, shared with faculty Arete). The gateway checks that the signed-in person is its owner and
+  // refuses every save. ?as= alone stops it. Faculty Arete › AL1 › student › "View as student" starts it for a student.
+  var VIEW_AS = (function () {
+    var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
+    try { if (v === '') sessionStorage.removeItem('arete_view_as'); else if (v) sessionStorage.setItem('arete_view_as', v); return sessionStorage.getItem('arete_view_as') || ''; } catch (e) { return v || ''; }
+  })();
   if (EMBED) {
     document.documentElement.classList.add('embed');
     var tell = function () {
@@ -524,12 +534,18 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
     b.innerHTML = '<span style="flex:1">' + html + '</span>' + (href ? '<a href="' + href + '" style="color:#fff">' + esc(label) + '</a>' : '');
     document.body.insertBefore(b, document.body.firstChild);
   }
+  // the View as pill (not inside faculty Arete's frame); Stop goes back to faculty Arete, which ends it for this tab
+  if (VIEW_AS && !EMBED) document.addEventListener('DOMContentLoaded', function () {
+    var vb = document.createElement('div'); vb.className = 'viewas'; vb.setAttribute('role', 'status');
+    vb.innerHTML = 'Viewing Arete as <b>' + esc(VIEW_AS) + '</b> · read-only <a href="../?as=">Stop</a>';
+    document.body.appendChild(vb);
+  });
   function touch() { try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) {} }
   function idle() { try { var a = Number(localStorage.getItem(LAST_KEY)) || 0; return !!a && Date.now() - a > IDLE_MS; } catch (e) { return false; } }
 
   function gw(op, args) {
     return user.getIdToken().then(function (tok) {
-      var req = Object.assign({ op: op, idToken: tok }, args || {});
+      var req = Object.assign({ op: op, idToken: tok }, args || {}); if (VIEW_AS) req.viewAs = VIEW_AS;
       var send = function (tries) {
         return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
           .then(function (r) { if (!r.ok) throw new Error('The Arete server did not answer.'); return r.json(); })
