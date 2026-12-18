@@ -630,7 +630,7 @@ body{margin:0;background:#FFFFFF}
 <template data-if="g.note"><p style="margin: 0; padding: 12px 0; font-size: 15px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE">{{g.note}}</p></template>
 <template data-if="g.isTl"><div style="overflow-x: auto"><div style="{{g.grid}}">
 <template data-for="g.head" data-as="c"><span title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></template>
-<template data-for="g.rows" data-as="r"><template data-if="r.isLine"><span style="{{r.s}}"><span style="{{r.ls}}">{{r.t}}</span></span></template><template data-if="r.isTerm"><span style="{{r.hs}}"><span style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span></span><template data-for="r.cells" data-as="x"><span style="{{x.s}}"><template data-for="x.sq" data-as="e"><span title="{{e.tip}}" style="{{e.s}}">{{e.lv}}<template data-if="e.a"><span style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #111111; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></template></span></template></span></template></template><template data-if="r.isSub"><span style="{{r.ls}}">{{r.label}} <span style="display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: #444444">{{r.note}}</span></span><template data-for="r.cells" data-as="x"><span style="{{r.cs}}"><span title="{{x.tip}}" style="{{x.style}}">{{x.t}}</span></span></template></template></template>
+<template data-for="g.rows" data-as="r"><template data-if="r.isLine"><span style="{{r.s}}"><span style="{{r.ls}}">{{r.t}}</span></span></template><template data-if="r.isTerm"><span style="{{r.hs}}"><span style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span></span><template data-for="r.cells" data-as="x"><span style="{{x.s}}"><template data-for="x.sq" data-as="e"><span title="{{e.tip}}" style="{{e.s}}">{{e.lv}}<template data-if="e.a"><span style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #111111; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></template></span></template></span></template></template><template data-if="r.isSub"><span style="{{r.ls}}">{{r.label}} <span style="display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: #444444">{{r.note}}</span></span><template data-for="r.cells" data-as="x"><span style="{{r.cs}}"><span title="{{x.tip}}" style="{{x.style}}">{{x.t}}<template data-for="x.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span></template></template></template>
 </div></div></template>
 <template data-if="g.isTr"><div style="overflow-x: auto"><div style="display: grid; grid-template-columns: 150px 100px minmax(220px, 1fr) minmax(150px, 0.45fr); min-width: 640px; font-size: 15px">
 <span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Term</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Course</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Title</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Telos requirement</span>
@@ -4003,13 +4003,21 @@ class Component extends DCLogic {
       // two rows (user, 12-19): every I, R and A course is assessed (SAST PLO guideline, 12-17); the result combines the
       // A courses only, and a second row combines all of them. One vote per course; dashed while any is still in progress
       const resRow = (aOnly) => (c) => {
-        const evs = c.ev.filter((e) => (!aOnly || e.a) && e.pg0), r = vote(evs.map((e) => e.pg0)), ch = subChip(r);
-        if (!r) return Object.assign({}, ch, { tip: aOnly && c.ev.some((e) => e.pg0) ? 'no A course rated yet; see the All I, R, A row' : '' });
-        if (!r || evs.every((e) => e.rec)) return ch;
-        return Object.assign({}, ch, { tip: ch.tip + ' \u00b7 a course is still in progress', style: ch.style.replace(/color: #FFFFFF; background: (#[0-9A-F]{6})/, 'box-sizing: border-box; color: $1; background: #FFFFFF; border: 2px dashed $1') });
+        // a stacked bar of the course results (user, 12-19: like AL2 and AL3), one block per course: E, P, D, NI left to right;
+        // a course still in progress is an outlined block, a finalized one solid
+        const evs = c.ev.filter((e) => (!aOnly || e.a) && e.pg0);
+        if (!evs.length) return { t: '\u2014', segs: [], tip: aOnly && c.ev.some((e) => e.pg0) ? 'no A course rated yet; see the All I, R, A row' : '', style: 'font-size: 15px; color: #8A8A8A' };
+        const tot = evs.length, segs = [];
+        ['E', 'P', 'D', 'NI'].forEach((l) => {
+          const fin = evs.filter((e) => e.pg0 === l && e.rec).length, open = evs.filter((e) => e.pg0 === l && !e.rec).length;
+          const w = (k) => 'width: ' + (k / tot * 100) + '%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 12px; font-weight: 700; ';
+          if (fin) segs.push({ t: String(fin), tip: l + ': ' + fin + (fin === 1 ? ' course' : ' courses') + ', finalized', s: w(fin) + 'color: #FFFFFF; background: ' + COL[l] });
+          if (open) segs.push({ t: String(open), tip: l + ': ' + open + (open === 1 ? ' course' : ' courses') + ', in progress', s: w(open) + 'color: ' + COL[l] + '; background: #FFFFFF; border: 2px dashed ' + COL[l] });
+        });
+        return { t: '', segs: segs, tip: tot + (tot === 1 ? ' course' : ' courses'), style: 'display: flex; width: 92%; height: 26px; gap: 2px' };
       };
-      [[(/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date') + ' (All I, R, A)', 'every rated course on the map, one vote each', resRow(false)],
-       [(/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date') + ' (A only)', 'A courses on the map, one vote each', resRow(true)]].forEach(([label, note, fn], k) => {
+      [[(/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date') + ' (All I, R, A)', 'every rated course on the map, one block each', resRow(false)],
+       [(/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date') + ' (A only)', 'A courses on the map, one block each', resRow(true)]].forEach(([label, note, fn], k) => {
         const top = k === 0, pad = 'padding: ' + (top ? 10 : 4) + 'px 0 ' + (k === 1 ? 10 : 4) + 'px';
         rows.push({ isSub: true, label: label, note: note,
           ls: 'position: sticky; left: 0; z-index: 1; ' + pad + ' 12px; background: #F3EFF7; font-size: 15px; font-weight: 600; color: #2E1648' + (top ? '; border-top: 1px solid #2E1648' : ''),
@@ -4079,7 +4087,7 @@ class Component extends DCLogic {
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,
-      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; Result to date (All I, R, A) combines every rated course and Result to date (A only) the A courses only (the median, one vote per course). Each is dashed while any of them is still in progress and solid once all are finalized. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
+      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; Result to date (All I, R, A) stacks every rated course and Result to date (A only) the A courses only, one block per course from E to NI; a block is outlined while its course is in progress and solid once finalized. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
     });
   }
 }
