@@ -299,7 +299,7 @@ button.me{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 6px
  .row.kpis .pesd{grid-column:auto;grid-row:auto}
 }
 
-.embed .top,.embed #homeView,.embed #app>.greet-h,.embed #app>.greet-s,.embed .menu,.embed .dd-bar{display:none !important}
+.embed .top,.embed #app>.greet-h,.embed #app>.greet-s,.embed .menu,.embed .dd-bar{display:none !important}
 .embed .hm{padding:0 0 24px}
 .embed .split{grid-template-columns:minmax(0,1fr) !important;margin-top:0;border-top:0}
 .embed .hm-body{padding:0 !important}
@@ -308,6 +308,28 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
 .embed #gate .card{box-shadow:none;max-width:none}
 .embed #gate .gh,.embed #gate .by{display:none}
 .embed #gate .gf{padding:0}
+
+/* PES explainer (12-18): an (i) next to the result opens how PES and points were calculated */
+.lbl:has(>.ib){white-space:normal}.ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;margin:0 0 0 6px;padding:0;border:1px solid var(--p);border-radius:50%;background:#fff;color:var(--p);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:1px;letter-spacing:0}
+.ib:hover,.ib:focus-visible{background:var(--p);color:#fff;outline:none}
+dialog.how{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:none;border-radius:6px;box-shadow:0 18px 60px rgba(46,22,72,.28);color:var(--ink)}
+dialog.how::backdrop{background:rgba(30,16,46,.45)}
+.how-h{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:16px 22px;background:#fff;border-bottom:1px solid var(--ln);z-index:1}
+.how-h h2{margin:0;flex:1;font-size:18px;font-weight:600}
+.how-x{min-height:32px;padding:0 12px;border:1px solid var(--ln);background:#fff;color:var(--g4);font-size:13px}
+.how-b{padding:6px 22px 22px}
+.how-b h3{scroll-margin-top:72px;margin:22px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
+.how-b p{margin:6px 0;max-width:78ch}
+.how-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px;padding:12px 14px;background:var(--pt);font-size:15px}
+.how-res b{font-size:18px}.how-res .ar{color:var(--g6)}
+.how-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.how-t th,.how-t td{padding:6px 8px;border-bottom:1px solid var(--ln2);text-align:left;vertical-align:top}
+.how-t thead th{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--g6);text-transform:uppercase}
+.how-t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.how-t tr.hcur td,.how-t tr.hcur th{background:var(--pt);font-weight:600}
+.how-t .need{color:var(--neg)}.how-t .watch{color:var(--mom)}.how-t .ok{color:var(--pos)}
+.how-steps{margin:6px 0 0;padding-left:20px}.how-steps li{margin:6px 0;max-width:78ch}
+.how-f{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln);font-size:12px;color:var(--g6)}
 </style>
 </head>
 <body>
@@ -327,20 +349,16 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
 </div>
 
 <header class="top">
- <a class="brand" href="#home" aria-label="Arete, home">
+ <a class="brand" href="#participation" aria-label="Arete, participation results">
   <svg role="img" aria-label="Arete logo: Corona Borealis" width="34" height="34" viewBox="0 0 76 76" style="flex:none;width:34px"><rect width="76" height="76" rx="18" fill="#502579"/><polyline points="19,30 26,46 38,52 50,46 57,30" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/><g fill="#fff"><circle cx="19" cy="30" r="3.6"/><circle cx="26" cy="46" r="3.6"/><circle cx="38" cy="52" r="5"/><circle cx="50" cy="46" r="3.6"/><circle cx="57" cy="30" r="3.6"/></g></svg>
   <span>Arete</span>
  </a>
  <nav class="nav" aria-label="Main">
-  <a href="#home" id="navHome">Home</a><a href="#participation" id="navPart" aria-current="page">Participation</a><a href="#" aria-disabled="true" title="Student-level learning outcomes, coming with Arete for Students">Learning Outcomes <span class="soon">soon</span></a>
+  <a href="#participation" id="navPart" aria-current="page">Participation</a><a href="#" aria-disabled="true" title="Student-level learning outcomes, coming with Arete for Students">Learning Outcomes <span class="soon">soon</span></a>
  </nav>
  <div class="acct"><button type="button" class="me" id="meBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="meAv"></span><span id="meName" class="me-nm"></span><span class="pill" id="mePill">Student</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#444" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></button><div class="acct-m" id="meMenu" role="menu" hidden><div class="acct-h"><b id="mmName"></b><span id="mmRole"></span><span id="mmEmail"></span></div><div class="acct-f"><a href="#signout" role="menuitem">Sign out</a></div></div></div>
 </header>
 
-<main class="hm" id="homeView" hidden aria-label="Home">
- <p class="greet-h" id="greetHome"></p>
- <p class="greet-s" id="gsubHome"></p>
-</main>
 
 <main class="hm" id="app">
  <p class="greet-h" id="greet"></p>
@@ -432,6 +450,8 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
  </div>
  <p class="foot">PES compares you with your own section: a whole class can dip while PES still averages 50, so read it next to your class-by-class line. Talk, chat and reactions are signs of participation, not of learning. Pre-class counts only the lesson videos and PDFs the LMS records as done: preparing with classmates, with AI or from other sources is real preparation that the score cannot see.</p>
 </footer>
+
+<dialog class="how" id="howDlg" aria-labelledby="howT"><div class="how-h"><h2 id="howT">How your PES and points were calculated</h2><button type="button" class="how-x" id="howX">Close</button></div><div class="how-b" id="howB"></div></dialog>
 
 <script>
 /* Arete for Students · sign-in and data (12-15). Same Firebase project and gateway as Arete; the
@@ -529,7 +549,7 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
         show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>No participation results have been released to you yet. They appear here once your instructor publishes the final results of a completed course.</p><p><a href="#signout">Sign out</a></p>'); return;
       }
       var run = runs[0], ctx = run.context || {}, rec = Object.assign({}, run.data, { sid: 'ME', rep: true });
-      var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '',
+      var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '', method: ctx.method || null,
                    head: rec.head ? { ME: rec.head } : {}, head_noted: rec.head_noted ? { ME: rec.head_noted } : {}, notes: rec.notes ? { ME: rec.notes } : {},
                    me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec] };
       document.getElementById('gate').hidden = true;
@@ -688,8 +708,8 @@ function render(){
  document.getElementById('kT').textContent='Your result';document.getElementById('kL').textContent=V.kind=='sum'?'end of term':'so far';
  document.getElementById('kp').innerHTML=V.kind=='sum'?`
   <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
-  <div><div class="lbl">PARTICIPATION POINTS</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at 8.5</b>: attendance under 80%</p>':''}</div>
-  <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS</div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div><div><div class="lbl">PES · ALL 40 STUDENTS</div><div class="v">${s.pes_cross.toFixed(1)}<small class="vm"><b>${s.pes_cross_mid.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
+  <div><div class="lbl">PARTICIPATION POINTS<button type="button" class="ib" data-how="pts" aria-haspopup="dialog" aria-label="How your points were set" title="How your points were set">i</button></div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at 8.5</b>: attendance under 80%</p>':''}</div>
+  <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS<button type="button" class="ib" data-how="pes" aria-haspopup="dialog" aria-label="How your PES was calculated" title="How your PES was calculated">i</button></div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
   :`<div><div class="lbl">${V.kind=='sum'?'FINAL PES':'PES SO FAR'} · IN SECTION</div><div class="v">${V.pes.toFixed(1)}${V.kind=='sum'?`<small class="vm">● end of term &nbsp;&nbsp;<b>${s.mid.pes.toFixed(1)}</b> ○ mid-term</small>`:''}</div>${V.kind=='sum'?scaleBar(V.pes,s.mid.pes,'mid-term'):scaleBar(V.pes,V.pred,'expected at end')}${V.kind=='sum'?'':'<p>○ expected at end of term</p>'}</div>
   <div><div class="lbl">EXPECTED AT END OF TERM</div><div class="v">${V.pred.toFixed(1)}</div><span class="chip" style="background:${TC[V.pred_tier]}">${esc(V.pred_tier)}</span><p>${V.flag?'Below 45: your instructor will check in':'Above 45: no check-in needed'} · forecast from ${V.fc=='recent'?'your last 5 classes':'all your classes so far'}</p></div>
   <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
@@ -844,11 +864,53 @@ document.getElementById('sim').addEventListener('click',e=>{const sb=e.target.cl
  render();return}const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;simSel(cur.sid)[b.dataset.k]=+b.dataset.v;render()});
 document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mode=b.dataset.m;render()});
 render();
-const showView=()=>{const home=location.hash==='#home';document.title='Arete · '+(home?'Home':'Participation');document.getElementById('homeView').hidden=!home;document.getElementById('app').hidden=home;document.getElementById('partFoot').hidden=home;
- document.getElementById('navHome').toggleAttribute('aria-current',home);if(home)document.getElementById('navHome').setAttribute('aria-current','page');
- document.getElementById('navPart').toggleAttribute('aria-current',!home);if(!home)document.getElementById('navPart').setAttribute('aria-current','page');
- document.getElementById('greetHome').textContent=document.getElementById('greet').textContent;document.getElementById('gsubHome').textContent=document.getElementById('gsub').textContent;
- if(!home)drawAll()};
+
+// PES explainer (12-18). The method comes with the run (context.method) when the export adds it; until then the
+// PES v2.0 notebook's rules below. Only this student's own numbers are shown.
+const METHOD=Object.assign({version:'PES v2.0',zclip:3,tiers:[40,45],floor:.8,cap:8.5,
+ bands:[[55,10,'55 and over'],[45,9.5,'45–55'],[40,9,'40–45'],[35,8.5,'35–40'],[-1e9,8,'under 35']],
+ habits:{A:'Share of the class you were present (Engageli). Zoom days: the official LMS attendance.',
+  P:'Lesson videos and PDFs the LMS records as done before class.',
+  S:'Minutes you spoke (Engageli). Zoom days: your speech while other teams presented.',
+  F:'Zoom checkpoints only: your spoken turns of 10 or more words to other teams.',
+  H:'Hand raises (Engageli).',T:'Chat messages (Engageli; Zoom where the chat was saved).',R:'Emoji reactions (Engageli; Zoom chat reactions).'}},DATA.method||{});
+function openHow(focus){
+ const s=cur,V=CV||view(s),att=attendance(V.att),z=V.z||s.zterm||[];
+ const B=METHOD.bands,bi=B.findIndex(b=>V.pes>=b[0]),band=B[bi],pts=V.kind=='sum'?s.points:band[1];
+ const capped=att.pct<METHOD.floor&&pts<band[1];
+ const tier=V.pes<METHOD.tiers[0]?'Ready to grow':V.pes<METHOD.tiers[1]?'Gaining momentum':'In full stride';
+ const sg=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
+ const exc=s.excused&&s.excused.length?s.excused:[];
+ document.getElementById('howB').innerHTML=`
+ <div class="how-res" id="howRes"><span>Final PES <b>${V.pes.toFixed(1)}</b></span><span class="ar">→</span><span>${esc(tier)}</span><span class="ar">→</span><span>band ${esc(band[2])}</span><span class="ar">→</span><span><b>${pts}</b> / 10 points</span></div>
+ <p>PES (Participation and Engagement Score) describes how you took part compared with the other students in your own section (${esc(s.section||'')}${s.n_students?', '+s.n_students+' students':''}). 50 is the section average, and every 10 points is one standard deviation.</p>
+ <h3 id="howPes">1 · What is counted</h3>
+ <p>Seven habits, each counting equally, from three sources: the LMS (preparation), Engageli (live class) and Zoom (checkpoints and Demo Day).</p>
+ <table class="how-t"><thead><tr><th scope="col">Habit</th><th scope="col">What is counted</th><th scope="col" class="n">You, term average</th><th scope="col">Reading</th></tr></thead><tbody>${K.map((k,i)=>{const v=z[i],r=stOf(v);return `<tr><th scope="row">${esc(HN[k])}</th><td>${esc(METHOD.habits[k]||'')}</td><td class="n">${sg(v)} SD</td><td class="${r[0]}">${esc(r[1])}</td></tr>`}).join('')}</tbody></table>
+ <p class="note">“You, term average” is how far you were from the typical student in your course, in standard deviations (SD): 0 is typical, +1 is one SD above. Counts such as minutes or messages are compared on a log scale, so a few very high numbers do not dominate.</p>
+ <h3>2 · From habits to PES</h3>
+ <ol class="how-steps">
+  <li><b>Compare each habit, in each class.</b> Your value is compared with everyone in your course on the same platform: z = (your value − course average) ÷ SD, capped at ±${METHOD.zclip} so one habit cannot dominate.</li>
+  <li><b>One score per class.</b> The class's Engagement Index is the average of the habits measured in that class, each with equal weight. A habit that is not measured that day (for example speaking frequency outside Zoom) is simply left out, not counted as zero.</li>
+  <li><b>Your term score.</b> The average of your class scores over the term.${exc.length?` Your excused ${exc.length>1?'classes':'class'} (${exc.map(esc).join(', ')}) ${exc.length>1?'are':'is'} left out, so ${exc.length>1?'they do':'it does'} not count for or against you.`:' Classes excused by the university are left out.'}</li>
+  <li><b>PES.</b> PES = 50 + 10 × (your term score − section average) ÷ section SD.</li>
+ </ol>
+ <p class="note">The habit averages in the table show where your PES comes from, but adding them up does not give your PES exactly, because each class averages only the habits measured in it.</p>
+ <h3 id="howPts">3 · From PES to points</h3>
+ <p>Stage: under ${METHOD.tiers[0]} Ready to grow · ${METHOD.tiers[0]}–${METHOD.tiers[1]} Gaining momentum · ${METHOD.tiers[1]} and over In full stride.</p>
+ <table class="how-t"><thead><tr><th scope="col">PES band</th><th scope="col" class="n">Points / 10</th></tr></thead><tbody>${B.map((b,i)=>`<tr class="${i==bi?'hcur':''}"><td>${esc(b[2])}${i==bi?' · <span>your PES '+V.pes.toFixed(1)+'</span>':''}</td><td class="n">${b[1]}</td></tr>`).join('')}</tbody></table>
+ <p>Attendance: ${Math.round(att.pct*100)}% (official LMS${att.o?', '+att.o+' excused left out':''}). ${att.pct<METHOD.floor?`Below ${Math.round(METHOD.floor*100)}%, points are capped at ${METHOD.cap}.`:`At or above ${Math.round(METHOD.floor*100)}%, so there is no cap.`}${capped?` Your points are capped at ${pts}.`:''}</p>
+ <p class="how-f">Talk, chat and reactions are signs of participation, not of learning, and preparing with classmates, with AI or from other sources is real preparation that the score cannot see. PES informs your instructor's judgement; it does not replace it. ${esc(METHOD.version)}.</p>`;
+ const d=document.getElementById('howDlg');if(!d.open)d.showModal();
+ if(focus=='pts')document.getElementById('howPts').scrollIntoView({block:'start'});else d.scrollTop=0;
+ document.getElementById('howX').focus();
+}
+{const d=document.getElementById('howDlg');
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-how]');if(b){e.preventDefault();d._from=b;openHow(b.dataset.how);}});
+ document.getElementById('howX').onclick=()=>d.close();
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('close',()=>{if(d._from&&document.contains(d._from))d._from.focus()});}
+const showView=()=>{document.title='Arete · Participation';if(location.hash==='#home')history.replaceState(null,'',location.pathname+location.search+'#participation');drawAll()};
 window.addEventListener('hashchange',showView);showView();
 const ro=new ResizeObserver(()=>{drawLine();drawDb();drawMap()});ro.observe(document.getElementById('app'));
 };
