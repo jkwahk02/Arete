@@ -2158,7 +2158,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     'outcome_rubrics', 'outcome_rubric_criteria', 'outcome_clos', 'outcome_clo_plo_map', 'outcome_criterion_clo_map',
     'outcome_curriculum_map', 'outcome_plos', 'outcome_ilos', 'outcome_plo_ilo_map',
     'outcome_checkpoints', 'outcome_checkpoint_criteria', 'outcome_checkpoint_items', 'outcome_ratings',
-    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals'];
+    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals', 'outcome_program_reviews'];
   var TABLE_TTL = 5 * 60 * 1000, held = {};
   function table(name) {
     var h = held[name];
@@ -4396,6 +4396,13 @@ class Component extends DCLogic {
   // page 3 is written by the program in the window and printed with it (not stored in Arete yet).
   openReport() {
     const P = this.P; if (!P) return;
+    const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
+    w.document.write('<p style="font-family: system-ui; padding: 40px; color: #666">Preparing the report\u2026</p>');
+    const y0 = new Date().getMonth() + 1 >= 8 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+    ARETE.db.rest('outcome_program_reviews?program_code=eq.' + encodeURIComponent(P.prog.code) + '&select=*').catch(() => [])
+      .then((rv) => this.writeReport(w, P, rv.find((r) => Number(r.acad_year) === y0) || null, rv.find((r) => Number(r.acad_year) === y0 - 1) || null));
+  }
+  writeReport(w, P, rev, prev) {
     const K = ARETE.course, COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['E', 'P', 'D', 'NI'], MIN_N = 5;
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const keep = this.state.set, at = {};
@@ -4447,8 +4454,10 @@ class Component extends DCLogic {
     const tile = (k, v) => '<div class="tile"><div class="lb">' + k + '</div><div class="v">' + v + '</div></div>';
     const withEv = Math.max(0, ...plo.filter((r) => r.scope === 'All I, R, A').map((r) => r.tot || 0));
     const foot = (n) => '<div class="foot"><span>Arete \u00b7 ' + esc(P.prog.name) + ' \u00b7 ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</span><span>page ' + n + ' of 3</span></div>';
-    const box = (ph, h) => '<div class="box" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px"></div>';
-    const act = '<tr>' + ['Action', 'Outcome', 'Owner', 'Due'].map(() => '<td class="l" contenteditable="true"></td>').join('') + '</tr>';
+    const box = (id, ph, h, val) => '<div class="box" id="' + id + '" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px">' + esc(val || '').replace(/\n/g, '<br>') + '</div>';
+    const acts = ((rev && rev.actions) || []).concat([{}, {}, {}]).slice(0, Math.max(4, ((rev && rev.actions) || []).length + 1));
+    const act = acts.map((a) => '<tr class="act">' + ['action', 'outcome', 'owner', 'due'].map((k) => '<td class="l" contenteditable="true" data-k="' + k + '">' + esc(a[k] || '') + '</td>').join('') + '</tr>').join('');
+    const prevActs = (prev && prev.actions || []).filter((a) => a.action);
     const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(P.prog.name) + ' \u00b7 program assessment report ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</title><style>' +
       '@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B1B1B;font-size:10.5pt;line-height:1.45}' +
       '.tool{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#2E1648;color:#fff;font-size:13px}.tool button{font:inherit;padding:6px 14px;border:none;background:#fff;color:#2E1648;font-weight:600;cursor:pointer}' +
@@ -4465,7 +4474,7 @@ class Component extends DCLogic {
       '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
       '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-      '</style></head><body><div class="tool">Program assessment report \u00b7 write page 3, then <button onclick="window.print()">Print or save as PDF</button><span style="opacity:.75">What you type here is not saved in Arete.</span></div>' +
+      '</style></head><body><div class="tool">Program assessment report \u00b7 page 3 is written by the program <button id="save">Save page 3</button><button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
       '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 program assessment report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
       '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
@@ -4477,13 +4486,29 @@ class Component extends DCLogic {
       '<h2>Evidence coverage \u00b7 curriculum map</h2>' + cov +
       '<h2>Graduating class \u00b7 ' + esc(g.when) + ' \u00b7 ' + y4 + ' Year-4 ' + who + '</h2>' + (y4 ? gradRows + '<div class="legend">dark = P or above \u00b7 light = below P \u00b7 result to date, All I, R, A</div>' : '<div class="mute">No Year-4 ' + who + '.</div>') + foot(2) + '</section>' +
       // page 3
-      '<section class="page"><h2 style="margin-top:0">Interpretation</h2><div class="lb" style="margin-bottom:4px">What do the results say, and what may explain them?</div>' + box('Written by the program before the report is issued.', 150) +
-      '<h2>Decisions and actions</h2><table class="t"><tr><th class="l" style="width:52%">Action</th><th class="l">Outcome</th><th class="l">Owner</th><th class="l">Due</th></tr>' + act + act + act + act + '</table>' +
-      '<h2>Last year\u2019s actions \u00b7 follow-up</h2>' + box(acadYear === 2026 ? 'None recorded: ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' is the first year in Arete.' : 'What was done, and what changed.', 70) +
+      '<section class="page"><h2 style="margin-top:0">Interpretation</h2><div class="lb" style="margin-bottom:4px">What do the results say, and what may explain them?</div>' + box('interp', 'Written by the program before the report is issued.', 150, rev && rev.interpretation) +
+      '<h2>Decisions and actions</h2><table class="t"><tr><th class="l" style="width:52%">Action</th><th class="l">Outcome</th><th class="l">Owner</th><th class="l">Due</th></tr>' + act + '</table>' +
+      '<h2>Last year\u2019s actions \u00b7 follow-up</h2>' + (prevActs.length ? '<ul style="margin-bottom:6px">' + prevActs.map((a) => '<li>' + esc(a.action) + (a.outcome ? ' \u00b7 ' + esc(a.outcome) : '') + (a.owner ? ' \u00b7 ' + esc(a.owner) : '') + (a.due ? ' \u00b7 due ' + esc(a.due) : '') + '</li>').join('') + '</ul>' : '') +
+        box('follow', prevActs.length ? 'What was done on each, and what changed.' : 'No actions recorded for ' + (acadYear - 1) + '\u2013' + String(acadYear).slice(2) + ' in Arete.', 70, rev && rev.follow_up) +
       '<h2>Appendix \u00b7 method</h2><div style="font-size:9pt;color:#444">A ' + who.slice(0, -1) + '\u2019s level on a PLO is the credit-weighted median of their course results on the curriculum map, finalized or not; a tie goes to the lower level. All I, R, A uses every rated course on the map; A only the A courses. An ILO result rolls the same ' + who + ' up through the program\u2019s PLO \u2192 ILO links. % P+ is the share of ' + who + ' with a result at Exemplary or Proficient, against the program\u2019s standard of performance. No student names appear in this report.</div>' +
       '<div style="margin-top:28px;display:flex;gap:40px;font-size:9.5pt"><span>Program chair ____________________</span><span>Date ____________</span></div>' + foot(3) + '</section></body></html>';
-    const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
     w.document.open(); w.document.write(html); w.document.close();
+    // save page 3 to outcome_program_reviews: the chair or an assessment admin (the gateway checks)
+    const d = w.document, msg = d.getElementById('msg'), btn = d.getElementById('save');
+    let id = rev ? rev.review_id : null;
+    btn.onclick = () => {
+      const txt = (el) => el.innerText.replace(/\u00a0/g, ' ').trim();
+      const row = { interpretation: txt(d.getElementById('interp')), follow_up: txt(d.getElementById('follow')),
+        actions: [...d.querySelectorAll('tr.act')].map((tr) => { const a = {}; tr.querySelectorAll('td').forEach((td) => { a[td.dataset.k] = txt(td); }); return a; }).filter((a) => a.action || a.outcome || a.owner || a.due) };
+      btn.disabled = true; msg.textContent = 'Saving\u2026';
+      const db = ARETE.db;
+      const go = id ? db.patch('outcome_program_reviews?review_id=eq.' + id, row) : db.post('outcome_program_reviews', Object.assign({ program_code: P.prog.code, acad_year: acadYear }, row));
+      go.then((r) => {
+        const x = Array.isArray(r) ? r[0] : r;
+        if (!x) throw new Error('Only the program chair or an assessment admin can save this page.');
+        id = x.review_id; msg.textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      }).catch((e) => { msg.textContent = 'Not saved: ' + ((e && e.message) || e); }).then(() => { btn.disabled = false; });
+    };
   }
   programVals(P, role) {
     const K = ARETE.course, COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['NI', 'D', 'P', 'E'];
