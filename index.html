@@ -367,11 +367,23 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 30px"><span style="font-size: 15px; font-weight: 600">Participation data</span>
 <template data-if="pes.status"><span style="{{pes.statusStyle}}">{{pes.status}}</span></template>
 <template data-if="dataOpen"><span style="margin-left: auto; display: flex; gap: 8px">
-<button type="button" class="xb" onClick="{{pes.export}}" title="Download the participation results workbook for this course, with the class list. The PES notebook fills it." style="background: #FFFFFF">Export</button>
-<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".xlsx" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the filled participation results workbook. It comes in as a draft." style="background: #FFFFFF">Import</button></template>
 <template data-if="pes.canRelease"><button type="button" class="xb" onClick="{{pes.release}}" style="{{pes.releaseStyle}}">{{pes.releaseLabel}}</button></template>
 </span></template></div>
 <span style="font-size: 15px; color: #6B6B6B">{{pes.sub}}</span>
+<template data-if="pes.wb">
+<div aria-label="Participation results workbook" style="margin-top: 4px; background: #FFFFFF; box-shadow: 0 0 0 1px #D4D4D4">
+<div style="display: flex; align-items: center; gap: 8px 14px; padding: 8px 10px 8px 14px; background: #F5F5F3; border-bottom: 1px solid #D4D4D4">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" fill="#1D6F42"></rect><path d="M5 5l6 6M11 5l-6 6" stroke="#FFFFFF" stroke-width="1.6"></path></svg>
+<span style="font-size: 15px; font-weight: 600">{{pes.wb.title}}</span>
+<span style="margin-left: auto; display: flex; gap: 8px">
+<button type="button" class="xb" onClick="{{pes.export}}" title="Download the participation results workbook for this course, with the class list. The PES notebook fills it." style="background: #FFFFFF"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12"></rect><path d="M2 6h12M2 10h12M6 2v12"></path></svg>Export</button>
+<template data-if="canImport"><input type="file" id="al0-pes-file" accept=".xlsx" onChange="{{pes.importFile}}" style="display: none"><button type="button" class="xb" onClick="{{pes.pick}}" title="Import the filled participation results workbook. It comes in as a draft." style="background: #FFFFFF"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v8M5 7l3 3 3-3M2 12v2h12v-2"></path></svg>Import</button></template>
+</span>
+</div>
+<div style="overflow-x: auto"><div style="{{pes.wb.grid}}"><template data-for="pes.wb.cells" data-as="x"><span style="{{x.s}}">{{x.t}}</span></template></div></div>
+<div role="tablist" aria-label="Workbook tabs" style="display: flex; align-items: center; background: #F5F5F3; border-top: 1px solid #D4D4D4; padding: 0 6px"><span role="tab" aria-selected="true" style="display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; font-size: 14px; white-space: nowrap; position: relative; margin-top: -1px; background: #FFFFFF; color: #1D6F42; font-weight: 600; box-shadow: inset 0 -2px 0 #1D6F42, 1px 0 0 #D4D4D4, -1px 0 0 #D4D4D4">Students</span><span style="margin-left: auto; padding: 0 8px; font-size: 14px; color: #6B6B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pes.wb.note}}</span></div>
+</div>
+</template>
 <template data-if="pes.msg"><p style="{{pes.msgStyle}}">{{pes.msg}}</p></template>
 <template data-if="pes.prev">
 <div role="region" aria-label="Participation import preview" style="padding: 10px 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #2E1648">
@@ -3164,9 +3176,37 @@ class Component extends DCLogic {
       release: () => this.pesRelease(run, !pub),
       pick: () => { const el = document.getElementById('al0-pes-file'); if (el) { el.value = ''; el.click(); } },
       importFile: (e) => this.pesRead(S, e), export: () => this.pesExport(S),
+      wb: this.pesWb(S, run),
       prev: this.pesPrev ? Object.assign({ go: () => this.pesImport(), cancel: () => { this.pesPrev = null; this.setState({}); } }, this.pesPrev) : null,
       msg: m ? m.t : '', msgStyle: 'margin: 0; font-size: 15px; line-height: 1.5; color: ' + (m && m.bad ? '#8A3A0A' : '#1E6B34')
     };
+  }
+  // a peek at the latest run, laid out like the workbook's Students sheet (user, 12-19: like the LO workbook peek)
+  pesWb(S, run) {
+    this.pesRows = this.pesRows || {};
+    const id = run ? run.run_id : '', rows = run ? this.pesRows[id] : [];
+    if (run && rows === undefined) {
+      this.pesRows[id] = null;
+      ARETE.db.rest('pes_student?run_id=eq.' + encodeURIComponent(id) + '&select=student_no,tier,data')
+        .then((r) => { this.pesRows[id] = r || []; this.setState({}); }, () => { this.pesRows[id] = []; this.setState({}); });
+    }
+    const base = 'height: 26px; box-sizing: border-box; display: flex; align-items: center; font-size: 12px; white-space: nowrap; overflow: hidden; border-right: 1px solid #E4E4E4; border-bottom: 1px solid #E4E4E4; ';
+    const hd = base + 'background: #F5F5F3; color: #444444; ', num = base + 'padding: 0 8px; justify-content: flex-end; font-variant-numeric: tabular-nums; ';
+    const by = {}; (rows || []).forEach((r) => { by[String(r.student_no)] = r; });
+    const list = S.students.slice().sort((a, b) => (by[String(b.no)] ? 1 : 0) - (by[String(a.no)] ? 1 : 0));   // students in the run first
+    const SHOW = 7, cells = [], v = (x) => (x == null || x === '' ? '' : String(x));
+    ['', 'No.', 'Name', 'Stage', 'PES', 'Points', 'Absences', 'Style'].forEach((t) => cells.push({ t: t, s: hd + 'padding: 0 8px; font-weight: 600' }));
+    list.slice(0, SHOW).forEach((s, i) => {
+      const r = by[String(s.no)], d = (r && r.data) || {};
+      cells.push({ t: String(i + 1), s: hd + 'justify-content: center' }, { t: ARETE.sno(s.no), s: base + 'padding: 0 8px; color: #6B6B6B' },
+        { t: ARETE.who(s.no, s.name), s: base + 'padding: 0 8px; font-size: 14px' },
+        { t: r ? v(r.tier || d.tier) : run ? 'not in this run' : '', s: base + 'padding: 0 8px; ' + (r ? '' : 'color: #9A9A9A; font-style: italic') },
+        { t: v(d.pes), s: num }, { t: v(d.points), s: num }, { t: v(d.absences), s: num }, { t: v(d.style), s: base + 'padding: 0 8px' });
+    });
+    if (S.students.length > SHOW) cells.push({ t: '\u2026 ' + (S.students.length - SHOW) + ' more students', s: 'grid-column: 1 / -1; padding: 6px 40px; font-size: 14px; color: #8A8A8A; background: linear-gradient(#FFFFFF, #F7F7F5)' });
+    return { title: S.o.course_id + ' ' + S.term + ' Participation', cells: cells,
+      grid: 'display: grid; grid-template-columns: 32px 100px 170px 140px 60px 64px 80px 130px; min-width: 776px',
+      note: !run ? 'Class list only \u00b7 no results imported yet' : rows == null ? 'Reading\u2026' : (run.label || run.run_id) + ' \u00b7 ' + rows.length + ' of ' + S.students.length + ' students' };
   }
   // the Participation results workbook (same layout as PES Growth Board/builder/pes_workbook.py):
   // README, Run (label | value), Students (headers in row 1; Detail = the notebook's page data), Context (hidden)
@@ -3265,7 +3305,7 @@ class Component extends DCLogic {
     this.pesPrev = null; this.pesMsg = { t: 'Importing ' + prev.file + '…' }; this.setState({});
     ARETE.db.rpc('arete_pes_import', prev.body).then((res) => {
       this.pesMsg = { t: 'Imported ' + res.students + ' students as a draft' + (res.was_published ? '. It was published; students no longer see it until you publish again.' : '. Check a few students under Participation, then publish.') };
-      this.pesRuns = null; this.setState({});
+      this.pesRuns = null; this.pesRows = {}; this.setState({});
     }, (ex) => { this.pesMsg = { t: 'Not imported: ' + String(ex.message || ex).replace(/^\d+ /, ''), bad: true }; this.setState({}); });
   }
   pesRelease(run, publish) {
