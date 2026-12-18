@@ -734,6 +734,7 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+<button type="button" class="xb" onClick="{{printReport}}" title="Open the course assessment report, to print or save as PDF">Print report</button>
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button></span>
 </span>
@@ -2158,7 +2159,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     'outcome_rubrics', 'outcome_rubric_criteria', 'outcome_clos', 'outcome_clo_plo_map', 'outcome_criterion_clo_map',
     'outcome_curriculum_map', 'outcome_plos', 'outcome_ilos', 'outcome_plo_ilo_map',
     'outcome_checkpoints', 'outcome_checkpoint_criteria', 'outcome_checkpoint_items', 'outcome_ratings',
-    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals', 'outcome_program_reviews'];
+    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals', 'outcome_program_reviews', 'outcome_course_reports'];
   var TABLE_TTL = 5 * 60 * 1000, held = {};
   function table(name) {
     var h = held[name];
@@ -4149,6 +4150,122 @@ class Component extends DCLogic {
     return Object.assign(base, this.courseVals(S, role));
   }
 
+  // AL2 course report (user, 12-19): a print page in a new window, A4, three pages, on the AL3 report's frame.
+  // Pages 1-2 come from Arete; page 3 is written by the teacher and saves itself in outcome_course_reports.
+  openReport() {
+    const S = this.data[this.state.off]; if (!S || S.error) return;
+    const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
+    w.document.write('<p style="font-family: system-ui; padding: 40px; color: #666">Preparing the report\u2026</p>');
+    ARETE.db.rest('outcome_course_reports?course_base_id=eq.' + encodeURIComponent(S.o.course_base_id) + '&select=*').catch(() => []).then((rv) => {
+      const tk = (t) => { const m = /(Spring|Summer|Fall|Winter)\s+(\d{4})/.exec(t || ''); return m ? Number(m[2]) * 10 + ({ Winter: 0, Spring: 1, Summer: 2, Fall: 3 })[m[1]] : 0; };
+      const mine = rv.find((r) => Number(r.offering_id) === Number(S.o.offering_id)) || null;
+      const prev = rv.filter((r) => tk(r.term) < tk(S.term) && (r.actions || []).some((a) => a.action)).sort((a, b) => tk(b.term) - tk(a.term))[0] || null;
+      this.writeReport(w, S, mine, prev);
+    });
+  }
+  writeReport(w, S, rev, prev) {
+    const COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['E', 'P', 'D', 'NI'], MIN_N = 5;
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const keep = this.state.set, at = {};
+    ['CLO', 'PLO'].forEach((k) => { this.state.set = k; at[k] = this.courseVals(S, ''); });
+    this.state.set = keep;
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    const nStu = S.students.length, title = S.o.title || (S.o.courses && S.o.courses.title) || '';
+    const small = (r) => r.tot > 0 && r.tot < MIN_N;
+    const bar = (cnt, tot, std) => {
+      if (!tot) return '<div class="bar"></div>';
+      if (tot < MIN_N) return '<div class="bar small">fewer than ' + MIN_N + ' students</div>';
+      return '<div class="bar">' + LV.filter((l) => cnt[l]).map((l) => '<span style="width:' + (cnt[l] / tot * 100) + '%;background:' + COL[l] + '">' + (cnt[l] / tot >= 0.08 ? cnt[l] : '') + '</span>').join('') + (std != null ? '<i class="std" style="left:' + std + '%"></i>' : '') + '</div>';
+    };
+    const pp = (r) => !r.tot || small(r) ? '\u2014' : r.ppn + '%';
+    const cloRows = at.CLO.resRows, ploRows = at.PLO.resRows;
+    const cloTbl = '<div class="rr head"><span>CLO</span><span>Students by result</span><span class="r">% P+</span><span class="r">n</span><span class="r">Below P</span></div>' +
+      cloRows.map((r, i) => '<div class="rr"><span><b>' + esc(r.code) + '</b> ' + esc((S.clos[i] && S.clos[i].text) || '') + '</span>' + bar(r.cnt, r.tot) + '<span class="r">' + pp(r) + '</span><span class="r">' + (r.tot || 0) + '</span><span class="r">' + (small(r) ? '\u2014' : r.below) + '</span></div>').join('');
+    const ploTbl = '<div class="rr head"><span>PLO</span><span>Students by result \u00b7 dashed line = standard</span><span class="r">% P+</span><span class="r">n</span><span class="r">Reading</span></div>' +
+      ploRows.map((r, i) => '<div class="rr"><span><b>' + esc(r.code) + '</b> ' + esc((S.plos[i] && S.plos[i].title) || '') + (r.tag ? ' <span class="mute">\u00b7 A-point</span>' : '') + '</span>' + bar(r.cnt, r.tot, r.stdN) + '<span class="r' + (r.meets === false && !small(r) ? ' bad' : '') + '">' + pp(r) + '</span><span class="r">' + (r.tot || 0) + '</span><span class="r' + (r.meets === false && !small(r) ? ' bad' : '') + '">' + (small(r) ? '\u2014' : esc(r.c5 || '')) + '</span></div>').join('');
+    const meth = at.CLO.mBands.map((m) => '<div class="grp">' + esc(m.name) + ' <span class="mute" style="font-weight:400">' + esc(m.meta) + '</span></div>' +
+      (m.rows.length ? m.rows.map((c) => '<div class="rr m"><span>' + esc(c.name) + '</span>' + bar(c.cnt, c.tot) + '<span class="r">' + (c.tot && c.tot < MIN_N ? '\u2014' : esc(c.pp)) + '</span><span class="mute">' + esc(c.feeds) + '</span></div>').join('') : '<div class="mute" style="font-size:9pt;padding:4px 0">' + esc(m.empty) + '</div>')).join('');
+    // findings, from the numbers
+    const fnd = [];
+    cloRows.filter((r) => r.tot >= MIN_N && r.ppn < 70).forEach((r) => fnd.push(r.code + ': ' + r.ppn + '% of students at P or above.'));
+    ploRows.filter((r) => r.meets === false && !small(r)).forEach((r) => fnd.push(r.code + ' is under its ' + r.stdN + '% standard (' + r.ppn + '%).'));
+    at.CLO.resRows.filter((r) => r.c4 && r.c4 !== '\u2014' && parseInt(r.c5, 10) < 70).forEach((r) => fnd.push(r.code + ': lowest criterion ' + r.c4 + ', ' + r.c5 + '.'));
+    const cps = S.cps || [], ratedCps = cps.filter((k) => Object.keys(S.R).some((key) => key.startsWith(k.checkpoint_id + '|')));
+    if (cps.length > ratedCps.length) fnd.push((cps.length - ratedCps.length) + ' of ' + cps.length + ' checkpoints have no ratings yet.');
+    const nBelow = at.CLO.fu.length;
+    fnd.push(nBelow ? nBelow + ' of ' + nStu + ' students are below Proficient on at least one CLO.' : 'No student is below Proficient on any CLO.');
+    const cloAt = cloRows.filter((r) => r.tot >= MIN_N && r.ppn >= 70).length;
+    const withEv = Math.max(0, ...cloRows.map((r) => r.tot || 0));
+    const tile = (k, v) => '<div class="tile"><div class="lb">' + k + '</div><div class="v">' + v + '</div></div>';
+    const foot = (n) => '<div class="foot"><span>Arete \u00b7 ' + esc(S.o.course_id) + ' \u00b7 ' + esc(S.term) + '</span><span>page ' + n + ' of 3</span></div>';
+    const box = (id, ph, h, val) => '<div class="box" id="' + id + '" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px">' + esc(val || '').replace(/\n/g, '<br>') + '</div>';
+    const acts0 = (rev && rev.actions) || [];
+    const acts = acts0.concat([{}, {}, {}]).slice(0, Math.max(4, acts0.length + 1));
+    const act = acts.map((a) => '<tr class="act">' + ['action', 'outcome', 'when'].map((k) => '<td class="l" contenteditable="true" data-k="' + k + '">' + esc(a[k] || '') + '</td>').join('') + '</tr>').join('');
+    const prevActs = (prev && prev.actions || []).filter((a) => a.action);
+    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(S.o.course_id) + ' \u00b7 course assessment report \u00b7 ' + esc(S.term) + '</title><style>' +
+      '@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B1B1B;font-size:10.5pt;line-height:1.45}' +
+      '.tool{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#2E1648;color:#fff;font-size:13px}.tool button{font:inherit;padding:6px 14px;border:none;background:#fff;color:#2E1648;font-weight:600;cursor:pointer}' +
+      '.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:16mm 15mm;position:relative;display:flex;flex-direction:column}' +
+      'h1{font-size:19pt;font-weight:600;margin:2px 0}h2{font-size:12pt;font-weight:600;margin:18px 0 8px;padding-bottom:4px;border-bottom:1.2px solid #1B1B1B}.lb{font-size:8.5pt;color:#666}' +
+      '.top{display:flex;justify-content:space-between;align-items:flex-start;border-top:5px solid #2E1648;padding-top:10px}.tag{font-size:8.5pt;color:#2E1648;border:1px dashed #2E1648;padding:3px 8px}.tag.fin{border-style:solid}' +
+      '.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.tile{background:#F3EFF7;padding:8px 10px}.tile .v{font-size:16pt;font-weight:300;margin-top:2px}' +
+      'ul{margin:0;padding-left:18px}li{margin:2px 0}' +
+      '.rr{display:grid;grid-template-columns:42% 1fr 40px 30px 74px;gap:8px;align-items:center;padding:4px 0;border-bottom:.5px solid #E6E6E6;font-size:9.5pt}.rr.head{font-size:8pt;color:#666;border-bottom:1px solid #1B1B1B}.rr.m{grid-template-columns:38% 1fr 40px 110px}' +
+      '.grp{font-weight:600;color:#2E1648;margin:10px 0 2px;font-size:9.5pt}.r{text-align:right}.bad{color:#A33A1A;font-weight:600}.mute{color:#888}' +
+      '.bar{position:relative;display:flex;height:13px;background:#E6E6E6}.bar span{display:flex;align-items:center;justify-content:center;height:100%;font-size:7pt;font-weight:600;color:#fff}.bar.small{background:none;font-size:8pt;color:#888}' +
+      '.std{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed #2E1648}' +
+      '.t{width:100%;border-collapse:collapse;font-size:8.5pt}.t td,.t th{padding:3px 4px;border-bottom:.5px solid #E2E2E2;text-align:center;font-weight:400}.t th{color:#666;border-bottom:1px solid #1B1B1B}.t .l{text-align:left}' +
+      '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
+      '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
+      '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+      '</style></head><body><div class="tool">Course assessment report \u00b7 page 3 is written by the teacher and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Not saved yet') + '</span></div>' +
+      // page 1
+      '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 course assessment report</div><h1>' + esc(S.o.course_id) + ' ' + esc(title) + '</h1><div class="lb">' + esc(S.term) + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + ' \u00b7 as of ' + today + '</div></div><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div></div>' +
+      '<div class="tiles">' + tile('Students', nStu) + tile('With ratings', withEv) + tile('Checkpoints rated', ratedCps.length + ' of ' + cps.length) + tile('CLOs at 70% P+ or above', cloAt + ' of ' + cloRows.length) + '</div>' +
+      '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
+      '<h2>CLO results \u00b7 share of students at Proficient or above</h2>' + cloTbl +
+      '<div class="legend">E Exemplary \u00b7 P Proficient \u00b7 D Developing \u00b7 NI Needs improvement. Each student\u2019s latest rating of each criterion; results on fewer than ' + MIN_N + ' students are not reported.</div>' + foot(1) + '</section>' +
+      // page 2
+      '<section class="page"><h2 style="margin-top:0">By method \u00b7 each criterion</h2>' + meth +
+      '<h2>What this course hands to the program \u00b7 PLO results</h2>' + ploTbl +
+      '<div class="legend">A-point: the course is where the program assesses the PLO (A on the curriculum map). The reading turns into a judgement once the course is finalized.</div>' + foot(2) + '</section>' +
+      // page 3
+      '<section class="page"><h2 style="margin-top:0">Reflection</h2><div class="lb" style="margin-bottom:4px">What worked, and what may explain the results?</div>' + box('interp', 'Written by the teacher.', 150, rev && rev.reflection) +
+      '<h2>Actions for the next offering</h2><table class="t"><tr><th class="l" style="width:60%">Action</th><th class="l">CLO</th><th class="l">When</th></tr>' + act + '</table>' +
+      '<h2>Last offering\u2019s actions \u00b7 follow-up</h2>' + (prevActs.length ? '<div class="lb" style="margin-bottom:4px">From ' + esc(prev.term) + '</div><ul style="margin-bottom:6px">' + prevActs.map((a) => '<li>' + esc(a.action) + (a.outcome ? ' \u00b7 ' + esc(a.outcome) : '') + (a.when ? ' \u00b7 ' + esc(a.when) : '') + '</li>').join('') + '</ul>' : '') +
+        box('follow', prevActs.length ? 'What was done on each, and what changed.' : 'No actions recorded for an earlier offering of ' + S.o.course_base_id + ' in Arete.', 70, rev && rev.follow_up) +
+      '<h2>Appendix \u00b7 method</h2><div style="font-size:9pt;color:#444">A student\u2019s CLO result is read from the latest rating of each criterion linked to the CLO, across the course\u2019s checkpoints; % P+ is the share of students with a result at Exemplary or Proficient. PLO results follow the CLO \u2192 PLO links; the program reads them on its own page. No student names appear in this report.</div>' +
+      '<div style="margin-top:28px;display:flex;gap:40px;font-size:9.5pt"><span>Instructor ____________________</span><span>Date ____________</span></div>' + foot(3) + '</section></body></html>';
+    w.document.open(); w.document.write(html); w.document.close();
+    // page 3 saves itself: 1.5 s after typing stops, and before printing or closing
+    const d = w.document, msg = d.getElementById('msg');
+    let id = rev ? rev.report_id : null, timer = null, busy = null, again = false;
+    const txt = (el) => el.innerText.replace(/\u00a0/g, ' ').trim();
+    const read = () => ({ reflection: txt(d.getElementById('interp')), follow_up: txt(d.getElementById('follow')),
+      actions: [...d.querySelectorAll('tr.act')].map((tr) => { const a = {}; tr.querySelectorAll('td').forEach((td) => { a[td.dataset.k] = txt(td); }); return a; }).filter((a) => a.action || a.outcome || a.when) });
+    let last = JSON.stringify(read());
+    const save = () => {
+      clearTimeout(timer);
+      if (busy) { again = true; return busy; }
+      const row = read(), key = JSON.stringify(row);
+      if (key === last) return Promise.resolve();
+      msg.textContent = 'Saving\u2026';
+      const db = ARETE.db;
+      busy = (id ? db.patch('outcome_course_reports?report_id=eq.' + id, row) : db.post('outcome_course_reports', Object.assign({ offering_id: S.o.offering_id }, row)))
+        .then((r) => {
+          const x = Array.isArray(r) ? r[0] : r;
+          if (!x) throw new Error('only the course teacher can save this page');
+          id = x.report_id; last = key; msg.textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }).catch((e) => { msg.textContent = 'Not saved: ' + ((e && e.message) || e); })
+        .then(() => { busy = null; if (again) { again = false; return save(); } });
+      return busy;
+    };
+    d.addEventListener('input', () => { msg.textContent = 'Editing\u2026'; clearTimeout(timer); timer = setTimeout(save, 1500); });
+    w.addEventListener('beforeprint', save);
+    w.addEventListener('pagehide', save);
+    w.addEventListener('beforeunload', (e) => { if (JSON.stringify(read()) !== last) { save(); e.preventDefault(); e.returnValue = ''; } });
+  }
   courseVals(S, role) {
     const COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['E', 'P', 'D', 'NI'];
     const K = ARETE.course, isClo = this.state.set !== 'PLO';
@@ -4185,13 +4302,14 @@ class Component extends DCLogic {
 
     const resRows = outs.map((o) => {
       const d = dist(o);
-      const row = { code: o.code, tag: o.tag, tip: o.tip, segs: d.tot ? segs(d.n, d.tot) : [], pp: d.pp == null ? '—' : d.pp + '%', n: d.tot ? d.tot + ' / ' + S.students.length : 'no evidence' };
+      const row = { cnt: d.n, tot: d.tot, ppn: d.pp, below: d.below.length, code: o.code, tag: o.tag, tip: o.tip, segs: d.tot ? segs(d.n, d.tot) : [], pp: d.pp == null ? '—' : d.pp + '%', n: d.tot ? d.tot + ' / ' + S.students.length : 'no evidence' };
       if (isClo) {
         const crs = Object.keys(S.critById).filter((cid) => (S.crClo[cid] || []).includes(o.id)).map((cid) => ({ c: S.critById[cid], s: critShare(cid) })).filter((x) => x.s);
         const low = crs.sort((a, b) => a.s.pp - b.s.pp)[0];
         row.c4 = low ? low.c.code : '—'; row.c5 = low ? low.s.pp + '% at P+' : ''; row.c5s = 'padding: 9px 12px 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; ' + (low && low.s.pp < 70 ? 'color: #8A3A0A; font-weight: 600' : 'color: #444444');
       } else {
         const std = o.std != null ? Number(o.std) : null, meets = std != null && d.pp != null ? d.pp >= std : null;
+        row.stdN = std; row.meets = meets;
         row.c4 = std != null ? std + '%' : '—';
         row.c5 = meets == null ? (std == null ? '' : '—') : formative ? (meets ? 'On track' : 'Not on track') : (meets ? 'Meets' : 'Below standard');
         row.c5s = 'padding: 9px 12px 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; ' + (meets === false ? 'color: #8A3A0A; font-weight: 600' : meets ? 'color: #1F6B35; font-weight: 600' : 'color: #6B6B6B');
@@ -4216,7 +4334,7 @@ class Component extends DCLogic {
         const n = { E: 0, P: 0, D: 0, NI: 0 }; let no = 0;
         S.students.forEach((s) => { const l = pools[s.no][c.criterion_id]; if (n[l] != null) n[l]++; else if (l === 'N/O') no++; });
         const tot = n.E + n.P + n.D + n.NI;
-        return { name: c.code + ' ' + c.name, segs: tot ? segs(n, tot) : [], pp: tot ? Math.round((n.E + n.P) / tot * 100) + '%' : '—',
+        return { cnt: n, tot: tot, name: c.code + ' ' + c.name, segs: tot ? segs(n, tot) : [], pp: tot ? Math.round((n.E + n.P) / tot * 100) + '%' : '—',
           feeds: links(c.criterion_id).map((id) => (outs.find((o) => o.id === id) || {}).code).filter(Boolean).join(', ') + (no ? ' · ' + no + ' N/O' : '') };
       });
       // an empty band says why: where this method's ratings are, or that it has none yet, with a way to open them
@@ -4275,6 +4393,7 @@ class Component extends DCLogic {
       fu: fu, fuNote: 'students below Proficient on any ' + (isClo ? 'CLO' : 'PLO') + ' in this reading',
       fuEmpty: fu.length ? '' : (withEv ? 'Nobody is below Proficient in this reading.' : 'No ratings in this reading yet.'),
       crMissing: S.reviews === null ? 'Course review is not set up in the database yet.' : '', crReady: S.reviews !== null, canEdit: canEdit,
+      printReport: () => this.openReport(),
       cr: cr, crEmpty: S.reviews && !S.reviews.length ? 'No records yet.' : '', crMsg: this.state.crMsg || '',
       addReview: () => {
         const kind = document.getElementById('cr-kind').value, target = document.getElementById('cr-target').value.trim(), note = document.getElementById('cr-note').value.trim();
@@ -4613,7 +4732,7 @@ class Component extends DCLogic {
     const nCourses = P.S.length;
     return {
       ready: true, legend: [ARETE.LEG.levels('no result yet')],  // the A-point courses section is gone (user, 12-19: A only covers it)
-      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair · read only for now' : 'Read only' },
+      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair · writes the program report' : 'Read only' },
       pop: { total: P.students.length, what: P.undeclared ? 'taking its courses' : 'declared', groups: groups },
       whoP: P.undeclared ? 'students' : 'majors', whoT: P.undeclared ? 'Students' : 'Majors',
       hasProgs: P.progs.length > 1,
