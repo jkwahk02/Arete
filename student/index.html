@@ -281,6 +281,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 @keyframes gbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #gate a{color:#502579}
 #gate .gf .va-q{min-height:42px;border:1px solid #D8D8D8;padding:0 12px;font:inherit;font-size:14px}
+#gate .gf select.va-q{background:#FFFFFF;color:#111;cursor:pointer}
 #gate .gf .va-q:focus{outline:2px solid #502579;outline-offset:-1px}
 #gate .va-l{max-height:46vh;overflow-y:auto;border:1px solid #E6E6E6}
 #gate .gf .va-l button{display:flex;width:100%;min-height:40px;justify-content:space-between;gap:12px;align-items:center;padding:6px 12px;border:0;border-bottom:1px solid #EFEFEF;background:#FFFFFF;color:#111;text-align:left;font-size:14px;font-weight:400}
@@ -635,27 +636,47 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
   function pickStudent(me) {
     document.title = 'Arete · View as';
     show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>View as: choose a student to see Arete as they see it, or a faculty member to see their Arete Pro, read-only. Stop in the bar at the foot of the page brings you back here.</p>' +
+         '<select class="va-q" id="vaC" aria-label="Course"><option value="">All students and faculty</option></select>' +
          '<input type="search" class="va-q" id="vaQ" placeholder="Name, student no. or email" aria-label="Find a person" autocomplete="off">' +
          '<div class="va-l" id="vaL" aria-label="People"><p class="note" style="padding:10px 12px">Loading…</p></div>' +
          '<p class="note">Your faculty Arete is at <a href="../">Arete Pro</a>.</p>');
     var byName = function (a, b) { return String(a.name_en || '').localeCompare(String(b.name_en || '')); };
+    var mine = String(me.email || '').toLowerCase();
     Promise.all([gw('get', { table: 'faculty_profiles', params: 'select=name_en,email' }).catch(function () { return []; }),
-                 gw('get', { table: 'students', params: 'status=eq.Enrolled&select=id,name_en,email' })]).then(function (r) {
-      var mine = String(me.email || '').toLowerCase();
+                 gw('get', { table: 'students', params: 'status=eq.Enrolled&select=id,name_en,email' }),
+                 // your courses, and who is registered in each (the class-list rule of faculty Arete's roster)
+                 gw('get', { table: 'course_offerings', params: 'professor_email=eq.' + encodeURIComponent(mine) }).catch(function () { return []; }),
+                 gw('get', { table: 'student_course_history', params: 'select=student_id,course_id,term,section,source' }).catch(function () { return []; })]).then(function (r) {
+      var SEM = { spring: 1, summer: 2, fall: 3, winter: 4 }, termCode = function (o) {
+        var y = parseInt(o.year, 10); if (isNaN(y)) return null;
+        return o.semester === 'Fall' ? y + '-1' : o.semester === 'Spring' ? (y - 1) + '-2' : null;
+      };
+      var hist = (r[3] || []).filter(function (h) { return h.source === 'registered' || h.source === 'graded'; });
+      var offs = (r[2] || []).map(function (o) {
+        var sec = (o.section == null || String(o.section).trim() === '') ? '01' : ('0' + String(o.section)).slice(-2), term = termCode(o), ids = [o.course_id, o.course_base_id || o.course_id], who = {};
+        hist.forEach(function (h) { if (ids.indexOf(h.course_id) >= 0 && h.term === term && String(h.section) === sec) who[String(h.student_id)] = 1; });
+        return { k: String(o.offering_id), t: o.course_id + '-' + sec + ' · ' + [o.semester, o.year].filter(Boolean).join(' '), who: who,
+                 ord: (parseInt(o.year, 10) || 0) * 10 + (SEM[String(o.semester || '').toLowerCase()] || 0) };
+      }).filter(function (o) { return Object.keys(o.who).length; }).sort(function (a, b) { return b.ord - a.ord || a.t.localeCompare(b.t); });
+      var sel = document.getElementById('vaC');
+      sel.insertAdjacentHTML('beforeend', offs.map(function (o) { return '<option value="' + esc(o.k) + '">' + esc(o.t) + ' (' + Object.keys(o.who).length + ')</option>'; }).join(''));
+      try { var kept = sessionStorage.getItem('arete.va.crs'); if (kept && offs.some(function (o) { return o.k === kept; })) sel.value = kept; } catch (e) {}
       var fac = (r[0] || []).filter(function (x) { return x.email && String(x.email).toLowerCase() !== mine; }).sort(byName);
       var list = (r[1] || []).filter(function (x) { return x.email; }).sort(byName);
       var group = function (t, rows, faculty) {
         var q = document.getElementById('vaQ').value.trim().toLowerCase();
         var hit = rows.filter(function (x) { return !q || [x.name_en, x.id, x.email].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; }); });
-        return hit.length ? '<div role="group" aria-label="' + t + '"><p class="va-g">' + t + '</p>' + hit.slice(0, 200).map(function (x) {
+        return hit.length ? '<div role="group" aria-label="' + esc(t) + '"><p class="va-g">' + esc(t) + '</p>' + hit.slice(0, 200).map(function (x) {
           return '<button type="button" data-as="' + esc(String(x.email).toLowerCase()) + '"' + (faculty ? ' data-fac="1"' : '') + '><span>' + esc(x.name_en || x.email) + '</span><small>' + esc(faculty ? 'Arete Pro' : x.id) + '</small></button>';
         }).join('') + '</div>' : '';
       };
       var draw = function () {
-        var h = group('Faculty', fac, true) + group('Students', list, false);
+        var c = offs.filter(function (o) { return o.k === sel.value; })[0];
+        var h = c ? group('Students · ' + c.t, list.filter(function (x) { return c.who[String(x.id)]; }), false) : group('Faculty', fac, true) + group('Students', list, false);
         document.getElementById('vaL').innerHTML = h || '<p class="note" style="padding:10px 12px">No one matches.</p>';
       };
       document.getElementById('vaQ').addEventListener('input', draw);
+      sel.addEventListener('change', function () { try { sessionStorage.setItem('arete.va.crs', sel.value); } catch (e) {} draw(); });
       document.getElementById('vaL').addEventListener('click', function (e) {
         var b = e.target.closest('button[data-as]'); if (!b) return;
         location.href = (b.hasAttribute('data-fac') ? '../' : location.pathname) + '?as=' + encodeURIComponent(b.getAttribute('data-as'));
