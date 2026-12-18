@@ -4000,15 +4000,17 @@ class Component extends DCLogic {
       });
       if (!lineDone) rows.push(LINE);
       if (!tl.length) rows.push({ isLine: true, t: 'No course of this student is on the map yet.', s: 'grid-column: 1 / -1; padding: 12px 0; border-bottom: 1px solid #EEEEEE', ls: 'font-size: 15px; color: #6B6B6B' });
-      // one row (user, 12-19, per the SAST PLO guideline of 12-17: every I, R and A course is assessed): the median of each
-      // rated course's result to date, one vote per course; dashed while any of those courses is still in progress
-      const resRow = (c) => {
-        const evs = c.ev.filter((e) => e.pg0), r = vote(evs.map((e) => e.pg0)), ch = subChip(r);
+      // two rows (user, 12-19): every I, R and A course is assessed (SAST PLO guideline, 12-17); the result combines the
+      // A courses only, and a second row combines all of them. One vote per course; dashed while any is still in progress
+      const resRow = (aOnly) => (c) => {
+        const evs = c.ev.filter((e) => (!aOnly || e.a) && e.pg0), r = vote(evs.map((e) => e.pg0)), ch = subChip(r);
+        if (!r) return Object.assign({}, ch, { tip: aOnly && c.ev.some((e) => e.pg0) ? 'no A course rated yet; see All I, R, A courses' : '' });
         if (!r || evs.every((e) => e.rec)) return ch;
         return Object.assign({}, ch, { tip: ch.tip + ' \u00b7 a course is still in progress', style: ch.style.replace(/color: #FFFFFF; background: (#[0-9A-F]{6})/, 'box-sizing: border-box; color: $1; background: #FFFFFF; border: 2px dashed $1') });
       };
-      [[/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date', /graduat/i.test(s.status || '') ? 'every I, R and A course, the record' : 'every rated I, R and A course, one vote each', resRow]].forEach(([label, note, fn], k) => {
-        const top = k === 0, pad = 'padding: 10px 0 10px';
+      [[/graduat/i.test(s.status || '') ? 'At graduation' : 'Result to date', /graduat/i.test(s.status || '') ? 'A courses on the map, the record' : 'A courses on the map, one vote each', resRow(true)],
+       ['All I, R, A courses', 'every rated course on the map, one vote each', resRow(false)]].forEach(([label, note, fn], k) => {
+        const top = k === 0, pad = 'padding: ' + (top ? 10 : 4) + 'px 0 ' + (k === 1 ? 10 : 4) + 'px';
         rows.push({ isSub: true, label: label, note: note,
           ls: 'position: sticky; left: 0; z-index: 1; ' + pad + ' 12px; background: #F3EFF7; font-size: 15px; font-weight: 600; color: #2E1648' + (top ? '; border-top: 1px solid #2E1648' : ''),
           cs: pad + '; display: flex; align-items: center; justify-content: center; background: #F3EFF7' + (top ? '; border-top: 1px solid #2E1648' : ''),
@@ -4077,7 +4079,7 @@ class Component extends DCLogic {
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,
-      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Result to date takes the median of every rated course on the map (I, R and A alike), one vote each; it is dashed while any of those courses is still in progress and solid once all are finalized. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
+      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; Result to date combines the A courses only, and All I, R, A courses combines every rated course (the median, one vote per course). Each is dashed while any of them is still in progress and solid once all are finalized. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
     });
   }
 }
