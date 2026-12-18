@@ -895,16 +895,6 @@ body{margin:0;background:#FFFFFF}
 <p class="lbl" style="margin: 10px 0 0; line-height: 1.6">{{resNote}}</p>
 </section>
 
-<section aria-labelledby="ev-h" class="sec">
-<div class="sh"><h2 id="ev-h">Evidence this term · A-point courses</h2><span class="lbl">{{evNote}}</span></div>
-<div style="overflow-x: auto"><div style="display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(380px, 3fr); min-width: 600px">
-<template data-for="ev" data-as="e">
-<span class="cell" title="{{e.tip}}"><span style="font-weight: 600">{{e.code}}</span> <span style="color: #6B6B6B">{{e.title}}</span></span>
-<span class="cell" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="e.courses" data-as="c"><span title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></template></span>
-</template>
-</div></div>
-</section>
-
 <section aria-labelledby="gr-h" class="sec">
 <div class="sh"><h2 id="gr-h">Graduating class · {{grad.when}}</h2><span class="lbl">{{grad.note}}</span></div>
 <div style="overflow-x: auto"><div style="{{grad.grid}}">
@@ -4501,7 +4491,7 @@ class Component extends DCLogic {
     const dOpen = !!this.state.defsOpen;
     const nCourses = P.S.length;
     return {
-      ready: true, legend: [ARETE.LEG.levels('no result yet'), { t: 'A-point courses this term', items: evKey.map((k) => ({ s: k.s.replace('width: 18px', 'width: 18px; flex: none'), t: k.t })) }],
+      ready: true, legend: [ARETE.LEG.levels('no result yet')],  // the A-point courses section is gone (user, 12-19: A only covers it)
       prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair · read only for now' : 'Read only' },
       pop: { total: P.students.length, what: P.undeclared ? 'taking its courses' : 'declared', groups: groups },
       whoP: P.undeclared ? 'students' : 'majors', whoT: P.undeclared ? 'Students' : 'Majors',
