@@ -2036,9 +2036,8 @@ return { parseQuery: parseQuery, runQuery: runQuery };
   // so a lost answer never saves the same thing twice.
   var READ_OPS = ['me', 'get', 'batch'];
   // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
-  // (kept in sessionStorage, shared with student/). It starts from the list in the student app (student/, signed in as the
-  // owner): a faculty member opens here, a student there. The gateway checks that the signed-in person is its owner and
-  // refuses every save. Stop goes back to that list, which ends it (user, 12-19: student app + another faculty's view).
+  // (kept in sessionStorage, shared with student/). A student is sent on to student/. Started by the address only (user,
+  // 12-19). The gateway checks that the signed-in person is its owner and refuses every save. ?as= alone stops it.
   var VIEW_AS = (function () {
     var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
     try { if (v === '') sessionStorage.removeItem('arete_view_as'); else if (v) sessionStorage.setItem('arete_view_as', v); return sessionStorage.getItem('arete_view_as') || ''; } catch (e) { return v || ''; }
@@ -2048,7 +2047,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     var addPill = function () {
       var vb = document.createElement('div'), e = VIEW_AS.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
       vb.className = 'viewas'; vb.setAttribute('role', 'status');
-      vb.innerHTML = 'Viewing Arete Pro as <b>' + e + '</b> · read-only <a href="' + location.pathname.replace(/[^/]*$/, '') + 'student/?as=">Stop</a>';
+      vb.innerHTML = 'Viewing Arete Pro as <b>' + e + '</b> · read-only <a href="' + location.pathname + '?as=' + location.hash + '">Stop</a>';
       document.body.appendChild(vb);
     };
     if (document.body) addPill(); else document.addEventListener('DOMContentLoaded', addPill);

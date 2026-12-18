@@ -280,14 +280,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 #gate .bar i{display:block;height:100%;width:40%;background:#502579;animation:gbar 1.1s ease-in-out infinite}
 @keyframes gbar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #gate a{color:#502579}
-#gate .gf .va-q{min-height:42px;border:1px solid #D8D8D8;padding:0 12px;font:inherit;font-size:14px}
-#gate .gf select.va-q{background:#FFFFFF;color:#111;cursor:pointer}
-#gate .gf .va-q:focus{outline:2px solid #502579;outline-offset:-1px}
-#gate .va-l{max-height:46vh;overflow-y:auto;border:1px solid #E6E6E6}
-#gate .gf .va-l button{display:flex;width:100%;min-height:40px;justify-content:space-between;gap:12px;align-items:center;padding:6px 12px;border:0;border-bottom:1px solid #EFEFEF;background:#FFFFFF;color:#111;text-align:left;font-size:14px;font-weight:400}
-#gate .gf .va-l button:hover,#gate .gf .va-l button:focus-visible{background:#F4F0F8}
-#gate .va-l small{color:#6B6B6B;font-size:12px}
-#gate .gf .va-g{position:sticky;top:0;z-index:1;margin:0;padding:6px 12px;background:#F7F7F7;border-bottom:1px solid #E6E6E6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B}
 #gate .by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
 #gate .by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
@@ -516,8 +508,8 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
   var OFFERING = (new URLSearchParams(location.search).get('offering') || '').trim();   // AL0: only this course's run
   // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
   // (kept in sessionStorage, shared with faculty Arete). The gateway checks that the signed-in person is its owner and
-  // refuses every save. ?as= alone stops it. Signed in as the owner, this page opens on a list to pick from: a student opens
-  // here, a faculty member in faculty Arete (../?as=), Arete Pro as they see it (user, 12-19).
+  // refuses every save. ?as= alone stops it. A faculty member opens in faculty Arete (../?as=), Arete Pro as they see it.
+  // Started by the address only, as in Ergon (user, 12-19: no list to pick from).
   // ?student= (faculty view, AL0's frame) takes it only from its own address (&as=, added by faculty Arete while it views
   // as a faculty member), never from the tab, so a student chosen here never leaks into a teacher's frame
   var VIEW_AS = STUDENT ? String(new URLSearchParams(location.search).get('as') || '').trim().toLowerCase() : (function () {
@@ -545,7 +537,7 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
     b.innerHTML = '<span style="flex:1">' + html + '</span>' + (href ? '<a href="' + href + '" style="color:#fff">' + esc(label) + '</a>' : '');
     document.body.insertBefore(b, document.body.firstChild);
   }
-  // the View as pill (not inside faculty Arete's frame); Stop ends it for this tab and goes back to the list of students
+  // the View as pill (not inside faculty Arete's frame); Stop ends it for this tab, on this page
   if (VIEW_AS && !EMBED) document.addEventListener('DOMContentLoaded', function () {
     var vb = document.createElement('div'); vb.className = 'viewas'; vb.setAttribute('role', 'status');
     vb.innerHTML = 'Viewing Arete as <b>' + esc(VIEW_AS) + '</b> · read-only <a href="' + location.pathname + '?as=">Stop</a>';
@@ -587,7 +579,6 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
     var fac = !!STUDENT;
     Promise.all([gw('me'), gw('rpc', fac ? { fn: 'arete_student_participation', args: { p_student_no: STUDENT } } : { fn: 'arete_my_participation', args: {} })]).then(function (r) {
       var me = r[0], runs = r[1] || [], note = null;
-      if (!fac && !VIEW_AS && me.owner) { pickStudent(me); return; }
       if (fac) {
         var res = runs; runs = res.runs || [];
         if (OFFERING) runs = runs.filter(function (x) { return x.course && String(x.course.offering_id) === OFFERING; });
@@ -630,59 +621,6 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
       if (ex && ex.status === 401) { fb.signOut(auth).then(function () { signInCard('Your sign-in has ended. Please sign in again.'); }); return; }
       show('<p class="err" role="alert">' + esc((ex && ex.message) || 'Something went wrong.') + '</p><button type="button" onclick="location.reload()">Try again</button>');
     });
-  }
-
-  // View as: the owner picks a student (the gateway lets only its owner view as someone, and only reads)
-  function pickStudent(me) {
-    document.title = 'Arete · View as';
-    show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>View as: choose a student to see Arete as they see it, or a faculty member to see their Arete Pro, read-only. Stop in the bar at the foot of the page brings you back here.</p>' +
-         '<select class="va-q" id="vaC" aria-label="Course"><option value="">All students and faculty</option></select>' +
-         '<input type="search" class="va-q" id="vaQ" placeholder="Name, student no. or email" aria-label="Find a person" autocomplete="off">' +
-         '<div class="va-l" id="vaL" aria-label="People"><p class="note" style="padding:10px 12px">Loading…</p></div>' +
-         '<p class="note">Your faculty Arete is at <a href="../">Arete Pro</a>.</p>');
-    var byName = function (a, b) { return String(a.name_en || '').localeCompare(String(b.name_en || '')); };
-    var mine = String(me.email || '').toLowerCase();
-    Promise.all([gw('get', { table: 'faculty_profiles', params: 'select=name_en,email' }).catch(function () { return []; }),
-                 gw('get', { table: 'students', params: 'status=eq.Enrolled&select=id,name_en,email' }),
-                 // your courses, and who is registered in each (the class-list rule of faculty Arete's roster)
-                 gw('get', { table: 'course_offerings', params: 'professor_email=eq.' + encodeURIComponent(mine) }).catch(function () { return []; }),
-                 gw('get', { table: 'student_course_history', params: 'select=student_id,course_id,term,section,source' }).catch(function () { return []; })]).then(function (r) {
-      var SEM = { spring: 1, summer: 2, fall: 3, winter: 4 }, termCode = function (o) {
-        var y = parseInt(o.year, 10); if (isNaN(y)) return null;
-        return o.semester === 'Fall' ? y + '-1' : o.semester === 'Spring' ? (y - 1) + '-2' : null;
-      };
-      var hist = (r[3] || []).filter(function (h) { return h.source === 'registered' || h.source === 'graded'; });
-      var offs = (r[2] || []).map(function (o) {
-        var sec = (o.section == null || String(o.section).trim() === '') ? '01' : ('0' + String(o.section)).slice(-2), term = termCode(o), ids = [o.course_id, o.course_base_id || o.course_id], who = {};
-        hist.forEach(function (h) { if (ids.indexOf(h.course_id) >= 0 && h.term === term && String(h.section) === sec) who[String(h.student_id)] = 1; });
-        return { k: String(o.offering_id), t: o.course_id + '-' + sec + ' · ' + [o.semester, o.year].filter(Boolean).join(' '), who: who,
-                 ord: (parseInt(o.year, 10) || 0) * 10 + (SEM[String(o.semester || '').toLowerCase()] || 0) };
-      }).filter(function (o) { return Object.keys(o.who).length; }).sort(function (a, b) { return b.ord - a.ord || a.t.localeCompare(b.t); });
-      var sel = document.getElementById('vaC');
-      sel.insertAdjacentHTML('beforeend', offs.map(function (o) { return '<option value="' + esc(o.k) + '">' + esc(o.t) + ' (' + Object.keys(o.who).length + ')</option>'; }).join(''));
-      try { var kept = sessionStorage.getItem('arete.va.crs'); if (kept && offs.some(function (o) { return o.k === kept; })) sel.value = kept; } catch (e) {}
-      var fac = (r[0] || []).filter(function (x) { return x.email && String(x.email).toLowerCase() !== mine; }).sort(byName);
-      var list = (r[1] || []).filter(function (x) { return x.email; }).sort(byName);
-      var group = function (t, rows, faculty) {
-        var q = document.getElementById('vaQ').value.trim().toLowerCase();
-        var hit = rows.filter(function (x) { return !q || [x.name_en, x.id, x.email].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; }); });
-        return hit.length ? '<div role="group" aria-label="' + esc(t) + '"><p class="va-g">' + esc(t) + '</p>' + hit.slice(0, 200).map(function (x) {
-          return '<button type="button" data-as="' + esc(String(x.email).toLowerCase()) + '"' + (faculty ? ' data-fac="1"' : '') + '><span>' + esc(x.name_en || x.email) + '</span><small>' + esc(faculty ? 'Arete Pro' : x.id) + '</small></button>';
-        }).join('') + '</div>' : '';
-      };
-      var draw = function () {
-        var c = offs.filter(function (o) { return o.k === sel.value; })[0];
-        var h = c ? group('Students · ' + c.t, list.filter(function (x) { return c.who[String(x.id)]; }), false) : group('Faculty', fac, true) + group('Students', list, false);
-        document.getElementById('vaL').innerHTML = h || '<p class="note" style="padding:10px 12px">No one matches.</p>';
-      };
-      document.getElementById('vaQ').addEventListener('input', draw);
-      sel.addEventListener('change', function () { try { sessionStorage.setItem('arete.va.crs', sel.value); } catch (e) {} draw(); });
-      document.getElementById('vaL').addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-as]'); if (!b) return;
-        location.href = (b.hasAttribute('data-fac') ? '../' : location.pathname) + '?as=' + encodeURIComponent(b.getAttribute('data-as'));
-      });
-      draw(); document.getElementById('vaQ').focus();
-    }, function (ex) { document.getElementById('vaL').innerHTML = '<p class="err" role="alert" style="padding:10px 12px">' + esc((ex && ex.message) || 'Could not load the list.') + '</p>'; });
   }
 
   window.addEventListener('hashchange', function () {
