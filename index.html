@@ -2988,7 +2988,7 @@ class Component extends DCLogic {
     // outcome columns
     const cols = isClo
       ? S.clos.map((c, i) => ({ id: c.clo_id, code: 'CLO' + (i + 1), tag: '', tip: 'CLO' + (i + 1) + ': ' + (c.text || '') }))
-      : S.plos.map((p) => ({ id: p.plo_id, code: p.plo_code, tag: S.aPoint[p.plo_id] ? 'A-point' : 'course', tip: p.plo_code + ' · ' + p.title + (p.definition ? ': ' + p.definition : '') }));
+      : S.plos.map((p) => ({ id: p.plo_id, code: p.plo_code, tag: S.aPoint[p.plo_id] ? 'A-point' : '', tip: p.plo_code + ' · ' + p.title + (p.definition ? ': ' + p.definition : '') }));
     const links = (cid) => (isClo ? S.crClo[cid] : S.crPlo[cid]) || [];
 
     // selected student
@@ -4179,7 +4179,7 @@ class Component extends DCLogic {
     const K = ARETE.course, isClo = this.state.set !== 'PLO';
     const fmtDate = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
     const outs = isClo ? S.clos.map((c, i) => ({ id: c.clo_id, code: 'CLO' + (i + 1), tag: '', tip: c.text || '' }))
-      : S.plos.map((p) => ({ id: p.plo_id, code: p.plo_code, tag: S.aPoint[p.plo_id] ? 'A-point' : 'course', tip: p.title + (p.definition ? ': ' + p.definition : ''), std: S.aPoint[p.plo_id] ? p.performance_standard_pct : null }));
+      : S.plos.map((p) => ({ id: p.plo_id, code: p.plo_code, tag: S.aPoint[p.plo_id] ? 'A-point' : '', tip: p.title + (p.definition ? ': ' + p.definition : ''), std: S.aPoint[p.plo_id] ? p.performance_standard_pct : null }));
     const links = (cid) => (isClo ? S.crClo[cid] : S.crPlo[cid]) || [];
     // readings: the course result (K.pool, final once the course is finalized), and each rated checkpoint on its own
     const cps = S.cps.slice().sort(K.cpOrder);
@@ -4218,7 +4218,7 @@ class Component extends DCLogic {
       } else {
         const std = o.std != null ? Number(o.std) : null, meets = std != null && d.pp != null ? d.pp >= std : null;
         row.c4 = std != null ? std + '%' : '—';
-        row.c5 = meets == null ? (std == null ? 'course PLO' : '—') : formative ? (meets ? 'On track' : 'Not on track') : (meets ? 'Meets' : 'Below standard');
+        row.c5 = meets == null ? (std == null ? '' : '—') : formative ? (meets ? 'On track' : 'Not on track') : (meets ? 'Meets' : 'Below standard');
         row.c5s = 'padding: 9px 12px 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; ' + (meets === false ? 'color: #8A3A0A; font-weight: 600' : meets ? 'color: #1F6B35; font-weight: 600' : 'color: #6B6B6B');
       }
       return row;
