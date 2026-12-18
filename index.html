@@ -731,10 +731,6 @@ body{margin:0;background:#FFFFFF}
 <span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button></span>
 </span>
 </div>
-<div style="{{fin.box}}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><span style="font-size: 16px; font-weight: 600">{{fin.head}}</span><span style="font-size: 15px; color: #6B6B6B">{{fin.sub}}</span>
-<template data-if="fin.go"><button type="button" class="xb" onClick="{{fin.go}}" style="margin-left: auto">Open in AL0 →</button></template></div>
-</div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="{{defsGrid}}">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="{{d.titleStyle}}">{{d.title}}</span><span style="padding: 9px 12px; font-size: 15px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
