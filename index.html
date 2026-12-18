@@ -869,9 +869,7 @@ body{margin:0;background:#FFFFFF}
 </aside>
 <div class="lay2-main" style="flex: 999 1 640px; min-width: 0; padding: 24px 40px 100px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
-<span class="lbl">Reading</span>
-<span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readings" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="{{g.s}}">{{g.t}}</button></template></span>
-<span style="margin-left: auto"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></span>
+<span style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></span>
 </div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 80px 220px 1fr">
@@ -881,10 +879,10 @@ body{margin:0;background:#FFFFFF}
 
 <section aria-labelledby="res-h" style="margin-top: 28px">
 <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 12px 14px; background: #2E1648; color: #FFFFFF">
-<span style="font-size: 14px; opacity: 0.8">Result</span><h2 id="res-h" style="margin: 0; font-size: 18px; font-weight: 600">Program PLO results · {{whoP}}</h2><span style="font-size: 15px; opacity: 0.85">{{resSub}}</span>
+<span style="font-size: 14px; opacity: 0.8">Result</span><h2 id="res-h" style="margin: 0; font-size: 18px; font-weight: 600">Program {{setName}} results · {{whoP}}</h2><span style="font-size: 15px; opacity: 0.85">{{resSub}}</span>
 </div>
 <div style="overflow-x: auto"><div style="display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(220px, 2fr) 70px 110px 90px minmax(130px, 1fr); align-items: center; min-width: 820px">
-<span class="cellh">PLO</span><span class="cellh">{{whoT}} by result</span><span class="cellh" style="text-align: right">% P+</span><span class="cellh" style="text-align: right">With evidence</span><span class="cellh" style="text-align: right">Standard</span><span class="cellh">{{judgeHead}}</span>
+<span class="cellh">{{setName}}</span><span class="cellh">{{whoT}} by result</span><span class="cellh" style="text-align: right">% P+</span><span class="cellh" style="text-align: right">With evidence</span><span class="cellh" style="text-align: right">Standard</span><span class="cellh">{{judgeHead}}</span>
 <template data-for="resRows" data-as="r"><template data-if="r.grp"><span style="{{r.gs}}">{{r.grp}}<span style="margin-left: 10px; font-size: 14px; font-weight: 400; color: #6B6B6B">{{r.note}}</span></span></template><template data-if="r.row">
 <span class="cell" title="{{r.tip}}"><span style="font-weight: 600">{{r.code}}</span> <span style="color: #6B6B6B">{{r.title}}</span></span>
 <span class="cell"><span class="bar"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
@@ -4341,9 +4339,12 @@ class Component extends DCLogic {
       return Promise.all([
         db.rest('outcome_plos?program_code=eq.' + code + '&is_active=eq.true&select=plo_id,plo_code,title,definition&order=plo_code.asc'),
         K.standards(),
-        db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels,outcome_plos!inner(program_code)&outcome_plos.program_code=eq.' + code)
+        db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels,outcome_plos!inner(program_code)&outcome_plos.program_code=eq.' + code),
+        db.rest('outcome_ilos?select=ilo_code,title,sort_order&order=sort_order.asc').catch(() => []),
+        db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => [])
       ]);
-    }).then(([plos, std, cm]) => {
+    }).then(([plos, std, cm, ilos, pim]) => {
+      P.ilos = ilos; P.pim = pim;
       // one standard of performance for the program, the one in force this term
       P.std = K.stdFor(P.prog.code); plos.forEach((p) => { p.performance_standard_pct = P.std; });
       P.plos = plos; P.cm = cm;
@@ -4418,11 +4419,22 @@ class Component extends DCLogic {
 
     // a major's level on a PLO, as on AL1 (user, 12-19): the credit-weighted median of their course results on the map,
     // finalized or not, over every I, R and A course or the A courses only; 'open' while a course behind it is in progress
-    const onMap = (base, ploId, aOnly) => P.cm.some((c) => c.course_base_id === base && c.plo_id === ploId && (!aOnly || /A/.test(c.levels || '')));
-    const studentLevel = (stuNo, plo, aOnly) => {
-      const ev = P.S.filter((S) => onMap(S.o.course_base_id, plo.plo_id, aOnly) && S.students.some((x) => x.no === stuNo)).map((S) => {
-        const r = K.outcome(S, K.pick(S, stuNo, K.pool(S)), plo.plo_id, false);
-        return r ? { lv: r.lv, w: Number(S.o.credits) || 1, fin: !!S.final } : null;
+    // PLO or ILO (user, 12-19): ILO rolls the same students up one level, through this program's PLO -> ILO links
+    const set = this.state.set === 'ilo' ? 'ilo' : 'plo';
+    const outs = set === 'plo' ? P.plos.map((p) => ({ code: p.plo_code, title: p.title, tip: p.definition || '', plos: [p], std: p.performance_standard_pct }))
+      : (P.ilos || []).map((i) => ({ code: i.ilo_code, title: i.title, tip: i.ilo_code + ' \u00b7 ' + i.title,
+          plos: P.plos.filter((p) => (P.pim || []).some((m) => m.plo_id === p.plo_id && m.ilo_code === i.ilo_code)), std: P.std }));
+    const vote = (lvs) => lvs.length ? K.wmed(lvs.map((l) => ({ lv: l, w: 1 }))) : null;
+    const mk = {}; P.cm.forEach((c) => { (mk[c.course_base_id] = mk[c.course_base_id] || {})[c.plo_id] = c.levels || ''; });
+    // a course's level on an outcome: the median over its PLOs in that outcome; the student's: credit-weighted over courses
+    const studentLevel = (stuNo, out, aOnly) => {
+      const ev = P.S.filter((S) => S.students.some((x) => x.no === stuNo)).map((S) => {
+        const m = mk[S.o.course_base_id]; if (!m) return null;
+        const on = out.plos.filter((p) => m[p.plo_id] != null); if (!on.length) return null;
+        if (aOnly && !on.some((p) => /A/.test(m[p.plo_id]))) return null;
+        const pick = K.pick(S, stuNo, K.pool(S));
+        const v = vote(on.map((p) => { const r = K.outcome(S, pick, p.plo_id, false); return r ? r.lv : null; }).filter(Boolean));
+        return v ? { lv: v.lv, w: Number(S.o.credits) || 1, fin: !!S.final } : null;
       }).filter(Boolean);
       if (!ev.length) return null;
       return Object.assign(K.wmed(ev.map((e) => ({ lv: e.lv, w: e.w }))), { open: ev.some((e) => !e.fin) });
@@ -4431,12 +4443,12 @@ class Component extends DCLogic {
     const resRows = [];
     SCOPES.forEach(([grp, note, aOnly], k) => {
       resRows.push({ grp: grp, note: note, row: false, gs: 'grid-column: 1 / -1; padding: ' + (k ? 22 : 14) + 'px 0 6px; font-size: 16px; font-weight: 700; color: #2E1648' });
-      P.plos.forEach((p) => {
+      outs.forEach((p) => {
         const n = { E: 0, P: 0, D: 0, NI: 0 }; let open = false;
         majors.forEach((s) => { const r = studentLevel(s.no, p, aOnly); if (r) { n[r.lv]++; if (r.open) open = true; } });
         const tot = n.E + n.P + n.D + n.NI, pp = tot ? Math.round((n.E + n.P) / tot * 100) : null;
-        const std = p.performance_standard_pct != null ? Number(p.performance_standard_pct) : null, meets = std != null && pp != null ? pp >= std : null;
-        resRows.push({ row: true, grp: '', code: p.plo_code, title: p.title, tip: p.definition || '', pp: pp == null ? '\u2014' : pp + '%', n: tot ? tot + ' / ' + majors.length : 'no result yet',
+        const std = p.std != null ? Number(p.std) : null, meets = std != null && pp != null ? pp >= std : null;
+        resRows.push({ row: true, grp: '', code: p.code, title: p.title, tip: p.tip, pp: pp == null ? '\u2014' : pp + '%', n: tot ? tot + ' / ' + majors.length : 'no result yet',
           std: std != null ? std + '%' : '\u2014',
           segs: LV.filter((l) => n[l]).map((l) => ({ t: n[l] / tot >= 0.08 ? String(n[l]) : '', tip: l + ': ' + n[l], s: 'display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #FFFFFF; width: ' + (n[l] / tot * 100) + '%; background: ' + COL[l] })),
           // a judgement once every course behind it is finalized; until then a reading
@@ -4478,10 +4490,10 @@ class Component extends DCLogic {
 
     // graduating class: Year 4 majors and their judgement to date on each PLO
     const y4 = majors.filter((s) => yearOf(s) === 4).sort((a, b) => a.name.localeCompare(b.name));
-    const grad = { when: 'August ' + (acadYear + 1), head: P.plos.map((p) => p.plo_code),
-      grid: 'display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(' + P.plos.length + ', minmax(56px, 1fr)); min-width: ' + (220 + P.plos.length * 60) + 'px',
+    const grad = { when: 'August ' + (acadYear + 1), head: outs.map((p) => p.code),
+      grid: 'display: grid; grid-template-columns: minmax(200px, 1.4fr) repeat(' + outs.length + ', minmax(56px, 1fr)); min-width: ' + (220 + outs.length * 60) + 'px',
       note: y4.length + ' Year-4 majors \u00b7 result to date (All I, R, A)',
-      rows: y4.map((s) => ({ name: ARETE.who(s.no, s.name), role: s.role === 'first' ? '1st' : '2nd', cells: P.plos.map((p) => { const r = studentLevel(s.no, p, false);
+      rows: y4.map((s) => ({ name: ARETE.who(s.no, s.name), role: s.role === 'first' ? '1st' : '2nd', cells: outs.map((p) => { const r = studentLevel(s.no, p, false);
         return r ? { t: r.lv, s: 'display: inline-block; min-width: 26px; padding: 2px 4px; font-size: 14px; font-weight: 600; color: #FFFFFF; background: ' + COL[r.lv] } : { t: '·', s: 'color: #C8C8C8' }; }) })),
       empty: y4.length ? '' : 'No Year-4 majors.' };
 
@@ -4500,11 +4512,16 @@ class Component extends DCLogic {
       resSub: 'Result to date' + (P.undeclared ? ' \u00b7 each student once' : ' \u00b7 each major once') + ' \u00b7 credit-weighted median of their course results',
       resRows: resRows,
       resNote: (P.undeclared ? majors.length + ' students took its courses; no student declares this program, so they are its population. ' : majors.length + ' majors (' + P.students.filter((s) => s.role === 'first').length + ' first, ' + P.students.filter((s) => s.role === 'second').length + ' second). ') +
-        'A major\u2019s PLO level is the credit-weighted median of their course results on the map (a tie goes to the lower level), over every I, R and A course or the A courses only; % P+ is the share of majors with evidence at Proficient or above. The judgement reads On track or Watch until every course behind it is finalized. ' + nCourses + (nCourses === 1 ? ' course has' : ' courses have') + ' ratings so far.',
+        'A major\u2019s level is the credit-weighted median of their course results on the map (a tie goes to the lower level), over every I, R and A course or the A courses only; % P+ is the share of majors with evidence at Proficient or above. The judgement reads On track or Watch until every course behind it is finalized. ' + nCourses + (nCourses === 1 ? ' course has' : ' courses have') + ' ratings so far.',
       evNote: 'curriculum-map A-points by PLO, state this term',
       ev: ev, evKey: evKey, grad: grad,
-      defsOpen: dOpen, defsLabel: (dOpen ? 'Hide' : 'Show') + ' PLO Definitions', toggleDefs: () => this.setState({ defsOpen: !dOpen }),
-      defs: P.plos.map((p) => ({ code: p.plo_code, title: p.title, def: p.definition || '' }))
+      defsOpen: dOpen, defsLabel: (dOpen ? 'Hide ' : 'Show ') + set.toUpperCase() + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !dOpen }),
+      defs: set === 'plo' ? P.plos.map((p) => ({ code: p.plo_code, title: p.title, def: p.definition || '' }))
+        : outs.map((o) => ({ code: o.code, title: o.title, def: 'Through ' + (o.plos.map((p) => p.plo_code).join(', ') || 'no PLO of this program') })),
+      setName: set.toUpperCase(), onPlo: set === 'plo', onIlo: set === 'ilo',
+      tgPlo: set === 'plo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
+      tgIlo: set === 'ilo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
+      showPlo: () => this.setState({ set: 'plo' }), showIlo: () => this.setState({ set: 'ilo' })
     };
   }
 }
