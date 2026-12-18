@@ -4032,9 +4032,9 @@ class Component extends DCLogic {
       });
       const rsBlock = { isRs: true, rsRows: rsRows, rsHead: cols.map((c) => ({ t: c.code, tip: c.code + ' \u00b7 ' + c.title })),
         rsHs: 'padding: 14px 0 6px; ' + LAV,
-        rsGrid: 'display: grid; grid-template-columns: minmax(190px, 1.4fr) repeat(' + cols.length + ', minmax(64px, 1fr)); min-width: ' + (190 + cols.length * 70) + 'px' };
+        rsGrid: 'display: grid; grid-template-columns: minmax(280px, 2.2fr) repeat(' + cols.length + ', minmax(64px, 1fr)); min-width: ' + (280 + cols.length * 70) + 'px' };
       return { isTl: true, rows: rows, rsBlock: rsBlock,
-        grid: 'display: grid; grid-template-columns: minmax(190px, 1.4fr) repeat(' + cols.length + ', minmax(64px, 1fr)); min-width: ' + (190 + cols.length * 70) + 'px; align-items: stretch',
+        grid: 'display: grid; grid-template-columns: minmax(280px, 2.2fr) repeat(' + cols.length + ', minmax(64px, 1fr)); min-width: ' + (280 + cols.length * 70) + 'px; align-items: stretch',
         head: [{ t: 'Term · course', tip: '', s: 'position: sticky; left: 0; z-index: 1; background: #FFFFFF; padding: 10px 0; border-bottom: 1px solid #111111; font-size: 14px; letter-spacing: .04em; color: #6B6B6B' }]
           .concat(cols.map((c) => ({ t: c.code, tip: c.code + ' \u00b7 ' + c.title, s: 'padding: 10px 4px; border-bottom: 1px solid #111111; font-size: 15px; font-weight: 600; text-align: center' }))) };
     };
