@@ -632,7 +632,10 @@ body{margin:0;background:#FFFFFF}
 <template data-for="g.head" data-as="c"><span title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></template>
 <template data-for="g.rows" data-as="r"><template data-if="r.isLine"><span style="{{r.s}}"><span style="{{r.ls}}">{{r.t}}</span></span></template><template data-if="r.isTerm"><span style="{{r.hs}}"><span style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span></span><template data-for="r.cells" data-as="x"><span style="{{x.s}}"><template data-for="x.sq" data-as="e"><span title="{{e.tip}}" style="{{e.s}}">{{e.lv}}<template data-if="e.a"><span style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #111111; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></template></span></template></span></template></template><template data-if="r.isSub"><span style="{{r.ls}}">{{r.label}} <span style="display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: #444444">{{r.note}}</span></span><template data-for="r.cells" data-as="x"><span style="{{r.cs}}"><span title="{{x.tip}}" style="{{x.style}}">{{x.t}}</span></span></template></template></template>
 </div></div></template>
-<template data-if="g.isTr"><template data-for="g.terms" data-as="t"><div class="trm-row" style="display: grid; grid-template-columns: 140px 1fr; border-bottom: 1px solid #EEEEEE"><div style="padding: 10px 0; font-size: 15px; font-weight: 600">{{t.t}}<span style="display: block; font-size: 12px; font-weight: 400; color: #6B6B6B">{{t.n}}</span></div><div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0"><template data-for="t.cs" data-as="c"><span style="display: inline-flex; flex-direction: column; gap: 2px; padding: 5px 8px; box-shadow: inset 0 0 0 1px #E0E0E0; font-size: 14px; max-width: 280px"><span><span style="font-weight: 600">{{c.code}}</span> {{c.title}}</span><template data-if="c.tag"><span title="Telos requirement this course satisfies (reference only)" style="align-self: flex-start; padding: 0 6px; border-radius: 8px; background: #F1F1F1; font-size: 11px; color: #555555">{{c.tag}}</span></template></span></template></div></div></template></template>
+<template data-if="g.isTr"><div style="overflow-x: auto"><div style="display: grid; grid-template-columns: 150px 100px minmax(220px, 1fr) minmax(150px, 0.45fr); min-width: 640px; font-size: 15px">
+<span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Term</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Course</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Title</span><span style="padding: 8px 12px 8px 0; border-bottom: 1px solid #111111; font-size: 14px; font-weight: 600; color: #444444">Telos requirement</span>
+<template data-for="g.rows" data-as="r"><span style="{{r.ts}}">{{r.term}}<span style="display: block; font-size: 13px; font-weight: 400; color: #6B6B6B">{{r.n}}</span></span><span style="{{r.cs}}; font-weight: 600">{{r.code}}</span><span style="{{r.cs}}">{{r.title}}</span><span style="{{r.cs}}"><template data-if="r.tag"><span style="padding: 1px 8px; border-radius: 8px; background: #F1F1F1; font-size: 13px; color: #555555; white-space: nowrap">{{r.tag}}</span></template></span></template>
+</div></div></template>
 </template>
 <p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #6B6B6B; max-width: 900px">{{foot}}</p>
 </div>
@@ -3762,7 +3765,7 @@ class Component extends DCLogic {
     const P = { version: K.version || 0 };
     step(0);
     Promise.all([
-      db.rest('students?status=eq.Enrolled&select=id,name_en,cohort,major1,major2,minor,advisor1_email,advisor2_email'),
+      db.rest('students?status=eq.Enrolled&select=id,name_en,cohort,status,major1,major2,minor,advisor1_email,advisor2_email'),
       K.courses(), K.myPrograms().catch(() => []),
       db.rest('outcome_plos?is_active=eq.true&select=plo_id,program_code,plo_code,title,definition&order=plo_code.asc'),
       db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels'),
@@ -3770,7 +3773,7 @@ class Component extends DCLogic {
       db.rest('outcome_ilos?select=ilo_code,title&order=sort_order.asc').catch(() => []),
       db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => [])
     ]).then(([students, mine, progs, plos, cm, cps, ilos, pim]) => {
-      P.students = students.filter((s) => !/\(test\)/i.test(s.name_en || '')).map((s) => ({ no: String(s.id), name: s.name_en || ('Student ' + s.id), cohort: s.cohort,
+      P.students = students.filter((s) => !/\(test\)/i.test(s.name_en || '')).map((s) => ({ no: String(s.id), name: s.name_en || ('Student ' + s.id), cohort: s.cohort, status: s.status,
         major1: s.major1, major2: s.major2, minor: s.minor, advisee: [s.advisor1_email, s.advisor2_email].some((e) => e && e.toLowerCase() === (db.me.email || '').toLowerCase()) }));
       P.progs = progs; P.plos = plos; P.cm = cm; P.ilos = ilos; P.pim = pim;
       P.mine = mine.courses.filter((c) => K.termKey(c) <= K.curKey());
@@ -3974,7 +3977,6 @@ class Component extends DCLogic {
         s: SQ + (kind === 'sum' ? '; color: #FFFFFF; background: ' + COL[lv] : kind === 'frm' ? '; color: ' + COL[lv] + '; background: #FFFFFF; border: 2px dashed ' + COL[lv]
           : kind === 'pre' ? '; background: repeating-linear-gradient(135deg, #DCDCDC 0 2px, #FFFFFF 2px 6px); box-shadow: inset 0 0 0 1px #D4D4D4' : '; box-shadow: inset 0 0 0 1px #D4D4D4') };
     };
-    const GRAD = { t: '', tip: 'fixed at graduation', style: 'display: inline-block; width: 40px; height: 28px; box-sizing: border-box; border: 1.5px dashed #9C8FB0; background: #FFFFFF' };
     const band = (bg) => 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 36px; padding: 10px 14px; color: #FFFFFF; background: ' + bg;
     // one block: terms as rows, outcomes as columns. cols: [{ code, title, ev: [{ o, rec, pg, pg0, a }] }]
     const timeline = (cols) => {
@@ -3999,9 +4001,10 @@ class Component extends DCLogic {
       if (!lineDone) rows.push(LINE);
       if (!tl.length) rows.push({ isLine: true, t: 'No course of this student is on the map yet.', s: 'grid-column: 1 / -1; padding: 12px 0; border-bottom: 1px solid #EEEEEE', ls: 'font-size: 15px; color: #6B6B6B' });
       [['Progress', 'every rated course, one vote each', (c) => subChip(vote(c.ev.map((e) => e.pg0).filter(Boolean)))],
-        ['Judgement to date', 'results of finalized A-point courses', (c) => subChip(vote(c.ev.filter((e) => e.a).map((e) => e.rec).filter(Boolean)))],
-        ['At graduation', 'fixed as the record', () => GRAD]].forEach(([label, note, fn], k) => {
-        const top = k === 0, pad = 'padding: ' + (top ? 10 : 4) + 'px 0 ' + (k === 2 ? 10 : 4) + 'px';
+        // no separate At graduation row (user, 12-19): once a student has graduated, the judgement to date is that record
+        [/graduat/i.test(s.status || '') ? 'At graduation' : 'Judgement to date', /graduat/i.test(s.status || '') ? 'finalized A-point courses, the record' : 'results of finalized A-point courses',
+          (c) => subChip(vote(c.ev.filter((e) => e.a).map((e) => e.rec).filter(Boolean)))]].forEach(([label, note, fn], k) => {
+        const top = k === 0, pad = 'padding: ' + (top ? 10 : 4) + 'px 0 ' + (k === 1 ? 10 : 4) + 'px';
         rows.push({ isSub: true, label: label, note: note,
           ls: 'position: sticky; left: 0; z-index: 1; ' + pad + ' 12px; background: #F3EFF7; font-size: 15px; font-weight: 600; color: #2E1648' + (top ? '; border-top: 1px solid #2E1648' : ''),
           cs: pad + '; display: flex; align-items: center; justify-content: center; background: #F3EFF7' + (top ? '; border-top: 1px solid #2E1648' : ''),
@@ -4040,7 +4043,14 @@ class Component extends DCLogic {
         : 'PLOs not in Arete yet. Read through the ILOs above until its PLOs and curriculum map are added.' }));
     });
     // 3. every course, by term, with the Telos requirement it satisfies
-    blocks.push({ kind: 'All courses', title: 'Courses by term', meta: 'grey tag = Telos requirement the course satisfies (reference only)', band: band('#77707F'), isTr: true,
+    // one tidy list: a row per course, the term named once at the top of its group (user, 12-19)
+    const trRows = [];
+    terms.forEach((t) => { offs.filter((o) => termOf(o) === t.t).forEach((o, k) => {
+      const line = 'padding: 9px 12px 9px 0; border-top: 1px solid ' + (k === 0 ? '#BDBDBD' : '#EEEEEE') + (t.pre ? '; color: #555555' : '');
+      trRows.push({ term: k === 0 ? t.t : '', n: k === 0 ? (t.pre ? 'before measurement' : '') : '', code: code(o), title: titleOf(o), tag: tagOf(o),
+        ts: line + '; font-weight: 600', cs: line });
+    }); });
+    blocks.push({ kind: 'All courses', title: 'Courses by term', meta: offs.length + ' courses from Telos \u00b7 Telos requirement is for reference only', band: band('#77707F'), isTr: true, rows: trRows,
       note: offs.length ? '' : 'No courses found for this student.',
       terms: terms.map((t) => { const cs = offs.filter((o) => termOf(o) === t.t);
         return { t: t.t, n: cs.length + (cs.length === 1 ? ' course' : ' courses') + (t.pre ? ' \u00b7 before measurement' : ''),
@@ -4054,8 +4064,7 @@ class Component extends DCLogic {
       ready: true, legend: [ARETE.LEG.levels(), { t: 'Course squares (hover for the course)', items: [
         { s: 'background: #111111', t: 'finalized course' }, { s: 'border: 1.5px dashed #111111', t: 'course in progress' },
         { s: 'background: repeating-linear-gradient(135deg, #CFCFCF 0 2px, #FFFFFF 2px 5px)', t: 'taken before measurement began (Fall 2026)' },
-        { s: 'box-shadow: inset 0 0 0 1px #D4D4D4', t: 'on the map, no ratings yet' }, { s: 'background: #111111; color: #FFFFFF', c: 'A', t: 'A-point' },
-        { s: 'border: 1.5px dashed #9C8FB0', t: 'fixed at graduation' }] },
+        { s: 'box-shadow: inset 0 0 0 1px #D4D4D4', t: 'on the map, no ratings yet' }, { s: 'background: #111111; color: #FFFFFF', c: 'A', t: 'A-point' }] },
         { t: 'Terms', items: [{ s: 'background: repeating-linear-gradient(135deg, #E4E4E4 0 3px, #FFFFFF 3px 7px)', t: 'before measurement began' }, { s: 'border-top: 2px solid #502579', t: 'measurement began' },
           { s: 'background: #F1F1F1; border-radius: 7px', t: 'Telos requirement the course satisfies (reference only)' }] }],
       stu: { name: ARETE.who(s.no, s.name), no: ARETE.sno(s.no),
@@ -4064,7 +4073,7 @@ class Component extends DCLogic {
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,
-      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Progress takes the median of every rated course, one vote each; the judgement to date uses finalized A-point courses only. The grey tag in Courses by term shows which Telos requirement a course satisfies and changes no result.'
+      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Progress takes the median of every rated course, one vote each; the judgement to date uses finalized A-point courses only. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
     });
   }
 }
