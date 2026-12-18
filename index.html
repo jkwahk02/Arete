@@ -755,14 +755,6 @@ body{margin:0;background:#FFFFFF}
 <p class="lbl" style="margin: 10px 0 0; line-height: 1.6">bar = students by result · % P+ = share of students with evidence at Proficient or above</p>
 </section>
 
-<section aria-labelledby="cp-h" class="sec">
-<div class="sh"><h2 id="cp-h">By checkpoint</h2></div>
-<div style="overflow-x: auto"><div style="{{cpGrid}}">
-<span class="cellh">Outcome</span><template data-for="cpHead" data-as="h"><span class="cellh" title="{{h.tip}}" style="{{h.s}}">{{h.t}}<span style="display: block; font-size: 12px; letter-spacing: 0">{{h.sub}}</span></span></template>
-<template data-for="cpRows" data-as="r"><span class="cell" style="font-weight: 600">{{r.code}}</span><template data-for="r.cells" data-as="x"><span class="cell" style="{{x.s}}">{{x.t}}</span></template></template>
-</div></div>
-</section>
-
 <section aria-labelledby="m-h" class="sec">
 <div class="sh"><h2 id="m-h">By method</h2></div>
 <template data-for="mBands" data-as="b">
@@ -4278,7 +4270,7 @@ class Component extends DCLogic {
       const mine = cps.filter((k) => k.rubric_id === m.rubric_id), ratedElse = mine.filter((k) => hasR(k) && !poolCps.includes(k));
       const why = rows.length ? '' : !mine.length ? 'No checkpoint uses this rubric yet.'
         : !ratedElse.length ? 'Not rated yet: ' + mine.map((k) => k.label).join(', ') + '.'
-        : 'Rated at ' + ratedElse.map((k) => k.label).join(', ') + ', set to its own reading only, so not counted in the course result (see By checkpoint above).';
+        : 'Rated at ' + ratedElse.map((k) => k.label).join(', ') + ', set to its own reading only, so not counted in the course result.';
       const jumps = [];
       return { name: m.name, meta: [m.scope, m.share ? m.share + '% of grade' : '', m.crits.length + ' criteria'].filter(Boolean).join(' · '), rows: rows,
         empty: why, jumps: jumps };
