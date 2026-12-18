@@ -1010,14 +1010,15 @@ body{margin:0;background:#FFFFFF}
 <template data-for="stats" data-as="t"><div style="padding: 14px 16px; box-shadow: inset -1px 0 0 #EEEEEE"><div class="lbl">{{t.k}}</div><div style="margin-top: 6px; font-weight: 300; font-size: 28px; line-height: 1">{{t.v}}</div></div></template>
 </div>
 </div>
-<div style="overflow-x: auto; background: #F3EFF7">
+<div style="overflow-x: auto">
 <div style="{{resGrid}}">
-<span class="lbl" style="padding: 10px 0">ILO</span><span class="lbl" style="padding: 10px 0">{{scopeLabel}}</span><span class="lbl" style="padding: 10px 0">% P or above</span>
-<template data-for="groupHeads" data-as="h"><span style="{{h.s}}">{{h.t}}</span></template>
+<span class="cellh" style="align-self: stretch; display: flex; align-items: flex-end">ILO</span><span class="cellh" style="align-self: stretch; display: flex; align-items: flex-end">{{scopeLabel}} by result</span><span class="cellh" style="align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-end">% P+</span><span class="cellh" style="align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-end">With evidence</span>
+<template data-for="groupHeads" data-as="h"><span class="cellh" style="{{h.s}}">{{h.t}}</span></template>
 <template data-for="fRows" data-as="r"><template data-if="r.grp"><span style="{{r.gs}}">{{r.grp}}<span style="margin-left: 10px; font-size: 14px; font-weight: 400; color: #6B6B6B">{{r.note}}</span></span></template><template data-if="r.row">
-<button type="button" class="ilo-b" onClick="{{r.pick}}" aria-pressed="{{r.on}}" title="{{r.tip}}" style="{{r.btn}}"><span style="display: block; font-size: 17px; font-weight: 600">{{r.code}}</span><span style="display: block; margin-top: 2px; font-size: 14px; color: #6B6B6B">{{r.name}}</span></button>
-<span style="{{r.cell}}"><span style="display: flex; height: 26px; background: #E4E4E4"><template data-for="r.segs" data-as="g"><span class="seg" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
-<span style="{{r.cell}}"><span style="display: block; font-size: 17px; font-weight: 700; color: #2E1648; font-variant-numeric: tabular-nums">{{r.pct}}</span><span style="display: block; font-size: 14px; color: #6B6B6B">{{r.frac}}</span></span>
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" title="{{r.tip}} · click for the students below Proficient" style="{{r.btn}}"><span style="font-weight: 600">{{r.code}}</span> <span style="color: #6B6B6B">{{r.name}}</span></button>
+<span style="{{r.cell}}"><span class="bar" style="flex: 1; height: 18px"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
+<span style="{{r.cell}}; justify-content: flex-end; font-weight: 600; font-variant-numeric: tabular-nums">{{r.pct}}</span>
+<span style="{{r.cell}}; justify-content: flex-end; color: #6B6B6B; font-variant-numeric: tabular-nums">{{r.frac}}</span>
 <template data-for="r.groups" data-as="x"><span style="{{x.s}}">{{x.t}}</span></template>
 </template></template>
 </div>
@@ -4656,15 +4657,16 @@ class Component extends DCLogic {
     fRows.push({ grp: grp, note: note, row: false, gs: 'grid-column: 1 / -1; padding: ' + (gi ? 22 : 14) + 'px 0 6px; font-size: 16px; font-weight: 700; color: #2E1648' });
     P.ilos.forEach((i) => {
       const cnt = { E: 0, P: 0, D: 0, NI: 0 }; scope.forEach((s) => { const l = lv[s.no][i.ilo_code]; if (l) cnt[l]++; });
-      const sh = share(scope, i.ilo_code), on = pickK === sk && pickI === i.ilo_code, bg = on ? 'background: #E6DEF0; ' : '';
+      const sh = share(scope, i.ilo_code), on = pickK === sk && pickI === i.ilo_code, bg = on ? 'background: #F3EFF7; ' : '';
       fRows.push({ row: true, grp: '', code: i.ilo_code, name: i.title, tip: i.ilo_code + ' · ' + i.title, on: on, pick: () => this.setState({ pick: on ? null : sk + '|' + i.ilo_code }),
-        btn: on ? 'background: #E6DEF0; box-shadow: inset 3px 0 0 #2E1648; padding-left: 8px' : '',
-        cell: 'padding: 12px 0; border-top: 1px solid #DCD3E8; align-self: stretch; display: flex; flex-direction: column; justify-content: center; ' + bg,
-        segs: LV.filter((k) => cnt[k]).map((k) => ({ t: cnt[k] / Math.max(scope.length, 1) >= 0.05 ? String(cnt[k]) : '', tip: k + ': ' + cnt[k],
-          s: 'display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #FFFFFF; width: ' + (cnt[k] / Math.max(scope.length, 1) * 100) + '%; background: ' + COL[k] })),
-        pct: sh.pct == null ? '—' : sh.pct + '%', frac: sh.j ? sh.pp + ' of ' + sh.j + ' with a result' : 'no results yet',
+        btn: 'align-self: stretch; padding: 9px 12px 9px ' + (on ? '8px' : '0') + '; border: none; border-bottom: 1px solid #EEEEEE; text-align: left; font-family: inherit; font-size: 15px; color: #111111; cursor: pointer; background: ' + (on ? '#F3EFF7; box-shadow: inset 3px 0 0 #2E1648' : 'transparent'),
+        cell: 'align-self: stretch; display: flex; align-items: center; padding: 9px 12px 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; ' + bg,
+        // a 100% stacked bar over the students with a result, as on AL2 and AL3 (user, 12-19)
+        segs: LV.filter((k) => cnt[k]).map((k) => ({ t: cnt[k] / Math.max(sh.j, 1) >= 0.08 ? String(cnt[k]) : '', tip: k + ': ' + cnt[k],
+          s: 'display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #FFFFFF; width: ' + (cnt[k] / Math.max(sh.j, 1) * 100) + '%; background: ' + COL[k] })),
+        pct: sh.pct == null ? '\u2014' : sh.pct + '%', frac: sh.j ? sh.j + ' / ' + scope.length : 'no result yet',
         groups: gKeys.map((g) => { const r = share(baseList.filter((s) => gKey(s) === g), i.ilo_code);
-          return { t: r.pct == null ? '—' : r.pct + '%', s: 'padding: 12px 0; border-top: 1px solid #DCD3E8; align-self: stretch; display: flex; align-items: center; font-size: 15px; font-variant-numeric: tabular-nums; ' + bg + (sel === g ? 'font-weight: 700; color: #111111' : 'color: #6B6B6B') }; }) });
+          return { t: r.pct == null ? '\u2014' : r.pct + '%', s: 'align-self: stretch; display: flex; align-items: center; justify-content: flex-end; padding: 9px 12px 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; font-variant-numeric: tabular-nums; ' + bg + (sel === g ? 'font-weight: 700; color: #111111' : 'color: #6B6B6B') }; }) });
     });
     });
     const withAny = scope.filter((s) => Object.keys(lv[s.no]).length).length;
@@ -4717,8 +4719,8 @@ class Component extends DCLogic {
       readings: [], resSub: 'Result to date \u00b7 credit-weighted median of each student\u2019s course results \u00b7 via PLO \u2192 ILO links',
       progOpts: progOpts, setProg: (e) => this.setState({ prog: e.target.value, pick: null }), byBtns: byBtns, chips: chips, stats: stats,
       scopeLabel: (sel === 'all' ? (prog === 'all' ? 'All students' : prog === '-' ? 'Not declared yet' : prog) : gName(sel)) + ' · ' + scope.length,
-      groupHeads: gKeys.map((g) => ({ t: gName(g), s: 'padding: 10px 0; font-size: 14px; letter-spacing: 0.04em; ' + (sel === g ? 'font-weight: 700; color: #111111' : 'color: #6B6B6B') })),
-      resGrid: 'display: grid; grid-template-columns: 220px minmax(220px, 1fr) 120px repeat(' + gKeys.length + ', 84px); gap: 0 14px; align-items: center; min-width: ' + (620 + gKeys.length * 98) + 'px; padding: 0 14px',
+      groupHeads: gKeys.map((g) => ({ t: gName(g), s: 'align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-end; text-align: right' + (sel === g ? '; font-weight: 700; color: #111111' : '') })),
+      resGrid: 'display: grid; grid-template-columns: minmax(220px, 1.3fr) minmax(200px, 2fr) 70px 110px repeat(' + gKeys.length + ', 90px); align-items: center; min-width: ' + (620 + gKeys.length * 90) + 'px',
       fRows: fRows, hasPick: !!pickI, pickList: pickList, clearPick: () => this.setState({ pick: null }),
       pickTitle: pickI ? pickI + ' (' + (pickK === 'a' ? 'A only' : 'All I, R, A') + ') · below Proficient in this scope · ' + below.length + (below.length === 1 ? ' student' : ' students') : '',
       pickEmpty: pickI && !below.length ? 'No student in this scope is below Proficient on ' + pickI + '.' : '',
