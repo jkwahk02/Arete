@@ -1026,7 +1026,7 @@ body{margin:0;background:#FFFFFF}
 </section>
 
 <section aria-labelledby="cov-h" class="sec">
-<div class="sh"><h2 id="cov-h">Evidence behind each ILO · programs</h2><span class="lbl">{{covNote}}</span></div>
+<div class="sh"><h2 id="cov-h">ILO results by program · % P+</h2><span class="lbl">{{covNote}}</span></div>
 <div style="overflow-x: auto">
 <div style="{{covGrid}}">
 <span class="lbl" style="padding: 10px 0; border-bottom: 1px solid #111111">ILO</span>
@@ -4608,8 +4608,8 @@ class Component extends DCLogic {
     // over its PLOs linked to the ILO), weighted by credits; every I, R and A course, or the A courses only; finalized or not
     const majorsOf = (s) => [s.major1, s.major2].filter(Boolean);
     const mapOf = {}; P.cm.forEach((c) => { (mapOf[c.course_base_id] = mapOf[c.course_base_id] || {})[c.plo_id] = c.levels || ''; });
-    const iloLevel = (s, ilo, aOnly) => {
-      const plos = (iloOf[ilo] || []).map((id) => ploById[id]).filter(Boolean);
+    const iloLevel = (s, ilo, aOnly, prog) => {
+      const plos = (iloOf[ilo] || []).map((id) => ploById[id]).filter((p) => p && (!prog || p.program_code === prog));
       const ev = P.S.filter((S) => S.students.some((x) => x.no === s.no)).map((S) => {
         const mk = mapOf[S.o.course_base_id]; if (!mk) return null;
         const on = plos.filter((p) => mk[p.plo_id] != null); if (!on.length) return null;
@@ -4671,21 +4671,23 @@ class Component extends DCLogic {
       chip: 'padding: 2px 6px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: ' + LVC[lvP[s.no][pickI]],
       open: () => { K.sel.stu = s.no; location.hash = '#al1'; } }));
 
-    // evidence: which programs' PLOs reach each ILO, and whether ratings are in
-    const progCols = majors.map((m) => ({ name: m, code: codeOf[m] || null }));
-    const ratedPlo = new Set(P.S.filter((S) => Object.keys(S.R).length).flatMap((S) => P.aCells.filter((c) => c.course_base_id === S.o.course_base_id).map((c) => c.plo_id)));
+    // each program's ILO result (user, 12-19): its majors, through its own PLO -> ILO links, as AL3's ILO view (All I, R, A)
+    const progCols = majors.map((m) => ({ name: m, code: codeOf[m] || null, studs: P.students.filter((s) => majorsOf(s).includes(m)) }));
     const short = (m) => m.replace(/^Data Science and Artificial Intelligence$/, 'DS & AI').replace(/ and /g, ' & ');
     const cov = P.ilos.map((i) => {
       let n = 0;
       const cells = progCols.map((pc) => {
-        const ps = pc.code ? progPlosFor(pc.code, i.ilo_code) : [];
-        if (!pc.code || !P.plos.some((p) => p.program_code === pc.code)) return { t: '', tip: pc.name + ' · PLOs not in Arete yet', s: 'display: inline-block; width: 52px; height: 26px; background: #ECECEC' };
-        if (!ps.length) return { t: '—', tip: pc.name + ' · no PLO linked to ' + i.ilo_code, s: 'font-size: 14px; color: #9A9A9A' };
-        const rated = ps.some((p) => ratedPlo.has(p.plo_id)); if (rated) n++;
-        return { t: ps.map((p) => p.plo_code).join(', '), tip: pc.name + ' · ' + ps.map((p) => p.plo_code + ' ' + p.title).join(', ') + (rated ? ' · ratings in' : ' · no ratings yet'),
-          s: 'display: inline-flex; align-items: center; justify-content: center; min-width: 52px; height: 26px; padding: 0 6px; font-size: 14px; font-weight: 600; ' + (rated ? 'background: #2E1648; color: #FFFFFF' : 'background: #F3EFF7; color: #2E1648') };
+        if (!pc.code || !P.plos.some((p) => p.program_code === pc.code)) return { t: '', tip: pc.name + ' \u00b7 PLOs not in Arete yet', s: 'display: inline-block; width: 52px; height: 26px; background: #ECECEC' };
+        const ps = progPlosFor(pc.code, i.ilo_code);
+        if (!ps.length) return { t: '\u2014', tip: pc.name + ' \u00b7 no PLO linked to ' + i.ilo_code, s: 'font-size: 14px; color: #9A9A9A' };
+        const rs = pc.studs.map((s) => iloLevel(s, i.ilo_code, false, pc.code)).filter(Boolean);
+        if (!rs.length) return { t: 'no result', tip: pc.name + ' \u00b7 through ' + ps.map((p) => p.plo_code).join(', ') + ' \u00b7 no result yet', s: 'font-size: 14px; color: #9A9A9A' };
+        n++;
+        const pp = rs.filter((r) => r.lv === 'E' || r.lv === 'P').length, pct = Math.round(pp / rs.length * 100);
+        return { t: pct + '%', tip: pc.name + ' \u00b7 through ' + ps.map((p) => p.plo_code).join(', ') + ' \u00b7 ' + pp + ' of ' + rs.length + ' majors with a result at P or above',
+          s: 'font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; color: #111111' };
       });
-      return { code: i.ilo_code, tip: i.ilo_code + ' · ' + i.title, cells: cells, n: n + ' of ' + progCols.length };
+      return { code: i.ilo_code, tip: i.ilo_code + ' \u00b7 ' + i.title, cells: cells, n: n + ' of ' + progCols.length };
     });
 
     // graduating class: Year 4, judgement to date (finalized A-point courses) on each ILO
@@ -4702,7 +4704,7 @@ class Component extends DCLogic {
     const yearLabel = acadYear + '–' + String(acadYear + 1).slice(2);
     return {
       legend: [ARETE.LEG.levels('no ILO result yet'),
-        { t: 'Evidence behind each ILO', items: [{ s: 'width: 18px; background: #2E1648', t: 'aligned · ratings in' }, { s: 'width: 18px; background: #F3EFF7', t: 'aligned · no ratings yet' }, { s: 'width: 18px; background: #ECECEC', t: 'PLOs not in Arete yet' }] },
+        { t: 'ILO results by program', items: [{ s: 'width: 18px; background: #ECECEC', t: 'PLOs not in Arete yet' }, { s: 'width: 18px; background: transparent', t: '\u2014 no PLO linked to the ILO' }] },
         { t: 'Graduating class', items: [{ s: 'background: #55555F', t: 'at Proficient or above (E or P)' }, { s: 'background: #D4D4D9', t: 'below Proficient (D or NI)' }, { s: 'background: #EFEFF1', t: 'no result yet' }] }],
       ready: true, mode: role === 'Institution · IR / Dean of OAA' ? 'Institution view · read only for now' : 'Read only',
       pop: this.popVals(P, entry, yearOf),
@@ -4716,12 +4718,12 @@ class Component extends DCLogic {
       pickEmpty: pickI && !below.length ? 'No student in this scope is below Proficient on ' + pickI + '.' : '',
       covHead: progCols.map((p) => ({ t: short(p.name), tip: p.name })), cov: cov,
       covGrid: 'display: grid; grid-template-columns: 90px repeat(' + progCols.length + ', minmax(84px, 1fr)) 90px; align-items: center; min-width: ' + (200 + progCols.length * 90) + 'px',
-      covNote: 'declared majors · PLOs linked to each ILO',
+      covNote: 'each program\u2019s majors · through its own PLO \u2192 ILO links · All I, R, A, as on AL3',
       grad: grad, yearLabel: yearLabel,
       loopEvidence: nRated + (nRated === 1 ? ' course has' : ' courses have') + ' ratings so far; ' + reporting.size + ' of ' + majors.length + ' programs report on ILOs.',
       defsOpen: dOpen, defsLabel: (dOpen ? 'Hide' : 'Show') + ' ILO Definitions', toggleDefs: () => this.setState({ defsOpen: !dOpen }),
       defs: P.ilos.map((i) => ({ code: i.ilo_code, title: i.title, def: 'Institution-wide definition not in Arete yet.' })),
-      foot: 'Every enrolled student is counted once. A student\u2019s ILO result is the median of their declared majors\u2019 results on the PLOs linked to that ILO; each program\u2019s PLO result is the median of its A-point course results, as in AL3. Minors are reported by their programs, not here. Programs whose PLOs are not in Arete yet give no result.'
+      foot: 'Every enrolled student is counted once. A student\u2019s ILO result is the credit-weighted median of their course results on that ILO, finalized or not; a course\u2019s result is the median over its PLOs linked to the ILO, as on AL1. All I, R, A uses every rated course on a map, A only the A courses. Minors are reported by their programs, not here. Programs whose PLOs are not in Arete yet give no result.'
     };
   }
 
