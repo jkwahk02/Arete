@@ -902,6 +902,8 @@ function openHow(focus){
  <p>Attendance: ${Math.round(att.pct*100)}% (official LMS${att.o?', '+att.o+' excused left out':''}). ${att.pct<METHOD.floor?`Below ${Math.round(METHOD.floor*100)}%, points are capped at ${METHOD.cap}.`:`At or above ${Math.round(METHOD.floor*100)}%, so there is no cap.`}${capped?` Your points are capped at ${pts}.`:''}</p>
  <p class="how-f">Talk, chat and reactions are signs of participation, not of learning, and preparing with classmates, with AI or from other sources is real preparation that the score cannot see. PES informs your instructor's judgement; it does not replace it. ${esc(METHOD.version)}.</p>`;
  const d=document.getElementById('howDlg');if(!d.open)d.showModal();
+ // inside faculty Arete the page is one tall frame, so centring would put the dialog off screen: place it in the part of the frame the parent window shows
+ if(document.documentElement.classList.contains('embed')){let top=24,h=window.innerHeight-48;try{const r=window.frameElement.getBoundingClientRect(),ph=window.parent.innerHeight;top=Math.max(0,-r.top)+24;h=Math.min(ph-48,820);}catch(e){const b=d._from&&d._from.getBoundingClientRect();if(b)top=Math.max(0,b.top+window.scrollY-40);h=640;}d.style.position='absolute';d.style.inset='auto 0';d.style.margin='0 auto';d.style.top=top+'px';d.style.maxHeight=h+'px';}
  if(focus=='pts')document.getElementById('howPts').scrollIntoView({block:'start'});else d.scrollTop=0;
  document.getElementById('howX').focus();
 }
