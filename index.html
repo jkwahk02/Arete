@@ -729,7 +729,7 @@ body{margin:0;background:#FFFFFF}
 <div class="lbl">AL2 Course · everyone enrolled</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
-<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft course assessment report: write page 3, then print or save as PDF">Draft report</button></template></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Create the course assessment report: write page 3, then print or save as PDF">Create Report</button></template></span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
@@ -790,7 +790,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft course assessment report: write page 3, then print or save as PDF">Draft report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the course assessment report: write page 3, then print or save as PDF">Create Report</button></div>
 
 </div>
 </template>
@@ -857,7 +857,7 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">{{prog.name}}</h1>
 <template data-if="hasProgs"><span role="group" aria-label="Program" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="progBtns" data-as="b"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.s}}">{{b.t}}</button></template></span></template>
-<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft program assessment report: write page 3, then print or save as PDF">Draft report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the program assessment report: write page 3, then print or save as PDF">Create Report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
 </div>
 </div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch">
@@ -906,7 +906,7 @@ body{margin:0;background:#FFFFFF}
 </div></div>
 <template data-if="grad.empty"><p style="margin: 8px 0 0; font-size: 16px; color: #6B6B6B">{{grad.empty}}</p></template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft program assessment report: write page 3, then print or save as PDF">Draft report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the program assessment report: write page 3, then print or save as PDF">Create Report</button></div>
 </div>
 </div>
 </template>
