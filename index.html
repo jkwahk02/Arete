@@ -729,12 +729,11 @@ body{margin:0;background:#FFFFFF}
 <div class="lbl">AL2 Course · everyone enrolled</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
-<span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft course assessment report: write page 3, then print or save as PDF">Draft report</button></template></span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
-<button type="button" class="xb" onClick="{{printReport}}" title="Open the course assessment report, to print or save as PDF">Print report</button>
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button></span>
 </span>
@@ -791,6 +790,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </section>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft course assessment report: write page 3, then print or save as PDF">Draft report</button></div>
 
 </div>
 </template>
@@ -852,11 +852,13 @@ body{margin:0;background:#FFFFFF}
 <div style="padding: 64px 40px"><div style="max-width: 640px; padding: 24px 28px; box-shadow: inset 0 0 0 1px #E0E0E0; font-size: 17px; line-height: 1.6; color: #444444">{{msg}}</div></div>
 </template>
 <template data-if="ready">
-<div class="pad" style="padding: 18px 40px; border-bottom: 1px solid #111111; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px">
-<span class="lbl">AL3 · Program</span>
+<div class="pad" style="padding: 18px 40px; border-bottom: 1px solid #111111">
+<div class="lbl">AL3 · Program</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">{{prog.name}}</h1>
 <template data-if="hasProgs"><span role="group" aria-label="Program" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="progBtns" data-as="b"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.s}}">{{b.t}}</button></template></span></template>
-<span style="margin-left: auto; padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft program assessment report: write page 3, then print or save as PDF">Draft report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
+</div>
 </div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch">
 <aside aria-label="Students of the program" class="pop-col" style="flex: 0 0 280px; box-sizing: border-box; padding: 20px 0 40px; border-right: 1px solid #E6E6E6; box-shadow: inset 3px 0 0 #502579">
@@ -870,7 +872,7 @@ body{margin:0;background:#FFFFFF}
 </aside>
 <div class="lay2-main" style="flex: 999 1 640px; min-width: 0; padding: 24px 40px 100px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
-<span style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the program assessment report, to print or save as PDF">Print report</button><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></span>
+<span style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></span>
 </div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 80px 220px 1fr">
@@ -904,6 +906,7 @@ body{margin:0;background:#FFFFFF}
 </div></div>
 <template data-if="grad.empty"><p style="margin: 8px 0 0; font-size: 16px; color: #6B6B6B">{{grad.empty}}</p></template>
 </section>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Open the draft program assessment report: write page 3, then print or save as PDF">Draft report</button></div>
 </div>
 </div>
 </template>
