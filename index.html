@@ -204,6 +204,7 @@ body{margin:0;background:#FFFFFF}
 <div class="split">
 <nav class="menu" aria-label="Home views"><template data-for="menu" data-as="g"><div class="grp">{{g.t}}</div><template data-for="g.items" data-as="m"><button type="button" class="mi" aria-current="{{m.on}}" onClick="{{m.pick}}"><span data-html="{{m.icon}}" style="display: inline-flex"></span><span>{{m.label}}</span><template data-if="m.badge"><span class="badge" style="{{m.badgeS}}">{{m.badge}}</span></template><template data-if="m.n"><span class="cnt" title="needs attention">{{m.n}}</span></template></button></template></template></nav>
 <div class="hm-body">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px"><span style="font-size: 12px; color: #6B6B6B">Results from</span><span role="group" aria-label="Results from" style="display: flex; gap: 4px"><template data-for="reads" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></span></div>
 <p class="headline" data-html="{{hl}}"></p>
 <div class="hm-grid">
 <div class="panel g-kpi" aria-label="At a glance: share at Proficient or above" data-html="{{kpi}}"></div><div class="panel sk g-sk" aria-label="At a glance: evidence flow" data-html="{{sk}}"></div>
@@ -745,7 +746,7 @@ body{margin:0;background:#FFFFFF}
 <div class="sh"><h2 id="m-h">By method</h2></div>
 <template data-for="mBands" data-as="b">
 <div style="margin-top: 14px; padding: 10px 14px; background: #2E1648; color: #FFFFFF; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline"><span style="font-size: 15px; font-weight: 600">{{b.name}}</span><span style="font-size: 13px; opacity: 0.85">{{b.meta}}</span></div>
-<template data-if="b.empty"><div style="padding: 10px 14px; font-size: 13px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE">{{b.empty}}</div></template>
+<template data-if="b.empty"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; font-size: 13px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE"><span>{{b.empty}}</span><template data-for="b.jumps" data-as="j"><button type="button" class="xb" onClick="{{j.pick}}" title="{{j.tip}}">{{j.t}}</button></template></div></template>
 <div style="overflow-x: auto"><div style="display: grid; grid-template-columns: minmax(240px, 1.6fr) minmax(220px, 2fr) 70px minmax(140px, 1fr); min-width: 700px">
 <template data-for="b.rows" data-as="r">
 <span class="cell">{{r.name}}</span>
@@ -2660,9 +2661,20 @@ class Component extends DCLogic {
     const ploById = {}; P.plos.forEach((p) => { ploById[p.plo_id] = p; });
     const iloOf = (ploId) => (P.pim.find((m) => m.plo_id === ploId) || {}).ilo_code;
     const SbyOff = {}; P.S.forEach((S) => { SbyOff[S.o.offering_id] = S; });
-    // one course's progress result for one student on one PLO (as on AL1)
+    // which reading Home uses: Auto takes each course's final results (Record) once every summative checkpoint
+    // of it has ratings, and its progress until then; Progress or Record holds every course to one (user, 12-19)
+    const hread = ['auto', 'progress', 'record'].includes(this.state.hread) ? this.state.hread : 'auto';
+    const cpHas = (S, k) => Object.keys(S.R).some((x) => x.indexOf(k.checkpoint_id + '|') === 0);
+    const finalOf = (S) => { const sm = S.cps.filter((k) => k.kind === 'summative'); return sm.length > 0 && sm.every((k) => cpHas(S, k)); };
+    const readOf = (S) => hread === 'auto' ? (finalOf(S) ? 'record' : 'progress') : hread;
+    const poolMemo = new Map();
+    const poolOf = (S) => { if (!poolMemo.has(S)) { const all = S.cps.slice().sort(K.cpOrder);
+      poolMemo.set(S, readOf(S) === 'record' ? all.filter((k) => k.kind === 'summative') : all.filter((k) => k.reading === 'progress')); } return poolMemo.get(S); };
+    const basis = (what) => hread === 'progress' ? 'latest progress on each ' + what : hread === 'record' ? 'final results (summative checkpoints) on each ' + what
+      : 'each course\u2019s final results once its summative checkpoints are rated, its progress until then, on each ' + what;
+    // one course's result for one student on one PLO, in the reading above (as on AL1)
     const res = (S, no, ploId) => {
-      const cps = S.cps.slice().sort(K.cpOrder).filter((k) => k.reading === 'progress');
+      const cps = poolOf(S);
       const r = K.outcome(S, K.pick(S, no, cps), ploId, false);
       return r ? r.lv : null;
     };
@@ -2758,11 +2770,11 @@ class Component extends DCLogic {
         : !rows.length ? 'Your courses this term are not on a curriculum map in Arete yet, so they add no outcome evidence.'
         : 'This term your courses have rated <b>' + rated.length + ' of ' + rows.length + '</b> PLOs.' + (below.length ? ' <b>' + below.map((r) => esc(r.code)).join(', ') + '</b> ' + (below.length > 1 ? 'are' : 'is') + ' below the standard so far.' : '') + (none.length ? ' <b>' + none.map((r) => esc(r.code)).join(', ') + '</b> ' + (none.length > 1 ? 'have' : 'has') + ' no ratings yet.' : '');
       return { hl: hl, att: att,
-        kpi: kpi('Your students at Proficient or above', rows.length ? 'Students in your courses this term, latest progress on each PLO your courses rate' : 'Shown once your courses are on a curriculum map.', rows, std),
+        kpi: kpi('Your students at Proficient or above', rows.length ? 'Students in your courses this term, ' + basis('PLO your courses rate') : 'Shown once your courses are on a curriculum map.', rows, std),
         sk: sankey('Where your evidence goes', 'Your courses this term \u2192 the PLOs they rate \u2192 the ILOs those PLOs link to.', [crs, oc.plosCol, oc.iloCol], linksCP.concat(oc.pi)),
         listT: 'Your courses this term', noList: mine.length ? '' : 'No courses in Arete this term.',
         list: mine.map((S) => { const n = S.cps.filter((k) => cpRated(S, k)).length;
-          return { code: code(S.o), title: titleOf(S.o), meta: S.students.length + ' students \u00b7 ' + (S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated' : 'no checkpoints yet'),
+          return { code: code(S.o), title: titleOf(S.o), meta: S.students.length + ' students \u00b7 ' + (S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') : 'no checkpoints yet'),
             sq: sqs(ploIds.map((id) => S.plos.some((p) => p.plo_id === id) ? vote(results(S, id)) : null)), go: goTo('al2', S.o.offering_id) }; }) };
     };
     // ----- a program: its majors' PLO results, the A-point courses this term -----
@@ -2792,11 +2804,11 @@ class Component extends DCLogic {
       const meet = rows.filter((r) => r.pp != null && std != null && r.pp >= std).length, none = rows.filter((r) => r.pp == null).length, noCp = aThis.filter((o) => !P.withCps.has(o.offering_id)).length;
       return { hl: '<b>' + meet + ' of ' + rows.length + '</b> ' + esc(it.label) + ' PLOs meet the standard of performance so far.' + (none ? ' <b>' + none + '</b> ' + (none > 1 ? 'have' : 'has') + ' no result yet.' : '') + (noCp ? ' <b>' + noCp + ' of ' + aThis.length + '</b> A-point courses this term have no checkpoints in Arete.' : ''),
         att: att, mine: it.chair,
-        kpi: kpi(undeclared ? 'Students at Proficient or above' : 'Majors at Proficient or above', majors.length + ' ' + (undeclared ? 'students who took ' + it.label + ' courses' : it.label + ' majors and minors') + ', latest progress on each PLO from A-point courses', rows, std),
+        kpi: kpi(undeclared ? 'Students at Proficient or above' : 'Majors at Proficient or above', majors.length + ' ' + (undeclared ? 'students who took ' + it.label + ' courses' : it.label + ' majors and minors') + ', ' + basis('PLO from A-point courses'), rows, std),
         sk: sankey('Where the program\u2019s evidence comes from', 'A-point courses this term \u2192 PLOs \u2192 ILOs \u00b7 dashed = A-point, no ratings yet.', [crs, oc.plosCol, oc.iloCol], linksCP.concat(oc.pi)),
         listT: 'A-point courses this term', noList: aThis.length ? '' : 'No A-point course runs this term.',
         list: aThis.map((o) => { const S = SbyOff[o.offering_id], n = S ? S.cps.filter((k) => cpRated(S, k)).length : 0;
-          return { code: code(o), title: titleOf(o), meta: 'A-point: ' + plos.filter((p) => isA(o, p.plo_id)).map((p) => p.plo_code).join(', ') + ' \u00b7 ' + (S && S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated' : 'no checkpoints yet'),
+          return { code: code(o), title: titleOf(o), meta: 'A-point: ' + plos.filter((p) => isA(o, p.plo_id)).map((p) => p.plo_code).join(', ') + ' \u00b7 ' + (S && S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') : 'no checkpoints yet'),
             sq: sqs(plos.map((p) => S && S.plos.some((x) => x.plo_id === p.plo_id) ? vote(results(S, p.plo_id)) : null)), go: goTo('al2', o.offering_id) }; }) };
     };
     // ----- the institution: every student's ILO evidence through PLO links -----
@@ -2820,7 +2832,7 @@ class Component extends DCLogic {
       return { hl: (rows.some((r) => r.pp != null) ? '<b>' + rows.filter((r) => r.pp != null && std != null && r.pp >= std).length + ' of ' + rows.length + '</b> ILOs meet the standard of performance so far.' : 'No ILO has a result yet.') +
           ' ILO evidence comes from <b>' + codes.length + (codes.length === 1 ? ' program' : ' programs') + '</b> with PLOs in Arete.',
         att: att, mine: P.ir,
-        kpi: kpi('Students at Proficient or above', P.students.length + ' enrolled students, latest progress on each ILO through the PLO links', rows, std),
+        kpi: kpi('Students at Proficient or above', P.students.length + ' enrolled students, ' + basis('ILO through the PLO links'), rows, std),
         sk: sankey('Where the institution\u2019s evidence comes from', 'Programs \u2192 ILOs, through each program\u2019s PLO \u2192 ILO links.', [{ head: 'PROGRAMS', nodes: codes.map((c) => ({ id: 'g' + c, label: c === 'DA' ? 'DS&AI' : c, sub: 'PLOs in Arete' })) },
           { head: 'ILOS', nodes: P.ilos.map((i) => ({ id: 'i' + i.ilo_code, label: i.ilo_code, sub: i.title, lv: vote(links.filter((l) => l.t === 'i' + i.ilo_code).flatMap((l) => l.v ? [l.lv] : []).filter(Boolean)) })) }], links),
         listT: 'Programs', noList: '',
@@ -2844,6 +2856,9 @@ class Component extends DCLogic {
     return { ready: true, greet: 'Welcome' + (first ? ', ' + first : ''),
       // the date and term line every suite Home uses (12-15); the role stays in the account menu
       greetSub: (() => { const d = new Date(), m = d.getMonth(); return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ' \u00b7 ' + (m >= 7 ? 'Fall ' : m <= 5 ? 'Spring ' : 'Summer ') + d.getFullYear(); })(),
+      reads: [['auto', 'Auto', 'each course\u2019s final results once its summative checkpoints are rated, its progress until then'], ['progress', 'Progress', 'latest rating of each criterion, checkpoints counted in progress'], ['record', 'Record', 'final results: summative checkpoints']]
+        .map((x) => ({ t: x[1], tip: x[2], on: hread === x[0] ? 'true' : 'false', pick: () => this.setState({ hread: x[0] }),
+          s: 'min-height: 28px; padding: 0 10px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; ' + (hread === x[0] ? 'background: #2E1648; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #111111; box-shadow: inset 0 0 0 1px #CFCFCF') })),
       menu: menu, hl: R.hl, kpi: R.kpi, sk: R.sk, att: att, attN: att.length + (att.length === 1 ? ' item' : ' items'), noAtt: !att.length,
       listT: R.listT, list: R.list, listN: String(R.list.length), noList: R.noList };
   }
@@ -4127,8 +4142,16 @@ class Component extends DCLogic {
         return { name: c.code + ' ' + c.name, segs: tot ? segs(n, tot) : [], pp: tot ? Math.round((n.E + n.P) / tot * 100) + '%' : '—',
           feeds: links(c.criterion_id).map((id) => (outs.find((o) => o.id === id) || {}).code).filter(Boolean).join(', ') + (no ? ' · ' + no + ' N/O' : '') };
       });
+      // an empty band says why: where this method's ratings are, or that it has none yet, with a way to open them
+      const mine = cps.filter((k) => k.rubric_id === m.rubric_id), ratedElse = mine.filter((k) => hasR(k) && !poolCps.includes(k));
+      const why = rows.length ? '' : !mine.length ? 'No checkpoint uses this rubric yet.'
+        : !ratedElse.length ? 'Not rated yet: ' + mine.map((k) => 'CP' + cpN[k.checkpoint_id] + ' ' + k.label).join(', ') + '.'
+        : 'Rated at ' + ratedElse.map((k) => 'CP' + cpN[k.checkpoint_id] + ' ' + k.label).join(', ') +
+          (reading === 'progress' && ratedElse.every((k) => k.reading === 'own') ? ', set to its own reading only, so not counted in Progress.' : ', not in this reading.');
+      const jumps = rows.length ? [] : ratedElse.map((k) => ({ t: 'Open CP' + cpN[k.checkpoint_id], tip: k.label, pick: () => this.setState({ reading: k.checkpoint_id }) }))
+        .concat(reading !== 'record' && ratedElse.some((k) => k.kind === 'summative') ? [{ t: 'Open Record', tip: 'summative checkpoints', pick: () => this.setState({ reading: 'record' }) }] : []);
       return { name: m.name, meta: [m.scope, m.share ? m.share + '% of grade' : '', m.crits.length + ' criteria'].filter(Boolean).join(' · '), rows: rows,
-        empty: rows.length ? '' : 'No ratings in this reading.' };
+        empty: why, jumps: jumps };
     });
 
     // follow-up: students below Proficient on any outcome in the reading
