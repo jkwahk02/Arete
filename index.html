@@ -625,6 +625,7 @@ body{margin:0;background:#FFFFFF}
 </template>
 
 
+<template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 28px"><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button></span><span style="font-size: 15px; color: #6B6B6B">{{setNote}}</span></div></template>
 <template data-for="blocks" data-as="g">
 <div style="{{g.band}}"><span style="font-size: 14px; opacity: 0.8">{{g.kind}}</span><h2 style="margin: 0; font-size: 17px; font-weight: 600">{{g.title}}</h2><span style="font-size: 15px; opacity: 0.85">{{g.meta}}</span></div>
 <template data-if="g.note"><p style="margin: 0; padding: 12px 0; font-size: 15px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE">{{g.note}}</p></template>
@@ -4052,23 +4053,23 @@ class Component extends DCLogic {
     };
     const evRow = (plos) => offs.map((o) => evOf(o, plos)).filter(Boolean);
 
-    const blocks = [];
+    const blocks = [], al1Set = this.al1Set || 'ilo';
     // 1. ILOs, for every student: every course on any program's map, through that program's PLO -> ILO links
     const ilos = P.ilos || [], pim = P.pim || [];
-    blocks.push(Object.assign({ kind: 'Every student', title: 'Institutional Learning Outcomes', meta: 'from every course on a program map, through PLO \u2192 ILO links', band: band('#502579'), note: '' },
+    blocks.push(Object.assign({ set: 'ilo', kind: 'Every student', title: 'Institutional Learning Outcomes', meta: 'from every course on a program map, through PLO \u2192 ILO links', band: band('#502579'), note: '' },
       ilos.length ? timeline(ilos.map((i) => ({ code: i.ilo_code, title: i.title,
         ev: evRow(P.plos.filter((p) => pim.some((m) => m.plo_id === p.plo_id && m.ilo_code === i.ilo_code))) }))) : { note: 'The ILOs are not in Arete yet.' }));
     // 2. each declared program: its PLOs, or a line saying how it is read
     progs.forEach((g) => {
-      const head = { kind: g.kind, title: g.name, band: band(g.live ? '#2E1648' : '#77707F') };
+      const head = { set: 'plo', kind: g.kind, title: g.name, band: band(g.live ? '#2E1648' : '#77707F') };
       if (g.live) blocks.push(Object.assign(head, { meta: 'PLOs \u00b7 ' + offs.filter((o) => evOf(o, g.plos)).length + ' courses on the ' + g.pr.code + ' map', note: '' },
         timeline(g.plos.map((p) => ({ code: p.plo_code, title: p.title, ev: evRow([p]) })))));
       else blocks.push(Object.assign(head, { meta: '', note: /self.?designed/i.test(g.name)
-        ? 'A self-designed major has no program PLOs. It is read through the ILOs above.'
-        : 'PLOs not in Arete yet. Read through the ILOs above until its PLOs and curriculum map are added.' }));
+        ? 'A self-designed major has no program PLOs. It is read through the ILOs (switch to ILO).'
+        : 'PLOs not in Arete yet. Read through the ILOs (switch to ILO) until its PLOs and curriculum map are added.' }));
     });
     // each block's result as its own band below it, as at the foot of AL0 (user, 12-19)
-    for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].rsBlock) blocks.splice(i + 1, 0, Object.assign({ kind: 'Result', title: (i === 0 ? 'ILO' : 'PLO') + ' results',
+    for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].rsBlock) blocks.splice(i + 1, 0, Object.assign({ set: blocks[i].set, kind: 'Result', title: (i === 0 ? 'ILO' : 'PLO') + ' results',
       meta: blocks[i].kind === 'Every student' ? '' : blocks[i].title, // a lighter heading than the category bands above (user, 12-19): part of the block, not a new one
       band: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; padding: 12px 14px 4px; color: #2E1648; background: #F3EFF7; border-top: 3px solid #2E1648', note: '' }, blocks[i].rsBlock));
     // 3. every course, by term, with the Telos requirement it satisfies
@@ -4101,7 +4102,13 @@ class Component extends DCLogic {
         openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : ''); },
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
-      blocks: blocks,
+      // ILO or PLO (user, 12-19): one set at a time; PLO keeps a block per declared major, as before
+      setBar: true, onIlo: al1Set === 'ilo', onPlo: al1Set === 'plo',
+      tgIlo: al1Set === 'ilo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
+      tgPlo: al1Set === 'plo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
+      showIlo: () => { this.al1Set = 'ilo'; this.setState({}); }, showPlo: () => { this.al1Set = 'plo'; this.setState({}); },
+      setNote: al1Set === 'ilo' ? 'Institutional Learning Outcomes, from every course on a program map' : progs.length ? 'Program Learning Outcomes, one block per declared major' : 'No declared major yet; read through the ILOs',
+      blocks: blocks.filter((b) => !b.set || b.set === al1Set),
       foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; The Result at the foot of each block is worked as at the foot of AL0: the credit-weighted median of the course results, the bar showing each level\u2019s share of the credits with the 50% mark (a tie goes to the lower level). Result to date (All I, R, A) counts every rated course and Result to date (A only) the A courses only; a result is outlined while a course behind it is still in progress. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
     });
   }
