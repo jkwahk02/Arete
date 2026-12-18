@@ -440,8 +440,7 @@ body{margin:0;background:#FFFFFF}
 <template data-for="rows" data-as="r">
 <template data-if="r.isMethod">
 <div style="{{r.bandStyle}}">
-<input type="checkbox" id="{{r.cid}}" checked="{{r.on}}" onChange="{{r.toggle}}" aria-label="{{r.incLabel}}" style="width: 20px; height: 20px; margin: 0; accent-color: #FFFFFF; flex: none">
-<label for="{{r.cid}}" style="cursor: pointer; flex: 1 1 320px"><span style="display: block; font-size: 15px; font-weight: 600">{{r.title}}</span><span style="display: block; margin-top: 2px; font-size: 13px; opacity: 0.85">{{r.meta}}</span></label>
+<div style="flex: 1 1 320px"><span style="display: block; font-size: 15px; font-weight: 600">{{r.title}}</span><span style="display: block; margin-top: 2px; font-size: 13px; opacity: 0.85">{{r.meta}}</span></div>
 </div>
 </template>
 <template data-if="r.isHead">
@@ -2995,7 +2994,7 @@ class Component extends DCLogic {
 
   courseVals(S, role) {
     const COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' };
-    const isClo = this.state.set === 'CLO', inc = (rid) => this.state.inc[rid] !== false;
+    const isClo = this.state.set === 'CLO', inc = () => true;   // every method counts; the per-method checkboxes are gone (user, 12-19)
     const chip = (l) => 'display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 5px; box-sizing: border-box; font-size: 12px; font-weight: 600; ' +
       (COL[l] ? 'color: #FFFFFF; background: ' + COL[l] : 'color: #6B6B6B; box-shadow: inset 0 0 0 1px #CFCFCF');
     const fmtDate = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
