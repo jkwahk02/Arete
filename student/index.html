@@ -721,14 +721,20 @@ function simCalc(s,sel){const x=cm(s).sim,n=cm(s).remaining;let d=0;HAB6.forEach
  const pes=e=>50+10*((x.past_sum+e*n)/(x.past_n+n)-x.pm)/x.ps,f2=x.f+d/6;return {f:x.f,f2,base:pes(x.f),now:pes(f2)}}
 function classesFor(s,V){return s.classes.map((c,i)=>!V.cut?(ASOF!=null&&i>ASOF?Object.assign({},c,{ei:null,future:true}):c):c.d>=V.cut?Object.assign({},c,{ei:null,future:true}):Object.assign({},c,cm(s).cls[c.d]||{ei:null}))}
 const NEXT={A:'be there every class',P:'come in prepared',S:'speak a little longer each class',F:'ask other teams a spoken question',H:'raise your hand at least once a class',T:'put your questions in the chat',R:'react to what classmates say'};
+// the summary under the course header (12-18): warm, specific, one next step
+const STRENGTH={'Spark Plug':'you brought energy to every channel at once','Conversation Starter':'your voice kept the class conversation going','Cheer Captain':'you lifted your classmates with your reactions and encouragement','Wise Owl':'you came prepared and listened closely','Explorer':'you found your own way of taking part'};
 function headSum(s,V){
- const d=(s.half[1]-s.half[0])-(s.sec_half[1]-s.sec_half[0]);
- const trend=d>.1?'and grew stronger in the second half':d<-.1?'but slipped more than your section in the second half':'and kept a steady level all term';
+ const d=(s.half[1]-s.half[0])-(s.sec_half[1]-s.sec_half[0]),t=V.tier;
+ const open=t=='In full stride'?'Great work!':t=='Gaining momentum'?'Nice progress!':'You have a solid base to build on.';
+ const trend=d>.1?(t=='In full stride'?'You grew even stronger in the second half.':'You grew stronger in the second half: keep that momentum going.')
+  :d<-.1?'Your second half dipped a little more than your section\'s, and that is easy to turn around.'
+  :t=='In full stride'?'You kept that level all term.':'You kept a steady level all term.';
  const g=Object.entries(V.gains).filter(([k])=>!noteOf(s.sid,k)).sort((a,b)=>b[1]-a[1]);
  const need=(V.needs?V.needs.split('; '):[]).map(n=>KEYOF[n]).filter(k=>!noteOf(s.sid,k));
  const k=g.length?g[0][0]:need[0];
- const next=k?`One change for your next course: <b>${NEXT[k]}</b>${g.length?` (worth +${g[0][1].toFixed(1)} here)`:''}.`:'For your next course: keep doing what you did here.';
- return `You finished <b>${V.tier.toLowerCase()}</b> (PES ${V.pes.toFixed(1)}, ${s.points} of 10 points) as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>, ${trend}. ${next}`}
+ const next=k?`For your next course, try one thing: <b>${NEXT[k]}</b>.${g.length?` That alone would have added +${g[0][1].toFixed(1)} to your PES here.`:''}`
+  :t=='In full stride'?'Bring the same energy to your next course.':'Keep building on what worked for you here.';
+ return `${open} You finished <b>${t.toLowerCase()}</b> (PES ${V.pes.toFixed(1)}, ${s.points} of 10 points) as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>: ${STRENGTH[V.style]||'you took part in your own way'}. ${trend} ${next}`}
 const ASOF=null;
 let cur=studs[0],X=null,Y=null,CV=null;
 function render(){
