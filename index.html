@@ -707,7 +707,6 @@ body{margin:0;background:#FFFFFF}
 <span style="font-size: 13px; color: #6B6B6B">{{course.meta}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
-<span class="lbl">Reading</span>
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
@@ -2593,7 +2592,7 @@ ARETE.db = window.ARETE_DB;
       cps.forEach(function (k, i) { cpN[k.checkpoint_id] = i + 1; });
       var hasR = function (k) { return Object.keys(S.R).some(function (x) { return x.indexOf(k.checkpoint_id + '|') === 0; }); };
       var nRated = function (k) { return S.students.filter(function (st) { return (S.R[k.checkpoint_id + '|' + st.no] || []).length; }).length; };
-      var name = function (k) { return 'CP' + cpN[k.checkpoint_id] + ' ' + k.label; };
+      var name = function (k) { return k.label; };
       var pool = C.pool(S);
       S.methods.forEach(function (m) {
         var sm = cps.filter(function (k) { return k.rubric_id === m.rubric_id && k.kind === 'summative'; });
@@ -3026,12 +3025,12 @@ class Component extends DCLogic {
       if (!m.cps.length) { rows.push({ isNote: true, text: 'No checkpoints set up for this method yet.' }); return; }
       m.cps.forEach((k) => {
         const rs = ratingsAt(k), has = rs.length > 0, open = has && this.state.open[k.checkpoint_id] !== false;
-        rows.push({ isCp: true, title: k.label, meta: cpWhen(k), state: has ? 'Rated' : 'No ratings', canFold: has, open: open,
+        rows.push({ isCp: true, title: k.label, meta: cpWhen(k), state: has ? '' : 'No ratings', canFold: has, open: open,
           fold: () => { const o2 = Object.assign({}, this.state.open); o2[k.checkpoint_id] = !open; this.setState({ open: o2 }); },
           foldLabel: (open ? 'Hide' : 'Show') + ' ratings for ' + k.label,
           chev: 'display: block; transition: transform 150ms ease; transform: rotate(' + (open ? 90 : 0) + 'deg)',
           rowStyle: 'grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 14px; background: #F7F7F5; border-bottom: 1px solid #EEEEEE; font-size: 13px' + (has ? '' : '; opacity: 0.45'),
-          stateStyle: 'margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 600; ' + (has ? 'color: #FFFFFF; background: #111111' : 'color: #6B6B6B; box-shadow: inset 0 0 0 1px #CFCFCF') });
+          stateStyle: has ? 'display: none' : 'margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 600; color: #6B6B6B; box-shadow: inset 0 0 0 1px #CFCFCF' });   // only an unrated checkpoint is marked (user, 12-19)
         if (!open) return;
         S.inUse[k.checkpoint_id].forEach((c) => {
           // stage-specific sub-criteria first (detail), then the criterion that counts
@@ -3062,9 +3061,7 @@ class Component extends DCLogic {
     };
     const ratedCps = pooled.filter((k) => ratingsAt(k).some((x) => x.criterion_id));
     const progress = latest(pooled.filter((k) => k.reading === 'progress'));
-    let reading = this.state.reading;
-    if (reading == null || (reading !== 'progress' && !ratedCps.some((k) => k.checkpoint_id === reading)))
-      reading = Object.keys(progress).length || !ratedCps.length ? 'progress' : ratedCps[ratedCps.length - 1].checkpoint_id;
+    const reading = 'progress';
     const pool = reading === 'progress' ? progress : latest(ratedCps.filter((k) => k.checkpoint_id === reading));
     const big = (l) => 'display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 32px; padding: 0 8px; box-sizing: border-box; font-size: 15px; font-weight: 700; color: #FFFFFF; background: ' + COL[l];
     const none = 'display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 32px; box-sizing: border-box; font-size: 15px; color: #8A8A8A; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CFCFCF';
@@ -3092,8 +3089,8 @@ class Component extends DCLogic {
       stop: () => this.setState({ finOpen: false, finMsg: '' }),
       box: 'margin-top: 18px; padding: 12px 14px; box-shadow: inset 0 0 0 1px ' + (F ? '#2E1648' : '#CFCFCF') + '; background: ' + (F ? '#F3EFF7' : '#FFFFFF'),
     };
-    const readings = [{ t: 'All checkpoints', id: 'progress', tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once the course is finalized in AL2') }].concat(ratedCps.map((k) => ({ t: 'CP' + cpN[k.checkpoint_id], id: k.checkpoint_id, tip: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' · on its own' })))
-      .map((g) => ({ t: g.t, id: g.id, tip: g.tip, on: reading === g.id, s: rBtn(reading === g.id), pick: () => this.setState({ reading: g.id }) }));
+    // one result: the course result (CP-by-CP buttons removed, user 12-19; each checkpoint's ratings show in the table above)
+    const readings = [];
     const curCp = reading === 'progress' ? null : ratedCps.find((k) => k.checkpoint_id === reading);
 
     // workbook peek
@@ -3137,7 +3134,7 @@ class Component extends DCLogic {
       defs: defs.map((d) => Object.assign({ titleStyle: hasTitle ? 'padding: 9px 12px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #F0ECF5' : 'display: none' }, d)),
       defsGrid: 'display: grid; grid-template-columns: 80px ' + (hasTitle ? '220px ' : '') + '1fr',
       defsTitleHead: hasTitle ? 'padding: 8px 12px; font-size: 12px; color: #6B6B6B; border-bottom: 1px solid #E6DEF0' : 'display: none',
-      gridStyle: 'display: grid; grid-template-columns: minmax(260px, 1.6fr) 72px 72px repeat(' + Math.max(cols.length, 1) + ', minmax(64px, 1fr)); align-items: center; min-width: ' + (420 + cols.length * 70) + 'px'
+      gridStyle: 'display: grid; grid-template-columns: minmax(280px, 1fr) 64px 64px repeat(' + Math.max(cols.length, 1) + ', 60px); align-items: center; min-width: ' + (408 + cols.length * 60) + 'px'   /* outcome columns fixed, the criterion column takes the rest (user, 12-19) */
     };
   }
 
@@ -4133,18 +4130,13 @@ class Component extends DCLogic {
     const hasR = (k) => Object.keys(S.R).some((key) => key.startsWith(k.checkpoint_id + '|'));
     const rated = cps.filter(hasR);
     const progCps = K.pool(S);
-    let reading = this.state.reading;
-    const anyProg = S.students.some((s) => Object.keys(K.pick(S, s.no, progCps)).length);
-    if (reading == null || reading === 'record' || (typeof reading === 'number' && !rated.some((k) => k.checkpoint_id === reading)))
-      reading = anyProg || !rated.length ? 'progress' : rated[rated.length - 1].checkpoint_id;
+    const reading = 'progress';
     const poolCps = reading === 'progress' ? progCps : cps.filter((k) => k.checkpoint_id === reading);
     const resName = S.final ? 'Final result' : 'Result to date';
     const pools = {}; S.students.forEach((s) => { pools[s.no] = K.pick(S, s.no, poolCps); });
     const rBtn = (on) => 'min-height: 32px; padding: 0 12px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; ' + (on ? 'background: #2E1648; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #111111; box-shadow: inset 0 0 0 1px #CFCFCF');
     const cpN = {}; cps.forEach((k, i) => { cpN[k.checkpoint_id] = i + 1; });
-    const readings = [{ id: 'progress', t: 'All checkpoints', tip: 'latest rating of each criterion' + (S.final ? ' \u00b7 the course is finalized' : ' \u00b7 final once you finalize the course') }]
-      .concat(rated.map((k) => ({ id: k.checkpoint_id, t: 'CP' + cpN[k.checkpoint_id], tip: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' · on its own' })))
-      .map((g) => ({ t: g.t, id: g.id, tip: g.tip, on: reading === g.id, s: rBtn(reading === g.id), pick: () => this.setState({ reading: g.id }) }));
+    const readings = [];   // one result: CP-by-CP buttons removed (user 12-19); the By checkpoint table shows each
     // a judgement (Meets / Below standard) only on the result of a finalized course; otherwise a reading (On track)
     const formative = !(reading === 'progress' && S.final);
 
@@ -4199,10 +4191,9 @@ class Component extends DCLogic {
       // an empty band says why: where this method's ratings are, or that it has none yet, with a way to open them
       const mine = cps.filter((k) => k.rubric_id === m.rubric_id), ratedElse = mine.filter((k) => hasR(k) && !poolCps.includes(k));
       const why = rows.length ? '' : !mine.length ? 'No checkpoint uses this rubric yet.'
-        : !ratedElse.length ? 'Not rated yet: ' + mine.map((k) => 'CP' + cpN[k.checkpoint_id] + ' ' + k.label).join(', ') + '.'
-        : 'Rated at ' + ratedElse.map((k) => 'CP' + cpN[k.checkpoint_id] + ' ' + k.label).join(', ') +
-          (reading === 'progress' && ratedElse.every((k) => k.reading === 'own') ? ', set to its own reading only, so not counted in the course result.' : ', not in this reading.');
-      const jumps = rows.length ? [] : ratedElse.map((k) => ({ t: 'Open CP' + cpN[k.checkpoint_id], tip: k.label, pick: () => this.setState({ reading: k.checkpoint_id }) }));
+        : !ratedElse.length ? 'Not rated yet: ' + mine.map((k) => k.label).join(', ') + '.'
+        : 'Rated at ' + ratedElse.map((k) => k.label).join(', ') + ', set to its own reading only, so not counted in the course result (see By checkpoint above).';
+      const jumps = [];
       return { name: m.name, meta: [m.scope, m.share ? m.share + '% of grade' : '', m.crits.length + ' criteria'].filter(Boolean).join(' · '), rows: rows,
         empty: why, jumps: jumps };
     });
