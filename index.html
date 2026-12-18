@@ -646,6 +646,15 @@ body{margin:0;background:#FFFFFF}
 <template data-for="g.rows" data-as="r"><span style="{{r.ts}}">{{r.term}}<span style="display: block; font-size: 13px; font-weight: 400; color: #6B6B6B">{{r.n}}</span></span><span style="{{r.cs}}; font-weight: 600">{{r.code}}</span><span style="{{r.cs}}">{{r.title}}</span><span style="{{r.cs}}"><template data-if="r.tag"><span style="padding: 1px 8px; border-radius: 8px; background: #F1F1F1; font-size: 13px; color: #555555; white-space: nowrap">{{r.tag}}</span></template></span></template>
 </div></div></template>
 </template>
+<template data-if="hasFb"><section aria-labelledby="fb-h" style="margin-top: 32px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; background: #2E1648; color: #FFFFFF"><h2 id="fb-h" style="margin: 0; font-size: 18px; font-weight: 600">Feedback from instructors</h2><span style="font-size: 15px; opacity: 0.85">a summary of each assessment, with the full report</span></div>
+<template data-for="fbList" data-as="c"><div style="margin-top: 14px"><div style="padding: 8px 0; border-bottom: 1px solid #111111; font-size: 16px; font-weight: 600">{{c.course}} <span style="font-weight: 400; color: #6B6B6B">· {{c.term}}</span></div>
+<template data-for="c.items" data-as="f"><div style="display: grid; grid-template-columns: minmax(200px, 0.9fr) minmax(280px, 2fr) 120px; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px">
+<span style="color: #444444">{{f.method}}<template data-if="f.draft"><span style="margin-left: 6px; padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B" title="Draft: not shown to the student">draft</span></template></span>
+<span style="line-height: 1.5">{{f.summary}}</span>
+<span style="text-align: right"><template data-if="f.hasLink"><a href="{{f.link}}" target="_blank" rel="noopener" style="color: #2E1648">Full report</a></template></span>
+</div></template></div></template>
+</section></template>
 <p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #6B6B6B; max-width: 900px">{{foot}}</p>
 </div>
 </template>
@@ -2162,7 +2171,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     'outcome_rubrics', 'outcome_rubric_criteria', 'outcome_clos', 'outcome_clo_plo_map', 'outcome_criterion_clo_map',
     'outcome_curriculum_map', 'outcome_plos', 'outcome_ilos', 'outcome_plo_ilo_map',
     'outcome_checkpoints', 'outcome_checkpoint_criteria', 'outcome_checkpoint_items', 'outcome_ratings',
-    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals', 'outcome_program_reviews', 'outcome_course_reports'];
+    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals', 'outcome_program_reviews', 'outcome_course_reports', 'outcome_student_feedback'];
   var TABLE_TTL = 5 * 60 * 1000, held = {};
   function table(name) {
     var h = held[name];
@@ -2319,6 +2328,9 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     rest: rest,
     // writes: insert rows (returns them), update rows matching one column, call a gateway function.
     // Each drops the held copy of what it changed, so the next read fetches it again.
+    upsert: function (table, rows, onConflict) {
+      return gw('upsert', { table: table, rows: rows, onConflict: onConflict }).then(function (r) { forget(table); return r; }, function (e) { forget(table); throw e; });
+    },
     post: function (table, body) {
       return gw('insert', { table: table, rows: Array.isArray(body) ? body : [body] }).then(function (r) { forget(table); return r; }, function (e) { forget(table); throw e; });
     },
@@ -2445,10 +2457,11 @@ ARETE.db = window.ARETE_DB;
           db.rest('outcome_checkpoint_items?checkpoint_id=' + I(cids) + '&select=item_id,checkpoint_id,parent_criterion_id,code,name,descriptors,sort_order&order=sort_order.asc'),
           db.rest('outcome_ratings?checkpoint_id=' + I(cids) + '&select=checkpoint_id,criterion_id,item_id,student_no,level'),
           soft('outcome_rating_history?checkpoint_id=' + I(cids) + '&upload_id=not.is.null&undone_at=is.null' +
-            '&select=history_id,upload_id,checkpoint_id,criterion_id,item_id,student_no,old_level,new_level,changed_by,changed_at&order=changed_at.desc&limit=5000')
+            '&select=history_id,upload_id,checkpoint_id,criterion_id,item_id,student_no,old_level,new_level,changed_by,changed_at&order=changed_at.desc&limit=5000'),
+          soft('outcome_student_feedback?checkpoint_id=' + I(cids) + '&select=checkpoint_id,student_no,summary,link,status,updated_by,updated_at')
         ]);
       }).then(function (a) {
-        Object.assign(D, { crits: a[0], pmap: a[1], cpc: a[2], items: a[3], ratings: a[4], hist: a[5] || [] });
+        Object.assign(D, { crits: a[0], pmap: a[1], cpc: a[2], items: a[3], ratings: a[4], hist: a[5] || [], fb: a[6] || [] });
         return Promise.all([
           db.rest('outcome_criterion_clo_map?criterion_id=' + I(D.crits.map(function (c) { return c.criterion_id; })) + '&select=criterion_id,clo_id'),
           db.rest('outcome_plos?plo_id=' + I(Array.from(new Set(D.pmap.map(function (m) { return m.plo_id; })))) + '&select=plo_id,program_code,plo_code,title,definition'),
@@ -2530,7 +2543,9 @@ ARETE.db = window.ARETE_DB;
       var recent = latestId ? { id: latestId, at: recentRows[0].changed_at, by: recentRows[0].changed_by, rows: recentRows } : null;
       return { recent: recent, recentKey: recentKey, o: o, term: o.semester + ' ' + o.year, methods: methods, critById: critById, clos: D.clos, cloNo: cloNo,
         crClo: crClo, crPlo: crPlo, plos: plos, aPoint: aPoint, cps: D.cps, inUse: inUse, subs: subs, R: R, students: students, rosterOk: rosterOk,
-        rated: rated, lastDate: last, reviews: D.reviews, final: D.final };
+        rated: rated, lastDate: last, reviews: D.reviews, final: D.final,
+        // feedback to each student at each checkpoint (12-19): 'checkpoint_id|student_no' -> row
+        FB: (D.fb || []).reduce(function (m, r) { m[r.checkpoint_id + '|' + r.student_no] = r; return m; }, {}) };
     },
 
     // the weighted median (deck AL0 rules): stack weights from the lowest level; exact half = tie, lower one used
@@ -3474,8 +3489,13 @@ class Component extends DCLogic {
         const kv = {};
         String(c).split(';').forEach((p) => { const e = p.indexOf('='); if (e > 0) kv[p.slice(0, e).trim().toLowerCase()] = p.slice(e + 1).trim(); });
         const code = kv['sub-criterion'] || kv.criterion;
+        // feedback to each student (12-19): a summary, a link to the full report, and draft or confirmed
+        if (kv.checkpoint && /^(summary|link|status)$/.test(kv.feedback || '')) {
+          const g0 = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
+          (g0.fb = g0.fb || {})[kv.feedback] = j; return;
+        }
         if (!kv.checkpoint || !code) return;
-        const g = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [] };
+        const g = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
         SET.forEach((s) => { if (!kv[s]) return; if (g.set[s] && g.set[s] !== kv[s]) g.clash.push(s); else g.set[s] = kv[s]; });
         g.cols.push({ j: j, sub: !!kv['sub-criterion'], code: code, parent: kv.parent || '' });
       });
@@ -3526,9 +3546,23 @@ class Component extends DCLogic {
             out.push(c.sub_code ? { sub_code: c.sub_code, student_no: no, level: lv } : c.sub ? { item_id: c.item_id, student_no: no, level: lv } : { criterion_id: c.criterion_id, student_no: no, level: lv });
           });
         });
+        // feedback rows: a summary and/or a link per student; status 'draft' keeps it from the student
+        const fbRows = [], fbBad = [];
+        if (g.fb && (g.fb.summary != null || g.fb.link != null)) rows.slice(idRow + 2).forEach((r) => {
+          const no = String(r[0] || '').trim(); if (!no || !known.has(no)) return;
+          const sum = g.fb.summary != null ? String(r[g.fb.summary] || '').trim() : '', link = g.fb.link != null ? String(r[g.fb.link] || '').trim() : '';
+          if (!sum && !link) return;
+          if (link && !/^https:\/\//.test(link)) { fbBad.push(no); return; }
+          fbRows.push({ student_no: no, summary: sum || null, link: link || null, status: g.fb.status != null && /draft/i.test(String(r[g.fb.status] || '')) ? 'draft' : 'confirmed' });
+        });
+        if (fbBad.length) problems.push(g.label + ': feedback links must start with https:// (' + fbBad.slice(0, 5).join(', ') + ').');
+        let fbNew = 0;
+        if (k) fbRows.forEach((f) => { const cur = S.FB && S.FB[k.checkpoint_id + '|' + f.student_no]; if (!cur || cur.summary !== f.summary || cur.link !== f.link || cur.status !== f.status) fbNew++; });
+        else fbNew = fbRows.length;
         if (unknown.size) problems.push(g.label + ': student numbers not on the class list: ' + [...unknown].join(', ') + '.');
         if (bad.length) problems.push(g.label + ': values other than E, P, D, NI or N/O: ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' …' : '') + '.');
-        if (!out.length) return;   // an empty group is skipped, never wiped
+        if (!out.length && !fbRows.length) return;   // an empty group is skipped, never wiped
+        if (!out.length && !k) { problems.push(g.label + ': feedback without ratings, and Arete has no such checkpoint yet. Import its ratings first.'); return; }
         // compare with what Arete holds
         let added = 0, changed = 0, same = 0, removed = 0;
         if (k) {
@@ -3546,8 +3580,9 @@ class Component extends DCLogic {
         // a new checkpoint uses the criteria that hold ratings, and the parents of its new sub-criteria
         const codes = [...new Set(out.filter((x) => x.criterion_id).map((x) => x.criterion_id).concat(newSubs.map((s) => s.parent_criterion_id)))];
         groups.push({ m: m, k: k, label: g.label, head: g.head, rows: out, codes: codes,
-          newSubs: newSubs, added: added, changed: changed, same: same, removed: removed, when: when,
-          todo: !k || newSubs.length > 0 || added + changed + removed > 0 });   // a checkpoint already up to date is left alone
+          newSubs: newSubs, added: added, changed: changed, same: same, removed: removed, when: when, fb: fbRows, fbNew: fbNew,
+          rateTodo: !k || newSubs.length > 0 || added + changed + removed > 0,
+          todo: !k || newSubs.length > 0 || added + changed + removed > 0 || fbNew > 0 });   // a checkpoint already up to date is left alone
       });
     });
     return { groups: groups, problems: problems };
@@ -3584,8 +3619,9 @@ class Component extends DCLogic {
           .then((made) => { const ids = {}; made.forEach((i) => { ids[i.code] = i.item_id; });
             return g.rows.map((x) => x.sub_code ? { item_id: ids[x.sub_code], student_no: x.student_no, level: x.level } : x); });
       };
-      return make.then((id) => subs(id).then((rows) => db.rpc('outcome_upload_checkpoint', Object.assign({ p_checkpoint_id: id, p_rows: rows, p_source: 'import' }, uploadId ? { p_upload_id: uploadId } : {}))))
-        .then((c) => { n += typeof c === 'number' ? c : (c.added || 0) + (c.changed || 0) + (c.removed || 0); });
+      return make.then((id) => (g.rateTodo ? subs(id).then((rows) => db.rpc('outcome_upload_checkpoint', Object.assign({ p_checkpoint_id: id, p_rows: rows, p_source: 'import' }, uploadId ? { p_upload_id: uploadId } : {})))
+          .then((c) => { n += typeof c === 'number' ? c : (c.added || 0) + (c.changed || 0) + (c.removed || 0); }) : Promise.resolve())
+        .then(() => g.fbNew ? db.upsert('outcome_student_feedback', g.fb.map((f) => Object.assign({ checkpoint_id: id }, f)), 'checkpoint_id,student_no') : null));
     });
     steps.reduce((p, f) => p.then(f), Promise.resolve())
       .then(() => { const off = this.state.off; delete this.data[off]; ARETE.course.forget(off); this.cpCount = this.cpCount || {}; this.cpCount[off] = (this.cpCount[off] || 0) + imp.groups.filter((g) => !g.k).length;
@@ -3629,7 +3665,8 @@ class Component extends DCLogic {
     const groups = (imp.groups || []).map((g) => ({ method: g.m.name, label: g.label,
       status: (g.k ? 'Existing checkpoint' : 'New checkpoint · ' + [g.when.from ? g.when.from + (g.when.to ? ' – ' + g.when.to : '') : 'no date', g.when.kind, g.when.reading === 'own' ? 'own reading only' : 'progress'].join(' · '))
         + (g.newSubs.length ? ' · new sub-criteria ' + g.newSubs.map((s) => s.code + ' (' + s.name + ')').join(', ') : ''),
-      counts: g.rows.length + ' ratings' + (!g.todo ? ' · no changes, skipped' : g.k ? ' · ' + g.added + ' new, ' + g.changed + ' changed, ' + g.same + ' unchanged' + (g.removed ? ', ' + g.removed + ' removed' : '') : ''),
+      counts: g.rows.length + ' ratings' + (!g.todo ? ' · no changes, skipped' : !g.rateTodo ? ' · unchanged' : g.k ? ' · ' + g.added + ' new, ' + g.changed + ' changed, ' + g.same + ' unchanged' + (g.removed ? ', ' + g.removed + ' removed' : '') : '')
+        + (g.fb.length ? ' · feedback for ' + g.fb.length + ' students' + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + (g.k && !g.fbNew ? ', unchanged' : '') : ''),
       cs: 'padding: 8px 12px 8px 0; border-bottom: 1px solid #EEEEEE' + (g.todo ? '' : '; color: #9A9A9A') }));
     const todo = (imp.groups || []).filter((g) => g.todo);
     const removed = todo.reduce((s2, g) => s2 + g.removed, 0), total = todo.reduce((s2, g) => s2 + g.rows.length, 0);
@@ -4032,6 +4069,13 @@ class Component extends DCLogic {
       meta: blocks[i].kind === 'Every student' ? '' : blocks[i].title, // a lighter heading than the category bands above (user, 12-19): part of the block, not a new one
       band: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; padding: 12px 14px 4px; color: #2E1648; background: #F3EFF7; border-top: 3px solid #2E1648', note: '' }, blocks[i].rsBlock));
     // (Courses by term removed, user 12-19: the course table above is the evidence; Telos keeps the requirements)
+    // feedback from instructors (12-19): each course's methods, a summary and a link to the full report
+    const fbList = offs.map((o) => P.byOff[o.offering_id]).filter((S) => S && S.FB).map((S) => {
+      const items = S.cps.slice().sort(K.cpOrder).map((k) => { const f = S.FB[k.checkpoint_id + '|' + s.no]; if (!f) return null;
+        const m = S.methods.find((x) => x.rubric_id === k.rubric_id);
+        return { method: (m ? m.name + ' \u00b7 ' : '') + k.label, summary: f.summary || '', link: f.link || '', hasLink: !!f.link, draft: f.status === 'draft' }; }).filter(Boolean);
+      return items.length ? { course: code(S.o) + ' ' + titleOf(S.o), term: S.term, items: items } : null;
+    }).filter(Boolean);
 
     const y = yearOf(s);
     return Object.assign(out, {
@@ -4058,6 +4102,7 @@ class Component extends DCLogic {
       showIlo: () => { this.al1Set = 'ilo'; this.setState({}); }, showPlo: () => { this.al1Set = 'plo'; this.setState({}); },
       setNote: al1Set === 'ilo' ? 'Institutional Learning Outcomes, from every course on a program map' : progs.length ? 'Program Learning Outcomes, one block per declared major' : 'No declared major yet; read through the ILOs',
       blocks: blocks.filter((b) => !b.set || b.set === al1Set),
+      fbList: fbList, hasFb: fbList.length > 0,
       foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; The Result at the foot of each block is worked as at the foot of AL0: the credit-weighted median of the course results, the bar showing each level\u2019s share of the credits with the 50% mark (a tie goes to the lower level). All I, R, A counts every rated course and A only the A courses only; a result is outlined while a course behind it is still in progress.'
     });
   }
