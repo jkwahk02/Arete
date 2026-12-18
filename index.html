@@ -4732,7 +4732,7 @@ class Component extends DCLogic {
     const nCourses = P.S.length;
     return {
       ready: true, legend: [ARETE.LEG.levels('no result yet')],  // the A-point courses section is gone (user, 12-19: A only covers it)
-      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair · writes the program report' : 'Read only' },
+      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair' : 'Read only' },
       pop: { total: P.students.length, what: P.undeclared ? 'taking its courses' : 'declared', groups: groups },
       whoP: P.undeclared ? 'students' : 'majors', whoT: P.undeclared ? 'Students' : 'Majors',
       hasProgs: P.progs.length > 1,
