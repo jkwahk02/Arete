@@ -620,7 +620,7 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"></span></div>
 
 
-<template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button></span></div></template>
+<template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></div></template>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 90px 240px 1fr">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 15px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="padding: 9px 12px; font-size: 15px; font-weight: 500; border-bottom: 1px solid #F0ECF5">{{d.title}}</span><span style="padding: 9px 12px; font-size: 15px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
@@ -4053,12 +4053,13 @@ class Component extends DCLogic {
     };
     const evRow = (plos) => offs.map((o) => evOf(o, plos)).filter(Boolean);
 
-    const blocks = [], al1Set = this.al1Set || 'ilo';
+    const blocks = [];
     // 1. ILOs, for every student: every course on any program's map, through that program's PLO -> ILO links
     const ilos = P.ilos || [], pim = P.pim || [];
     blocks.push(Object.assign({ set: 'ilo', kind: 'Every student', title: 'Institutional Learning Outcomes', meta: 'from every course on a program map, through PLO \u2192 ILO links', band: band('#502579'), note: '' },
       ilos.length ? timeline(ilos.map((i) => ({ code: i.ilo_code, title: i.title,
         ev: evRow(P.plos.filter((p) => pim.some((m) => m.plo_id === p.plo_id && m.ilo_code === i.ilo_code))) }))) : { note: 'The ILOs are not in Arete yet.' }));
+    const al1Set = this.al1Set || 'plo';  // every student has PLOs (IF has them too: user, 12-19)
     // 2. each declared program: its PLOs, or a line saying how it is read
     progs.forEach((g) => {
       const head = { set: 'plo', kind: g.kind, title: g.name, band: band(g.live ? '#2E1648' : '#77707F') };
