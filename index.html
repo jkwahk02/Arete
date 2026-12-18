@@ -32,6 +32,9 @@ body{margin:0;background:#FFFFFF}
 .si-f .gbtn:hover{border-color:#111111}
 .si-by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
 .si-by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* View as (owner only, read-only), as in Ergon: a pill at the foot of the window */
+.viewas{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;background:#111;color:#F5F1E8;padding:9px 16px;border-radius:999px;font-size:13px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.viewas b{color:#F2C14E;font-weight:500}.viewas a{color:#F2C14E;margin-left:10px}
 </style>
 <style>
 /* loading screen: a slim stepped progress bar, the current step, and a shimmer of the page to come */
@@ -2032,9 +2035,27 @@ return { parseQuery: parseQuery, runQuery: runQuery };
   // Reads are tried twice (Apps Script now and then drops an answer under load); writes once,
   // so a lost answer never saves the same thing twice.
   var READ_OPS = ['me', 'get', 'batch'];
+  // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
+  // (kept in sessionStorage, shared with student/). It starts from the list in the student app (student/, signed in as the
+  // owner): a faculty member opens here, a student there. The gateway checks that the signed-in person is its owner and
+  // refuses every save. Stop goes back to that list, which ends it (user, 12-19: student app + another faculty's view).
+  var VIEW_AS = (function () {
+    var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
+    try { if (v === '') sessionStorage.removeItem('arete_view_as'); else if (v) sessionStorage.setItem('arete_view_as', v); return sessionStorage.getItem('arete_view_as') || ''; } catch (e) { return v || ''; }
+  })();
+  window.ARETE_VIEW_AS = VIEW_AS;   // the participation page (student/?student=) is read as the same person
+  if (VIEW_AS) {
+    var addPill = function () {
+      var vb = document.createElement('div'), e = VIEW_AS.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+      vb.className = 'viewas'; vb.setAttribute('role', 'status');
+      vb.innerHTML = 'Viewing Arete Pro as <b>' + e + '</b> · read-only <a href="' + location.pathname.replace(/[^/]*$/, '') + 'student/?as=">Stop</a>';
+      document.body.appendChild(vb);
+    };
+    if (document.body) addPill(); else document.addEventListener('DOMContentLoaded', addPill);
+  }
   function gw(op, body) {
     var send = function (idToken, tries) {
-      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken;
+      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken; if (VIEW_AS && idToken) req.viewAs = VIEW_AS;
       return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
         .then(function (r) { if (!r.ok) throw new Error('The Arete server did not answer. Check your connection and try again.'); return r.json(); })
         .catch(function (ex) {
@@ -3037,7 +3058,7 @@ class Component extends DCLogic {
       showClo: () => this.setState({ set: 'CLO' }), showPlo: () => this.setState({ set: 'PLO' }),
       isLo: this.state.view !== 'pes', isPes: this.state.view === 'pes', tgLo: this.state.view !== 'pes' ? tgOn : '', tgPes: this.state.view === 'pes' ? tgOn : '',
       showLo: () => this.setState({ view: 'lo' }), showPes: () => this.setState({ view: 'pes' }),
-      pesSrc: 'student/?embed=1&student=' + encodeURIComponent(stu.no) + '&offering=' + encodeURIComponent(S.o.offering_id),
+      pesSrc: 'student/?embed=1&student=' + encodeURIComponent(stu.no) + '&offering=' + encodeURIComponent(S.o.offering_id) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : ''),
       pes: pesV,
       dataOpen: dataOpen ? 'true' : false, dataLabel: dataOpen ? 'Hide' : 'Show and import',
       loSum: 'Rubric ratings workbook' + (S.lastDate ? ' \u00b7 uploaded up to ' + fmtDate(S.lastDate) : ' \u00b7 no ratings yet'),
@@ -3935,7 +3956,7 @@ class Component extends DCLogic {
           { s: 'background: #F1F1F1; border-radius: 7px', t: 'Telos requirement the course satisfies (reference only)' }] }],
       stu: { name: ARETE.who(s.no, s.name), no: ARETE.sno(s.no),
         // Arete for Students (12-15): the same page the student sees, opened as faculty (student/?student=)
-        openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no); },
+        openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : ''); },
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,

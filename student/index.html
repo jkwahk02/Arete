@@ -286,6 +286,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--p);outline-offset:2
 #gate .gf .va-l button{display:flex;width:100%;min-height:40px;justify-content:space-between;gap:12px;align-items:center;padding:6px 12px;border:0;border-bottom:1px solid #EFEFEF;background:#FFFFFF;color:#111;text-align:left;font-size:14px;font-weight:400}
 #gate .gf .va-l button:hover,#gate .gf .va-l button:focus-visible{background:#F4F0F8}
 #gate .va-l small{color:#6B6B6B;font-size:12px}
+#gate .gf .va-g{position:sticky;top:0;z-index:1;margin:0;padding:6px 12px;background:#F7F7F7;border-bottom:1px solid #E6E6E6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B}
 #gate .by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
 #gate .by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 
@@ -514,10 +515,11 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
   var OFFERING = (new URLSearchParams(location.search).get('offering') || '').trim();   // AL0: only this course's run
   // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
   // (kept in sessionStorage, shared with faculty Arete). The gateway checks that the signed-in person is its owner and
-  // refuses every save. ?as= alone stops it. Signed in as the owner, this page opens on a list of students to pick from
-  // (View as is in the student app only, by the user's choice 12-19; faculty Arete has none).
-  // not with ?student= (faculty view, AL0's frame): that page is read as the signed-in teacher or advisor
-  var VIEW_AS = STUDENT ? '' : (function () {
+  // refuses every save. ?as= alone stops it. Signed in as the owner, this page opens on a list to pick from: a student opens
+  // here, a faculty member in faculty Arete (../?as=), Arete Pro as they see it (user, 12-19).
+  // ?student= (faculty view, AL0's frame) takes it only from its own address (&as=, added by faculty Arete while it views
+  // as a faculty member), never from the tab, so a student chosen here never leaks into a teacher's frame
+  var VIEW_AS = STUDENT ? String(new URLSearchParams(location.search).get('as') || '').trim().toLowerCase() : (function () {
     var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
     try { if (v === '') sessionStorage.removeItem('arete_view_as'); else if (v) sessionStorage.setItem('arete_view_as', v); return sessionStorage.getItem('arete_view_as') || ''; } catch (e) { return v || ''; }
   })();
@@ -632,25 +634,34 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
   // View as: the owner picks a student (the gateway lets only its owner view as someone, and only reads)
   function pickStudent(me) {
     document.title = 'Arete · View as';
-    show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>View as: choose a student to see Arete as they see it, read-only. Stop in the bar at the foot of the page brings you back here.</p>' +
-         '<input type="search" class="va-q" id="vaQ" placeholder="Name, student no. or email" aria-label="Find a student" autocomplete="off">' +
-         '<div class="va-l" id="vaL" role="list" aria-label="Students"><p class="note" style="padding:10px 12px">Loading students…</p></div>' +
+    show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>View as: choose a student to see Arete as they see it, or a faculty member to see their Arete Pro, read-only. Stop in the bar at the foot of the page brings you back here.</p>' +
+         '<input type="search" class="va-q" id="vaQ" placeholder="Name, student no. or email" aria-label="Find a person" autocomplete="off">' +
+         '<div class="va-l" id="vaL" aria-label="People"><p class="note" style="padding:10px 12px">Loading…</p></div>' +
          '<p class="note">Your faculty Arete is at <a href="../">Arete Pro</a>.</p>');
-    gw('get', { table: 'students', params: 'status=eq.Enrolled&select=id,name_en,email' }).then(function (rows) {
-      var list = (rows || []).filter(function (x) { return x.email; }).sort(function (a, b) { return String(a.name_en || '').localeCompare(String(b.name_en || '')); });
-      var draw = function () {
+    var byName = function (a, b) { return String(a.name_en || '').localeCompare(String(b.name_en || '')); };
+    Promise.all([gw('get', { table: 'faculty_profiles', params: 'select=name_en,email' }).catch(function () { return []; }),
+                 gw('get', { table: 'students', params: 'status=eq.Enrolled&select=id,name_en,email' })]).then(function (r) {
+      var mine = String(me.email || '').toLowerCase();
+      var fac = (r[0] || []).filter(function (x) { return x.email && String(x.email).toLowerCase() !== mine; }).sort(byName);
+      var list = (r[1] || []).filter(function (x) { return x.email; }).sort(byName);
+      var group = function (t, rows, faculty) {
         var q = document.getElementById('vaQ').value.trim().toLowerCase();
-        var hit = list.filter(function (x) { return !q || [x.name_en, x.id, x.email].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; }); });
-        document.getElementById('vaL').innerHTML = hit.length ? hit.slice(0, 200).map(function (x) {
-          return '<button type="button" role="listitem" data-as="' + esc(String(x.email).toLowerCase()) + '"><span>' + esc(x.name_en || x.email) + '</span><small>' + esc(x.id) + '</small></button>';
-        }).join('') : '<p class="note" style="padding:10px 12px">No student matches.</p>';
+        var hit = rows.filter(function (x) { return !q || [x.name_en, x.id, x.email].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; }); });
+        return hit.length ? '<div role="group" aria-label="' + t + '"><p class="va-g">' + t + '</p>' + hit.slice(0, 200).map(function (x) {
+          return '<button type="button" data-as="' + esc(String(x.email).toLowerCase()) + '"' + (faculty ? ' data-fac="1"' : '') + '><span>' + esc(x.name_en || x.email) + '</span><small>' + esc(faculty ? 'Arete Pro' : x.id) + '</small></button>';
+        }).join('') + '</div>' : '';
+      };
+      var draw = function () {
+        var h = group('Faculty', fac, true) + group('Students', list, false);
+        document.getElementById('vaL').innerHTML = h || '<p class="note" style="padding:10px 12px">No one matches.</p>';
       };
       document.getElementById('vaQ').addEventListener('input', draw);
       document.getElementById('vaL').addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-as]'); if (b) location.href = location.pathname + '?as=' + encodeURIComponent(b.getAttribute('data-as'));
+        var b = e.target.closest('button[data-as]'); if (!b) return;
+        location.href = (b.hasAttribute('data-fac') ? '../' : location.pathname) + '?as=' + encodeURIComponent(b.getAttribute('data-as'));
       });
       draw(); document.getElementById('vaQ').focus();
-    }, function (ex) { document.getElementById('vaL').innerHTML = '<p class="err" role="alert" style="padding:10px 12px">' + esc((ex && ex.message) || 'Could not load the students.') + '</p>'; });
+    }, function (ex) { document.getElementById('vaL').innerHTML = '<p class="err" role="alert" style="padding:10px 12px">' + esc((ex && ex.message) || 'Could not load the list.') + '</p>'; });
   }
 
   window.addEventListener('hashchange', function () {
