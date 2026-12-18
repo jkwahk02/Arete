@@ -734,7 +734,7 @@ function headSum(s,V){
  const k=g.length?g[0][0]:need[0];
  const next=k?`For your next course, try one thing: <b>${NEXT[k]}</b>.${g.length?` That alone would have added +${g[0][1].toFixed(1)} to your PES here.`:''}`
   :t=='In full stride'?'Bring the same energy to your next course.':'Keep building on what worked for you here.';
- return `${open} You finished <b>${t.toLowerCase()}</b> (PES ${V.pes.toFixed(1)}, ${s.points} of 10 points) as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>: ${STRENGTH[V.style]||'you took part in your own way'}. ${trend} ${next}`}
+ return `${open} You finished <b>${t.toLowerCase()}</b> as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>: ${STRENGTH[V.style]||'you took part in your own way'}. ${trend} ${next}`}
 const ASOF=null;
 let cur=studs[0],X=null,Y=null,CV=null;
 function render(){
