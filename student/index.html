@@ -747,7 +747,7 @@ function render(){
   document.getElementById('menu').innerHTML=`<div class="crs-in">${TG.map(([k,cs])=>`<div class="grp">${esc(k)}</div>`+cs.map(c=>`<button type="button" class="rail" data-crs="${esc(c.key)}"${c.cur?' aria-current="page"':''} title="${esc(c.code+' '+c.name+' · '+(c.term||term))}"><b>${esc(c.code)}</b><span class="rail-more">${esc(c.name)}</span></button>`).join('')).join('')}</div>`;
   document.getElementById('dd-crs').innerHTML=TG.map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="${esc(c.key)}"${c.cur?' selected':''}>${esc(c.code+' '+c.name)}</option>`).join('')}</optgroup>`).join('');}
  {const C=DATA.course||{},term=C.term||DATA.term||'',prof=C.professor||'';
-  document.getElementById('crsHd').innerHTML=`<span class="cc">${esc(sec.code)}</span><h2>${esc(C.title||sec.name)}</h2><div class="cm">${[term,prof?'Instructor: '+prof:''].filter(Boolean).map(esc).join(' · ')}</div>`;}
+  document.getElementById('crsHd').innerHTML=`<span class="cc">${esc(sec.code)}</span><h2>${esc(C.title||sec.name)}</h2><div class="cm">${[term,prof?'Instructor: '+(/^(prof|dr)\b\.?/i.test(prof)?prof:'Prof. '+prof):''].filter(Boolean).map(esc).join(' · ')}</div>`;}
  document.getElementById('headline').innerHTML=headFor(s,V);
  const att=attendance(V.att);
  const band=p=>p>=55?['55+',PV[4]]:p>=45?['45–55',PV[3]]:p>=40?['40–45',PV[2]]:p>=35?['35–40',PV[1]]:['<35',PV[0]];
