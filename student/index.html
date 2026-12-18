@@ -573,10 +573,17 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
       if (!runs.length) {
         show('<p>Welcome, ' + esc(String(me.name || '').trim().split(/\s+/)[0]) + '.</p><p>No participation results have been released to you yet. They appear here once your instructor publishes the final results of a completed course.</p><p><a href="#signout">Sign out</a></p>'); return;
       }
-      var run = runs[0], ctx = run.context || {}, rec = Object.assign({}, run.data, { sid: 'ME', rep: true });
+      // one menu entry per course (the newest run of each); ?crs=<offering_id> picks the course shown (12-18)
+      var byC = [], seen = {};
+      runs.forEach(function (x) { var k = x.course && x.course.offering_id != null ? String(x.course.offering_id) : String(x.run_id); if (!seen[k]) { seen[k] = 1; byC.push({ k: k, r: x }); } });
+      var want = new URLSearchParams(location.search).get('crs'); if (!want) { try { want = sessionStorage.getItem('arete.crs'); } catch (e) {} }
+      var pick = byC.filter(function (c) { return c.k === want; })[0] || byC[0];
+      var courses = byC.map(function (c) { var cx = c.r.context || {}, sc = (cx.sec || {})[(c.r.data || {}).section] || {};
+        return { key: c.k, code: sc.code || (c.r.course && c.r.course.title) || c.k, name: sc.name || '', term: cx.term || '', cur: c === pick }; });
+      var run = pick.r, ctx = run.context || {}, rec = Object.assign({}, run.data, { sid: 'ME', rep: true });
       var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '', method: ctx.method || null,
                    head: rec.head ? { ME: rec.head } : {}, head_noted: rec.head_noted ? { ME: rec.head_noted } : {}, notes: rec.notes ? { ME: rec.notes } : {},
-                   me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec] };
+                   me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec], courses: courses };
       document.getElementById('gate').hidden = true;
       if (note && !EMBED) banner(note, '../#al1', 'Back to Arete');
       window.AS_START(DATA);
@@ -726,8 +733,11 @@ function render(){
  const nextCp=V.cut?(s.zoom.find(z=>z.d>=V.cut)||null):null,lastD=V.cut?s.classes.filter(c=>c.d<V.cut).slice(-1)[0].d:null;
  {const d=new Date(),m=d.getMonth(),term=(m>=7?'Fall ':m<=5?'Spring ':'Summer ')+d.getFullYear();document.getElementById('gsub').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+term;}
  {const term=DATA.term||'Completed',g=(SHOW_PROGRESS&&V.kind=='form')?'In progress':term;
-  document.getElementById('menu').innerHTML=`<div class="crs-in"><div class="grp">${esc(g)}</div><button type="button" class="rail" aria-current="page" title="${esc(sec.code+' '+sec.name+' · '+term)}"><b>${esc(sec.code)}</b><span class="rail-more">${esc(sec.name)}</span></button></div>`;
-  document.getElementById('dd-crs').innerHTML=`<optgroup label="${esc(g)}"><option selected>${esc(sec.code+' '+sec.name)}</option></optgroup>`;}
+  // every course with released results (DATA.courses, 12-18), grouped by term; the one shown is marked
+  const CR=(DATA.courses&&DATA.courses.length)?DATA.courses:[{key:'',code:sec.code,name:sec.name,term:term,cur:true}],TG=[];
+  CR.forEach(c=>{const k=c.cur?g:(c.term||term);let x=TG.find(t=>t[0]==k);if(!x)TG.push(x=[k,[]]);x[1].push(c)});
+  document.getElementById('menu').innerHTML=`<div class="crs-in">${TG.map(([k,cs])=>`<div class="grp">${esc(k)}</div>`+cs.map(c=>`<button type="button" class="rail" data-crs="${esc(c.key)}"${c.cur?' aria-current="page"':''} title="${esc(c.code+' '+c.name+' · '+(c.term||term))}"><b>${esc(c.code)}</b><span class="rail-more">${esc(c.name)}</span></button>`).join('')).join('')}</div>`;
+  document.getElementById('dd-crs').innerHTML=TG.map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="${esc(c.key)}"${c.cur?' selected':''}>${esc(c.code+' '+c.name)}</option>`).join('')}</optgroup>`).join('');}
  document.getElementById('headline').innerHTML=headFor(s,V);
  const att=attendance(V.att);
  const band=p=>p>=55?['55+',PV[4]]:p>=45?['45–55',PV[3]]:p>=40?['40–45',PV[2]]:p>=35?['35–40',PV[1]]:['<35',PV[0]];
@@ -890,6 +900,10 @@ document.getElementById('sim').addEventListener('click',e=>{const sb=e.target.cl
  if(p=='best'){const b=HAB6.map(k=>{const q=Object.fromEntries(HAB6.map(h=>[h,0]));q[k]=1;return [k,simCalc(cur,q).now]}).sort((a,b)=>b[1]-a[1])[0];if(b)sel[b[0]]=1}
  render();return}const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;simSel(cur.sid)[b.dataset.k]=+b.dataset.v;render()});
 document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mode=b.dataset.m;render()});
+// switching course reloads the page with ?crs=: each course's run brings its own context (bands, styles, distributions)
+{const go=k=>{if(!k)return;try{sessionStorage.setItem('arete.crs',k)}catch(e){}const u=new URL(location.href);if(!/^https?:$/.test(u.protocol)){location.reload();return}u.searchParams.set('crs',k);location.href=u.toString()};
+ document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-crs]');if(b&&!b.hasAttribute('aria-current'))go(b.dataset.crs)});
+ document.getElementById('dd-crs').addEventListener('change',e=>go(e.target.value));}
 render();
 
 // PES explainer (12-18). The method comes with the run (context.method) when the export adds it; until then the
