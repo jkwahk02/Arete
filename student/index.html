@@ -310,7 +310,7 @@ html.embed,.embed body{min-height:0 !important;height:auto !important;overflow:h
 .embed #gate .gf{padding:0}
 
 /* PES explainer (12-18): an (i) next to the result opens how PES and points were calculated */
-.lbl:has(>.ib){white-space:normal}.ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;margin:0 0 0 6px;padding:0;border:1px solid var(--p);border-radius:50%;background:#fff;color:var(--p);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:1px;letter-spacing:0}
+.sh-t{display:inline-flex;align-items:center;gap:2px}.ib{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;margin:0 0 0 6px;padding:0;border:1px solid var(--p);border-radius:50%;background:#fff;color:var(--p);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:1px;letter-spacing:0}
 .ib:hover,.ib:focus-visible{background:var(--p);color:#fff;outline:none}
 dialog.how{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:none;border-radius:6px;box-shadow:0 18px 60px rgba(46,22,72,.28);color:var(--ink)}
 dialog.how::backdrop{background:rgba(30,16,46,.45)}
@@ -369,7 +369,7 @@ dialog.how::backdrop{background:rgba(30,16,46,.45)}
   <div class="hm-body">
    <p class="headline" id="headline"></p>
    <div class="row kpis">
-    <div class="panel" aria-labelledby="kT"><div class="sh"><h2 id="kT">Your result</h2><span class="lbl" id="kL">end of term</span></div><div class="kp" id="kp"></div></div>
+    <div class="panel" aria-labelledby="kT"><div class="sh"><span class="sh-t"><h2 id="kT">Your result</h2><button type="button" class="ib" data-how="pes" aria-haspopup="dialog" aria-label="How your PES and points were calculated" title="How your PES and points were calculated">i</button></span><span class="lbl" id="kL">end of term</span></div><div class="kp" id="kp"></div></div>
     <div class="panel" aria-labelledby="yT"><div class="sh"><h2 id="yT">Your participation style</h2><span class="lbl" id="yL">one of five across 40 students</span></div><div id="sty"></div></div>
    </div>
 
@@ -708,8 +708,8 @@ function render(){
  document.getElementById('kT').textContent='Your result';document.getElementById('kL').textContent=V.kind=='sum'?'end of term':'so far';
  document.getElementById('kp').innerHTML=V.kind=='sum'?`
   <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
-  <div><div class="lbl">PARTICIPATION POINTS<button type="button" class="ib" data-how="pts" aria-haspopup="dialog" aria-label="How your points were set" title="How your points were set">i</button></div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at 8.5</b>: attendance under 80%</p>':''}</div>
-  <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS<button type="button" class="ib" data-how="pes" aria-haspopup="dialog" aria-label="How your PES was calculated" title="How your PES was calculated">i</button></div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
+  <div><div class="lbl">PARTICIPATION POINTS</div><div class="v">${ptsNow}<small> / 10</small></div><div class="dots">${dotsOf(ptsNow)}</div>${att.pct<.8?'<p><b>Capped at 8.5</b>: attendance under 80%</p>':''}</div>
+  <div class="pesd"><div class="pesh"><div><div class="lbl">FINAL PES · IN SECTION · SETS YOUR POINTS</div><div class="v">${V.pes.toFixed(1)}<small class="vm"><b>${s.mid.pes.toFixed(1)}</b> mid-term</small></div></div></div>${pesHist(s,V.pes,ptsNow)}</div>`
   :`<div><div class="lbl">${V.kind=='sum'?'FINAL PES':'PES SO FAR'} · IN SECTION</div><div class="v">${V.pes.toFixed(1)}${V.kind=='sum'?`<small class="vm">● end of term &nbsp;&nbsp;<b>${s.mid.pes.toFixed(1)}</b> ○ mid-term</small>`:''}</div>${V.kind=='sum'?scaleBar(V.pes,s.mid.pes,'mid-term'):scaleBar(V.pes,V.pred,'expected at end')}${V.kind=='sum'?'':'<p>○ expected at end of term</p>'}</div>
   <div><div class="lbl">EXPECTED AT END OF TERM</div><div class="v">${V.pred.toFixed(1)}</div><span class="chip" style="background:${TC[V.pred_tier]}">${esc(V.pred_tier)}</span><p>${V.flag?'Below 45: your instructor will check in':'Above 45: no check-in needed'} · forecast from ${V.fc=='recent'?'your last 5 classes':'all your classes so far'}</p></div>
   <div><div class="lbl">ATTENDANCE · OFFICIAL LMS</div><div class="v">${Math.round(att.pct*100)}<small>%</small></div><p>${att.x} absence${att.x==1?'':'s'}${V.kind=='form'?' so far':''}${att.o?` · ${att.o} excused`:''}${att.pct<.8?' · <b>under 80%</b>':''}</p></div>
