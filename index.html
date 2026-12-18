@@ -710,6 +710,13 @@ body{margin:0;background:#FFFFFF}
 <span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button></span>
 </span>
 </div>
+<div style="{{fin.box}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><span style="font-size: 14px; font-weight: 600">{{fin.head}}</span><span style="font-size: 13px; color: #6B6B6B">{{fin.sub}}</span>
+<span style="margin-left: auto; display: flex; gap: 8px"><template data-if="fin.cancel"><button type="button" class="xb" onClick="{{fin.stop}}">Cancel</button></template><template data-if="fin.btn"><button type="button" class="xb" onClick="{{fin.act}}">{{fin.btn}}</button></template></span></div>
+<template data-if="fin.open"><p style="margin: 10px 0 6px; font-size: 13px; color: #444444">Check what is in before you finalize. Students without a rating count as no evidence; you can reopen the course later.</p>
+<ul style="margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.7"><template data-for="fin.checks" data-as="c"><li><span style="{{c.s}}">{{c.mark}}</span> {{c.t}}</li></template></ul></template>
+<template data-if="fin.msg"><p style="margin: 8px 0 0; font-size: 13px; color: #8A3A0A">{{fin.msg}}</p></template>
+</div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="{{defsGrid}}">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="{{d.titleStyle}}">{{d.title}}</span><span style="padding: 9px 12px; font-size: 13px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
@@ -2179,7 +2186,7 @@ return { parseQuery: parseQuery, runQuery: runQuery };
     'outcome_rubrics', 'outcome_rubric_criteria', 'outcome_clos', 'outcome_clo_plo_map', 'outcome_criterion_clo_map',
     'outcome_curriculum_map', 'outcome_plos', 'outcome_ilos', 'outcome_plo_ilo_map',
     'outcome_checkpoints', 'outcome_checkpoint_criteria', 'outcome_checkpoint_items', 'outcome_ratings',
-    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles'];
+    'outcome_rating_history', 'outcome_course_reviews', 'outcome_performance_standards', 'outcome_roles', 'outcome_course_finals'];
   var TABLE_TTL = 5 * 60 * 1000, held = {};
   function table(name) {
     var h = held[name];
@@ -2344,6 +2351,12 @@ return { parseQuery: parseQuery, runQuery: runQuery };
       if (!m) return Promise.reject(new Error('Arete: patch needs table?column=eq.value (' + path + ')'));
       return gw('patch', { table: m[1], col: m[2], val: decodeURIComponent(m[3]), patch: body }).then(function (r) { forget(m[1]); return r; }, function (e) { forget(m[1]); throw e; });
     },
+    // delete rows matching one column (table?column=eq.value)
+    del: function (path) {
+      var m = path.match(/^([a-z_0-9]+)\?([a-z_0-9]+)=eq\.([^&]+)$/);
+      if (!m) return Promise.reject(new Error('Arete: del needs table?column=eq.value (' + path + ')'));
+      return gw('delete', { table: m[1], col: m[2], val: decodeURIComponent(m[3]) }).then(function (r) { forget(m[1]); return r; }, function (e) { forget(m[1]); throw e; });
+    },
     rpc: function (name, body) {
       var req = { op: 'rpc', fn: name, args: body || {} };
       if (LOCAL_RPC[name]) return LOCAL_RPC[name](body || {});
@@ -2443,9 +2456,10 @@ ARETE.db = window.ARETE_DB;
         o.course_base_id ? soft('outcome_curriculum_map?course_base_id=eq.' + encodeURIComponent(o.course_base_id) + '&select=plo_id,levels') : [],
         soft('ergon_v_class_roster?offering_id=eq.' + off + '&select=student_no,name_en&order=name_en.asc'),
         db.rest('outcome_checkpoints?offering_id=eq.' + off + '&select=checkpoint_id,rubric_id,label,held_from,held_to,kind,reading,sort_order&order=sort_order.asc,held_from.asc'),
-        soft('outcome_course_reviews?offering_id=eq.' + off + '&select=review_id,kind,target,note,status,created_by,created_at&order=created_at.desc')
+        soft('outcome_course_reviews?offering_id=eq.' + off + '&select=review_id,kind,target,note,status,created_by,created_at&order=created_at.desc'),
+        soft('outcome_course_finals?offering_id=eq.' + off + '&select=offering_id,note,finalized_by,finalized_at')
       ]).then(function (a) {
-        Object.assign(D, { rubrics: a[0], assess: a[1] || [], clos: a[2], curr: a[3] || [], roster: a[4], cps: a[5], reviews: a[6] });
+        Object.assign(D, { rubrics: a[0], assess: a[1] || [], clos: a[2], curr: a[3] || [], roster: a[4], cps: a[5], reviews: a[6], final: (a[7] || [])[0] || null });
         var rids = D.rubrics.map(function (r) { return r.uses_program_rubric_id || r.rubric_id; });
         var cids = D.cps.map(function (c) { return c.checkpoint_id; }), cloIds = D.clos.map(function (c) { return c.clo_id; });
         return Promise.all([
@@ -2540,7 +2554,7 @@ ARETE.db = window.ARETE_DB;
       var recent = latestId ? { id: latestId, at: recentRows[0].changed_at, by: recentRows[0].changed_by, rows: recentRows } : null;
       return { recent: recent, recentKey: recentKey, o: o, term: o.semester + ' ' + o.year, methods: methods, critById: critById, clos: D.clos, cloNo: cloNo,
         crClo: crClo, crPlo: crPlo, plos: plos, aPoint: aPoint, cps: D.cps, inUse: inUse, subs: subs, R: R, students: students, rosterOk: rosterOk,
-        rated: rated, lastDate: last, reviews: D.reviews };
+        rated: rated, lastDate: last, reviews: D.reviews, final: D.final };
     },
 
     // the weighted median (deck AL0 rules): stack weights from the lowest level; exact half = tie, lower one used
@@ -2661,17 +2675,15 @@ class Component extends DCLogic {
     const ploById = {}; P.plos.forEach((p) => { ploById[p.plo_id] = p; });
     const iloOf = (ploId) => (P.pim.find((m) => m.plo_id === ploId) || {}).ilo_code;
     const SbyOff = {}; P.S.forEach((S) => { SbyOff[S.o.offering_id] = S; });
-    // which reading Home uses: Auto takes each course's final results (Record) once every summative checkpoint
-    // of it has ratings, and its progress until then; Progress or Record holds every course to one (user, 12-19)
+    // which reading Home uses: Auto takes the final results (Record) of each course its teacher has finalized
+    // in AL2, and the progress of the rest; Progress or Record holds every course to one (user, 12-19)
     const hread = ['auto', 'progress', 'record'].includes(this.state.hread) ? this.state.hread : 'auto';
-    const cpHas = (S, k) => Object.keys(S.R).some((x) => x.indexOf(k.checkpoint_id + '|') === 0);
-    const finalOf = (S) => { const sm = S.cps.filter((k) => k.kind === 'summative'); return sm.length > 0 && sm.every((k) => cpHas(S, k)); };
-    const readOf = (S) => hread === 'auto' ? (finalOf(S) ? 'record' : 'progress') : hread;
+    const readOf = (S) => hread === 'auto' ? (S.final ? 'record' : 'progress') : hread;
     const poolMemo = new Map();
     const poolOf = (S) => { if (!poolMemo.has(S)) { const all = S.cps.slice().sort(K.cpOrder);
       poolMemo.set(S, readOf(S) === 'record' ? all.filter((k) => k.kind === 'summative') : all.filter((k) => k.reading === 'progress')); } return poolMemo.get(S); };
     const basis = (what) => hread === 'progress' ? 'latest progress on each ' + what : hread === 'record' ? 'final results (summative checkpoints) on each ' + what
-      : 'each course\u2019s final results once its summative checkpoints are rated, its progress until then, on each ' + what;
+      : 'final results of finalized courses, progress of the rest, on each ' + what;
     // one course's result for one student on one PLO, in the reading above (as on AL1)
     const res = (S, no, ploId) => {
       const cps = poolOf(S);
@@ -2774,7 +2786,7 @@ class Component extends DCLogic {
         sk: sankey('Where your evidence goes', 'Your courses this term \u2192 the PLOs they rate \u2192 the ILOs those PLOs link to.', [crs, oc.plosCol, oc.iloCol], linksCP.concat(oc.pi)),
         listT: 'Your courses this term', noList: mine.length ? '' : 'No courses in Arete this term.',
         list: mine.map((S) => { const n = S.cps.filter((k) => cpRated(S, k)).length;
-          return { code: code(S.o), title: titleOf(S.o), meta: S.students.length + ' students \u00b7 ' + (S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') : 'no checkpoints yet'),
+          return { code: code(S.o), title: titleOf(S.o), meta: S.students.length + ' students \u00b7 ' + (S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') + (S.final ? ' (finalized)' : '') : 'no checkpoints yet'),
             sq: sqs(ploIds.map((id) => S.plos.some((p) => p.plo_id === id) ? vote(results(S, id)) : null)), go: goTo('al2', S.o.offering_id) }; }) };
     };
     // ----- a program: its majors' PLO results, the A-point courses this term -----
@@ -2808,7 +2820,7 @@ class Component extends DCLogic {
         sk: sankey('Where the program\u2019s evidence comes from', 'A-point courses this term \u2192 PLOs \u2192 ILOs \u00b7 dashed = A-point, no ratings yet.', [crs, oc.plosCol, oc.iloCol], linksCP.concat(oc.pi)),
         listT: 'A-point courses this term', noList: aThis.length ? '' : 'No A-point course runs this term.',
         list: aThis.map((o) => { const S = SbyOff[o.offering_id], n = S ? S.cps.filter((k) => cpRated(S, k)).length : 0;
-          return { code: code(o), title: titleOf(o), meta: 'A-point: ' + plos.filter((p) => isA(o, p.plo_id)).map((p) => p.plo_code).join(', ') + ' \u00b7 ' + (S && S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') : 'no checkpoints yet'),
+          return { code: code(o), title: titleOf(o), meta: 'A-point: ' + plos.filter((p) => isA(o, p.plo_id)).map((p) => p.plo_code).join(', ') + ' \u00b7 ' + (S && S.cps.length ? n + ' of ' + S.cps.length + ' checkpoints rated \u00b7 ' + (readOf(S) === 'record' ? 'final results' : 'progress') + (S.final ? ' (finalized)' : '') : 'no checkpoints yet'),
             sq: sqs(plos.map((p) => S && S.plos.some((x) => x.plo_id === p.plo_id) ? vote(results(S, p.plo_id)) : null)), go: goTo('al2', o.offering_id) }; }) };
     };
     // ----- the institution: every student's ILO evidence through PLO links -----
@@ -2856,7 +2868,7 @@ class Component extends DCLogic {
     return { ready: true, greet: 'Welcome' + (first ? ', ' + first : ''),
       // the date and term line every suite Home uses (12-15); the role stays in the account menu
       greetSub: (() => { const d = new Date(), m = d.getMonth(); return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + ' \u00b7 ' + (m >= 7 ? 'Fall ' : m <= 5 ? 'Spring ' : 'Summer ') + d.getFullYear(); })(),
-      reads: [['auto', 'Auto', 'each course\u2019s final results once its summative checkpoints are rated, its progress until then'], ['progress', 'Progress', 'latest rating of each criterion, checkpoints counted in progress'], ['record', 'Record', 'final results: summative checkpoints']]
+      reads: [['auto', 'Auto', 'final results of the courses their teacher has finalized in AL2, progress of the rest'], ['progress', 'Progress', 'latest rating of each criterion, checkpoints counted in progress'], ['record', 'Record', 'final results: summative checkpoints']]
         .map((x) => ({ t: x[1], tip: x[2], on: hread === x[0] ? 'true' : 'false', pick: () => this.setState({ hread: x[0] }),
           s: 'min-height: 28px; padding: 0 10px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; ' + (hread === x[0] ? 'background: #2E1648; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #111111; box-shadow: inset 0 0 0 1px #CFCFCF') })),
       menu: menu, hl: R.hl, kpi: R.kpi, sk: R.sk, att: att, attN: att.length + (att.length === 1 ? ' item' : ' items'), noAtt: !att.length,
@@ -4084,7 +4096,7 @@ class Component extends DCLogic {
     let reading = this.state.reading;
     const anyProg = S.students.some((s) => Object.keys(K.pick(S, s.no, progCps)).length);
     if (reading == null || (typeof reading === 'number' && !rated.some((k) => k.checkpoint_id === reading)))
-      reading = anyProg || !rated.length ? 'progress' : rated[rated.length - 1].checkpoint_id;
+      reading = S.final && recCps.length ? 'record' : anyProg || !rated.length ? 'progress' : rated[rated.length - 1].checkpoint_id;
     const poolCps = reading === 'progress' ? progCps : reading === 'record' ? recCps : cps.filter((k) => k.checkpoint_id === reading);
     const pools = {}; S.students.forEach((s) => { pools[s.no] = K.pick(S, s.no, poolCps); });
     const rBtn = (on) => 'min-height: 32px; padding: 0 12px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; ' + (on ? 'background: #2E1648; color: #FFFFFF; font-weight: 600' : 'background: transparent; color: #111111; box-shadow: inset 0 0 0 1px #CFCFCF');
@@ -4154,6 +4166,34 @@ class Component extends DCLogic {
         empty: why, jumps: jumps };
     });
 
+    // Finalize term results (user, 12-19): what is in for each method, then the teacher marks the course final.
+    // A finalized course reads by its final results (Record) here and on Home; Reopen takes it back to progress.
+    const canFin = role === 'Course faculty', N = S.students.length, today = new Date().toISOString().slice(0, 10);
+    const nRated = (k) => S.students.filter((st) => (S.R[k.checkpoint_id + '|' + st.no] || []).length).length;
+    const checks = [];
+    S.methods.forEach((m) => {
+      const sm = cps.filter((k) => k.rubric_id === m.rubric_id && k.kind === 'summative');
+      if (!sm.length) checks.push({ ok: false, t: m.name + ': no summative checkpoint, so it adds nothing to the final results' });
+      sm.forEach((k) => { const r = nRated(k); checks.push({ ok: r === N, t: m.name + ' \u00b7 CP' + cpN[k.checkpoint_id] + ' ' + k.label + ': ' + r + ' of ' + N + ' students rated' }); });
+    });
+    cps.filter((k) => k.kind !== 'summative' && (k.held_to || k.held_from || '9') < today && !hasR(k))
+      .forEach((k) => checks.push({ ok: false, t: 'CP' + cpN[k.checkpoint_id] + ' ' + k.label + ' (formative): held, no ratings' }));
+    const gaps = checks.filter((c) => !c.ok).length, F = S.final;
+    const finWhen = F && F.finalized_at ? new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    const fin = {
+      on: !!F, open: !F && !!this.state.finOpen,
+      head: F ? 'Term results finalized' + (finWhen ? ' on ' + finWhen : '') + (F.finalized_by ? ' by ' + F.finalized_by : '') : 'Term results in progress',
+      sub: F ? 'Arete reads this course by its final results (Record) here and on Home.' : 'Arete reads this course by its progress until you finalize it' + (gaps ? ' \u00b7 ' + gaps + (gaps === 1 ? ' item to check' : ' items to check') : ' \u00b7 every method is rated') + '.',
+      checks: checks.map((c) => ({ t: c.t, mark: c.ok ? '\u2713' : '!', s: 'font-weight: 700; ' + (c.ok ? 'color: #1F6B35' : 'color: #8A3A0A') })),
+      btn: canFin ? (F ? 'Reopen' : this.state.finOpen ? 'Finalize now' : 'Finalize term results') : '',
+      cancel: canFin && !F && this.state.finOpen,
+      msg: this.state.finMsg || '',
+      act: () => { if (F) this.saveFinal(false); else if (this.state.finOpen) this.saveFinal(true); else this.setState({ finOpen: true, finMsg: '' }); },
+      toggle: () => this.setState({ finOpen: !this.state.finOpen, finMsg: '' }),
+      stop: () => this.setState({ finOpen: false, finMsg: '' }),
+      box: 'margin-top: 18px; padding: 12px 14px; box-shadow: inset 0 0 0 1px ' + (F ? '#2E1648' : '#CFCFCF') + '; background: ' + (F ? '#F3EFF7' : '#FFFFFF'),
+    };
+
     // follow-up: students below Proficient on any outcome in the reading
     const fu = S.students.map((s) => {
       const low = outs.map((o) => { const r = K.outcome(S, pools[s.no], o.id, isClo); return r && (r.lv === 'D' || r.lv === 'NI') ? { t: o.code + ' ' + r.lv, s: 'padding: 2px 8px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: ' + COL[r.lv] } : null; }).filter(Boolean);
@@ -4186,7 +4226,7 @@ class Component extends DCLogic {
       resHead: resHead, resRows: resRows,
       resGrid: 'display: grid; grid-template-columns: minmax(120px, 0.8fr) minmax(220px, 2fr) 70px 110px 120px minmax(130px, 1fr); align-items: center; min-width: 760px',
       cpHead: cpHead, cpRows: cpRows, cpGrid: 'display: grid; grid-template-columns: 120px repeat(' + Math.max(cps.length, 1) + ', minmax(110px, 1fr)); min-width: ' + (120 + cps.length * 110) + 'px',
-      mBands: mBands,
+      mBands: mBands, fin: fin,
       fu: fu, fuNote: 'students below Proficient on any ' + (isClo ? 'CLO' : 'PLO') + ' in this reading',
       fuEmpty: fu.length ? '' : (withEv ? 'Nobody is below Proficient in this reading.' : 'No ratings in this reading yet.'),
       crMissing: S.reviews === null ? 'Course review is not set up in the database yet.' : '', crReady: S.reviews !== null, canEdit: canEdit,
@@ -4197,6 +4237,13 @@ class Component extends DCLogic {
         this.saveReview('POST', null, { offering_id: S.o.offering_id, kind: kind, target: target || null, note: note });
       }
     };
+  }
+
+  saveFinal(on) {
+    const off = this.state.off, db = ARETE.db;
+    const done = on ? db.post('outcome_course_finals', { offering_id: off }) : db.del('outcome_course_finals?offering_id=eq.' + off);
+    done.then(() => { delete this.data[off]; ARETE.course.forget(off); this.setState({ finOpen: false, finMsg: '', reading: null }); },
+      (e) => this.setState({ finMsg: 'Could not save: ' + e.message }));
   }
 
   saveReview(method, id, body) {
