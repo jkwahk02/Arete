@@ -783,28 +783,6 @@ body{margin:0;background:#FFFFFF}
 </template>
 </section>
 
-<section aria-labelledby="cr-h" class="sec">
-<div class="sh"><h2 id="cr-h">Course review</h2></div>
-<template data-if="crMissing"><p style="margin: 0; font-size: 16px; color: #6B6B6B">{{crMissing}}</p></template>
-<template data-if="crReady">
-<template data-if="canEdit">
-<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px">
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #6B6B6B">Type<select id="cr-kind" style="min-height: 36px; padding: 0 8px; border: 1px solid #CFCFCF; font-family: inherit; font-size: 15px"><option value="action">Action · next offering</option><option value="indirect">Indirect evidence</option><option value="check">Check of last action</option><option value="flag">Flag from program</option></select></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #6B6B6B">Target<input id="cr-target" placeholder="PLO1, A4 …" style="width: 110px; min-height: 36px; padding: 0 8px; border: 1px solid #CFCFCF; font-family: inherit; font-size: 15px"></label>
-<label style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #6B6B6B">Note<input id="cr-note" style="min-height: 36px; padding: 0 8px; border: 1px solid #CFCFCF; font-family: inherit; font-size: 15px"></label>
-<button type="button" class="xb" onClick="{{addReview}}" style="align-self: flex-end; background: #2E1648; color: #FFFFFF; box-shadow: none">+ Add</button>
-</div>
-</template>
-<template data-if="crMsg"><p style="margin: 0 0 10px; font-size: 15px; color: #8A3A0A">{{crMsg}}</p></template>
-<template data-if="crEmpty"><p style="margin: 0; font-size: 16px; color: #6B6B6B">{{crEmpty}}</p></template>
-<div style="overflow-x: auto"><div style="display: grid; grid-template-columns: 110px 170px 90px minmax(240px, 1fr) 120px; min-width: 760px">
-<template data-for="cr" data-as="r">
-<span class="cell" style="color: #6B6B6B">{{r.when}}</span><span class="cell">{{r.kind}}</span><span class="cell" style="font-weight: 600">{{r.target}}</span><span class="cell" style="line-height: 1.5">{{r.note}}</span>
-<span class="cell"><button type="button" class="xb" onClick="{{r.toggle}}" aria-pressed="{{r.done}}" style="{{r.s}}">{{r.status}}</button></span>
-</template>
-</div></div>
-</template>
-</section>
 </div>
 </template>
 </div>
