@@ -732,7 +732,7 @@ function headSum(s,V){
  const g=Object.entries(V.gains).filter(([k])=>!noteOf(s.sid,k)).sort((a,b)=>b[1]-a[1]);
  const need=(V.needs?V.needs.split('; '):[]).map(n=>KEYOF[n]).filter(k=>!noteOf(s.sid,k));
  const k=g.length?g[0][0]:need[0];
- const next=k?`For your next course, try one thing: <b>${NEXT[k]}</b>.${g.length?` That alone would have added +${g[0][1].toFixed(1)} to your PES here.`:''}`
+ const next=k?`For your next course, try one thing: <b>${NEXT[k]}</b>.${g.length?' Of all your habits, it is the one that would lift your result the most.':''}`
   :t=='In full stride'?'Bring the same energy to your next course.':'Keep building on what worked for you here.';
  return `${open} You finished <b>${t.toLowerCase()}</b> as ${/^[AEIOU]/.test(V.style)?'an':'a'} <b>${esc(V.style)}</b>: ${STRENGTH[V.style]||'you took part in your own way'}. ${trend} ${next}`}
 const ASOF=null;
