@@ -67,8 +67,8 @@ button{font-family:inherit;cursor:pointer}
 .headline b{font-weight:600}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;margin-top:44px;align-items:stretch}
 .row>section{display:flex;flex-direction:column}.row>section>div:last-child{flex:1;display:flex;flex-direction:column}.row>section .note:last-child{margin-top:auto;padding-top:10px}
-#rowStyle #map{flex:1;min-height:270px}
-#rowStyle,.row.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.row.kpis>.panel:first-child{grid-column:span 2}
+#rowStyle #map{flex:none;width:100%;aspect-ratio:1.65;min-height:0;height:auto}
+#rowStyle,.row.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#rowStyle{grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr)}.row.kpis>.panel:first-child{grid-column:span 2}
 #share{align-items:center}.shr-d{width:100%;max-width:240px;margin:4px auto 0;display:block}
 .shr-l{list-style:none;margin:14px 0 0;padding:0;width:100%;font-size:13px;color:var(--g6)}.shr-l li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #F2F2F2}
 .shr-l li i{width:10px;height:10px;flex:none}.shr-l li span{margin-left:auto}.shr-l li.me{color:var(--ink);font-weight:600}
@@ -883,7 +883,7 @@ function drawDb(){document.querySelectorAll('svg.db').forEach(v=>{v.innerHTML=''
  el('line',{x1:x(0),x2:x(z),y1:yy,y2:yy,stroke:z<0?'#C0504D':'#2E7D5B','stroke-width':4,opacity:.35},v);
  if(v.dataset.m!==''&&v.dataset.m!=null){el('circle',{cx:x(+v.dataset.m),cy:yy,r:6,fill:'#FFFFFF',stroke:'#111111','stroke-width':1.5,opacity:.7},v)}
  const k=stOf(z)[0];el('circle',{cx:x(z),cy:yy,r:6.5,fill:k=='need'?'#C0504D':k=='watch'?'#B97A00':'#2E7D5B'},v)})}
-function drawMap(){const s=cur,V=CV,v=document.getElementById('map');v.innerHTML='';const w=v.clientWidth,h=Math.max(270,v.clientHeight||270),P=DATA.map,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+function drawMap(){const s=cur,V=CV,v=document.getElementById('map');v.innerHTML='';const w=v.clientWidth,h=Math.max(220,Math.round(w/1.65)),P=DATA.map,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
  const x0=Math.min(...xs)-.35,x1=Math.max(...xs)+.35,y0=Math.min(...ys)-.35,y1=Math.max(...ys)+.35,x=q=>(q-x0)/(x1-x0)*w,y=q=>h-22-(q-y0)/(y1-y0)*(h-32);
  const cen=SORDER.map(n=>[n,DATA.styles[n].pc]);const nx=48,ny=26,cw=w/nx,ch=(h-32)/ny;
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const px=x0+(i+.5)/nx*(x1-x0),py=y1-(j+.5)/ny*(y1-y0);let b=0,bd=1e9;cen.forEach((c,k)=>{const d=(px-c[1][0])**2+(py-c[1][1])**2;if(d<bd){bd=d;b=k}});el('rect',{x:i*cw,y:10+j*ch,width:cw+.5,height:ch+.5,fill:`var(${ST[cen[b][0]].v})`,opacity:.12},v)}
