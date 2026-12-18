@@ -617,7 +617,7 @@ body{margin:0;background:#FFFFFF}
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{stu.name}} <span style="font-size: 18px; color: #6B6B6B">{{stu.no}}</span></h1>
 <span style="font-size: 15px; color: #6B6B6B">{{stu.meta}}</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"></span></div>
 
 
 <template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button></span></div></template>
