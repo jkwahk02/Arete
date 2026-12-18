@@ -4039,19 +4039,7 @@ class Component extends DCLogic {
     for (let i = blocks.length - 1; i >= 0; i--) if (blocks[i].rsBlock) blocks.splice(i + 1, 0, Object.assign({ set: blocks[i].set, kind: 'Result', title: (i === 0 ? 'ILO' : 'PLO') + ' results',
       meta: blocks[i].kind === 'Every student' ? '' : blocks[i].title, // a lighter heading than the category bands above (user, 12-19): part of the block, not a new one
       band: 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 16px; padding: 12px 14px 4px; color: #2E1648; background: #F3EFF7; border-top: 3px solid #2E1648', note: '' }, blocks[i].rsBlock));
-    // 3. every course, by term, with the Telos requirement it satisfies
-    // one tidy list: a row per course, the term named once at the top of its group (user, 12-19)
-    const trRows = [];
-    terms.forEach((t) => { offs.filter((o) => termOf(o) === t.t).forEach((o, k) => {
-      const line = 'padding: 9px 12px 9px 0; border-top: 1px solid ' + (k === 0 ? '#BDBDBD' : '#EEEEEE') + (t.pre ? '; color: #555555' : '');
-      trRows.push({ term: k === 0 ? t.t : '', n: k === 0 ? (t.pre ? 'before measurement' : '') : '', code: code(o), title: titleOf(o), tag: tagOf(o),
-        ts: line + '; font-weight: 600', cs: line });
-    }); });
-    blocks.push({ kind: 'All courses', title: 'Courses by term', meta: offs.length + ' courses from Telos \u00b7 Telos requirement is for reference only', band: band('#77707F'), isTr: true, rows: trRows,
-      note: offs.length ? '' : 'No courses found for this student.',
-      terms: terms.map((t) => { const cs = offs.filter((o) => termOf(o) === t.t);
-        return { t: t.t, n: cs.length + (cs.length === 1 ? ' course' : ' courses') + (t.pre ? ' \u00b7 before measurement' : ''),
-          cs: cs.map((o) => ({ code: code(o), title: titleOf(o), tag: tagOf(o) })) }; }) });
+    // (Courses by term removed, user 12-19: the course table above is the evidence; Telos keeps the requirements)
 
     const y = yearOf(s);
     return Object.assign(out, {
@@ -4065,8 +4053,7 @@ class Component extends DCLogic {
         { s: 'background: #111111', t: 'finalized course' }, { s: 'border: 1.5px dashed #111111', t: 'course in progress' },
         { s: 'background: repeating-linear-gradient(135deg, #CFCFCF 0 2px, #FFFFFF 2px 5px)', t: 'taken before measurement began (Fall 2026)' },
         { s: 'box-shadow: inset 0 0 0 1px #D4D4D4', t: 'on the map, no ratings yet' }, { s: 'background: #111111; color: #FFFFFF', c: 'A', t: 'A on the curriculum map' }] },
-        { t: 'Terms', items: [{ s: 'background: repeating-linear-gradient(135deg, #E4E4E4 0 3px, #FFFFFF 3px 7px)', t: 'before measurement began' }, { s: 'border-top: 2px solid #502579', t: 'measurement began' },
-          { s: 'background: #F1F1F1; border-radius: 7px', t: 'Telos requirement the course satisfies (reference only)' }] }],
+        { t: 'Terms', items: [{ s: 'background: repeating-linear-gradient(135deg, #E4E4E4 0 3px, #FFFFFF 3px 7px)', t: 'before measurement began' }, { s: 'border-top: 2px solid #502579', t: 'measurement began' }] }],
       stu: { name: ARETE.who(s.no, s.name), no: ARETE.sno(s.no),
         // Arete for Students (12-15): the same page the student sees, opened as faculty (student/?student=)
         openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : ''); },
@@ -4079,7 +4066,7 @@ class Component extends DCLogic {
       showIlo: () => { this.al1Set = 'ilo'; this.setState({}); }, showPlo: () => { this.al1Set = 'plo'; this.setState({}); },
       setNote: al1Set === 'ilo' ? 'Institutional Learning Outcomes, from every course on a program map' : progs.length ? 'Program Learning Outcomes, one block per declared major' : 'No declared major yet; read through the ILOs',
       blocks: blocks.filter((b) => !b.set || b.set === al1Set),
-      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; The Result at the foot of each block is worked as at the foot of AL0: the credit-weighted median of the course results, the bar showing each level\u2019s share of the credits with the 50% mark (a tie goes to the lower level). Result to date (All I, R, A) counts every rated course and Result to date (A only) the A courses only; a result is outlined while a course behind it is still in progress. Courses by term lists every course from Telos; its Telos requirement column is for reference and changes no result.'
+      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; The Result at the foot of each block is worked as at the foot of AL0: the credit-weighted median of the course results, the bar showing each level\u2019s share of the credits with the 50% mark (a tie goes to the lower level). All I, R, A counts every rated course and A only the A courses only; a result is outlined while a course behind it is still in progress.'
     });
   }
 }
