@@ -32,9 +32,6 @@ body{margin:0;background:#FFFFFF}
 .si-f .gbtn:hover{border-color:#111111}
 .si-by{margin:0;max-width:420px;text-align:center;font-size:12px;line-height:1.7;color:#6B6B6B}
 .si-by a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-/* View as (owner only, read-only), as in Ergon: a pill at the foot of the window */
-.viewas{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;background:#111;color:#F5F1E8;padding:9px 16px;border-radius:999px;font-size:13px;font-family:Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.viewas b{color:#F2C14E;font-weight:500}.viewas a{color:#F2C14E;margin-left:10px}
 </style>
 <style>
 /* loading screen: a slim stepped progress bar, the current step, and a shimmer of the page to come */
@@ -599,7 +596,7 @@ body{margin:0;background:#FFFFFF}
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{stu.name}} <span style="font-size: 16px; color: #6B6B6B">{{stu.no}}</span></h1>
 <span style="font-size: 13px; color: #6B6B6B">{{stu.meta}}</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 14px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button><template data-if="stu.viewAs"><button type="button" class="xb" onClick="{{stu.viewAs}}" title="Open Arete as this student sees it, read-only (View as, as in Ergon); Stop in the bar at the foot of the page ends it">View as student</button></template></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 14px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><button type="button" class="xb" onClick="{{stu.openPes}}" title="This student’s participation results (PES): as course teacher, drafts too; as advisor, published results">Participation results</button></span></div>
 <template data-if="defsOpen">
 <div style="margin-top: 14px; box-shadow: inset 0 0 0 1px #2E1648"><div style="display: grid; grid-template-columns: 90px 240px 1fr">
 <template data-for="defs" data-as="d"><span style="padding: 9px 12px; font-size: 13px; font-weight: 600; border-bottom: 1px solid #F0ECF5">{{d.code}}</span><span style="padding: 9px 12px; font-size: 13px; font-weight: 500; border-bottom: 1px solid #F0ECF5">{{d.title}}</span><span style="padding: 9px 12px; font-size: 13px; line-height: 1.5; color: #444444; border-bottom: 1px solid #F0ECF5">{{d.def}}</span></template>
@@ -2035,25 +2032,9 @@ return { parseQuery: parseQuery, runQuery: runQuery };
   // Reads are tried twice (Apps Script now and then drops an answer under load); writes once,
   // so a lost answer never saves the same thing twice.
   var READ_OPS = ['me', 'get', 'batch'];
-  // View as (owner only, read-only), as in Ergon: ?as=name@taejae.ac.kr opens Arete as that person sees it, for this tab
-  // (kept in sessionStorage, shared with student/). A student is sent on to student/. The gateway checks that the
-  // signed-in person is its owner and refuses every save. ?as= alone stops it. AL1 › student › "View as student" starts it.
-  var VIEW_AS = (function () {
-    var q = new URLSearchParams(location.search), v = q.has('as') ? String(q.get('as') || '').trim().toLowerCase() : null;
-    try { if (v === '') sessionStorage.removeItem('arete_view_as'); else if (v) sessionStorage.setItem('arete_view_as', v); return sessionStorage.getItem('arete_view_as') || ''; } catch (e) { return v || ''; }
-  })();
-  if (VIEW_AS) {
-    var addPill = function () {
-      var vb = document.createElement('div'), e = VIEW_AS.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
-      vb.className = 'viewas'; vb.setAttribute('role', 'status');
-      vb.innerHTML = 'Viewing Arete as <b>' + e + '</b> · read-only <a href="' + location.pathname + '?as=' + location.hash + '">Stop</a>';
-      document.body.appendChild(vb);
-    };
-    if (document.body) addPill(); else document.addEventListener('DOMContentLoaded', addPill);
-  }
   function gw(op, body) {
     var send = function (idToken, tries) {
-      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken; if (VIEW_AS && idToken) req.viewAs = VIEW_AS;
+      var req = Object.assign({}, body || {}, { op: op }); if (idToken) req.idToken = idToken;
       return fetch(GATEWAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req) })
         .then(function (r) { if (!r.ok) throw new Error('The Arete server did not answer. Check your connection and try again.'); return r.json(); })
         .catch(function (ex) {
@@ -3656,7 +3637,7 @@ class Component extends DCLogic {
     const P = { version: K.version || 0 };
     step(0);
     Promise.all([
-      db.rest('students?status=eq.Enrolled&select=id,name_en,cohort,major1,major2,minor,advisor1_email,advisor2_email,email'),
+      db.rest('students?status=eq.Enrolled&select=id,name_en,cohort,major1,major2,minor,advisor1_email,advisor2_email'),
       K.courses(), K.myPrograms().catch(() => []),
       db.rest('outcome_plos?is_active=eq.true&select=plo_id,program_code,plo_code,title,definition&order=plo_code.asc'),
       db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels'),
@@ -3665,7 +3646,7 @@ class Component extends DCLogic {
       db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => [])
     ]).then(([students, mine, progs, plos, cm, cps, ilos, pim]) => {
       P.students = students.filter((s) => !/\(test\)/i.test(s.name_en || '')).map((s) => ({ no: String(s.id), name: s.name_en || ('Student ' + s.id), cohort: s.cohort,
-        email: s.email || '', major1: s.major1, major2: s.major2, minor: s.minor, advisee: [s.advisor1_email, s.advisor2_email].some((e) => e && e.toLowerCase() === (db.me.email || '').toLowerCase()) }));
+        major1: s.major1, major2: s.major2, minor: s.minor, advisee: [s.advisor1_email, s.advisor2_email].some((e) => e && e.toLowerCase() === (db.me.email || '').toLowerCase()) }));
       P.progs = progs; P.plos = plos; P.cm = cm; P.ilos = ilos; P.pim = pim;
       P.mine = mine.courses.filter((c) => K.termKey(c) <= K.curKey());
       P.cpOffs = [...new Set(cps.map((c) => c.offering_id))];
@@ -3955,8 +3936,6 @@ class Component extends DCLogic {
       stu: { name: ARETE.who(s.no, s.name), no: ARETE.sno(s.no),
         // Arete for Students (12-15): the same page the student sees, opened as faculty (student/?student=)
         openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no); },
-        // View as (owner only, read-only), as in Ergon: student/?as=<email> shows this student's own page; the bar's Stop ends it
-        viewAs: ARETE.db.me && ARETE.db.me.owner && s.email ? () => { location.href = 'student/?as=' + encodeURIComponent(s.email); } : null,
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
       blocks: blocks,
