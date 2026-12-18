@@ -582,6 +582,10 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
       // one menu entry per course (the newest run of each); ?crs=<offering_id> picks the course shown (12-18)
       var byC = [], seen = {};
       runs.forEach(function (x) { var k = x.course && x.course.offering_id != null ? String(x.course.offering_id) : String(x.run_id); if (!seen[k]) { seen[k] = 1; byC.push({ k: k, r: x }); } });
+      // newest term first, then by section code (DA200-01 before DA321-01)
+      var SEMO = { spring: 1, summer: 2, fall: 3, winter: 4 }, tOrd = function (c) { var o = c.r.course || {}; return (parseInt(o.year, 10) || 0) * 10 + (SEMO[String(o.semester || '').toLowerCase()] || 0); },
+          cOrd = function (c) { return String((c.r.data || {}).section || (c.r.course || {}).course_id || ''); };
+      byC.sort(function (a, b) { return tOrd(b) - tOrd(a) || cOrd(a).localeCompare(cOrd(b)); });
       var want = new URLSearchParams(location.search).get('crs'); if (!want) { try { want = sessionStorage.getItem('arete.crs'); } catch (e) {} }
       var pick = byC.filter(function (c) { return c.k === want; })[0] || byC[0];
       var courses = byC.map(function (c) { var cx = c.r.context || {}, sc = (cx.sec || {})[(c.r.data || {}).section] || {};
