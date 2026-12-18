@@ -4474,7 +4474,7 @@ class Component extends DCLogic {
       '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
       '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-      '</style></head><body><div class="tool">Program assessment report \u00b7 page 3 is written by the program <button id="save">Save page 3</button><button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
+      '</style></head><body><div class="tool">Program assessment report \u00b7 page 3 is written by the program and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
       '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 program assessment report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
       '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
@@ -4494,21 +4494,33 @@ class Component extends DCLogic {
       '<div style="margin-top:28px;display:flex;gap:40px;font-size:9.5pt"><span>Program chair ____________________</span><span>Date ____________</span></div>' + foot(3) + '</section></body></html>';
     w.document.open(); w.document.write(html); w.document.close();
     // save page 3 to outcome_program_reviews: the chair or an assessment admin (the gateway checks)
-    const d = w.document, msg = d.getElementById('msg'), btn = d.getElementById('save');
-    let id = rev ? rev.review_id : null;
-    btn.onclick = () => {
-      const txt = (el) => el.innerText.replace(/\u00a0/g, ' ').trim();
-      const row = { interpretation: txt(d.getElementById('interp')), follow_up: txt(d.getElementById('follow')),
-        actions: [...d.querySelectorAll('tr.act')].map((tr) => { const a = {}; tr.querySelectorAll('td').forEach((td) => { a[td.dataset.k] = txt(td); }); return a; }).filter((a) => a.action || a.outcome || a.owner || a.due) };
-      btn.disabled = true; msg.textContent = 'Saving\u2026';
+    // page 3 saves itself (user, 12-19): 1.5 s after typing stops, and before printing or closing
+    const d = w.document, msg = d.getElementById('msg');
+    let id = rev ? rev.review_id : null, timer = null, busy = null, again = false;
+    const txt = (el) => el.innerText.replace(/\u00a0/g, ' ').trim();
+    const read = () => ({ interpretation: txt(d.getElementById('interp')), follow_up: txt(d.getElementById('follow')),
+      actions: [...d.querySelectorAll('tr.act')].map((tr) => { const a = {}; tr.querySelectorAll('td').forEach((td) => { a[td.dataset.k] = txt(td); }); return a; }).filter((a) => a.action || a.outcome || a.owner || a.due) });
+    let last = JSON.stringify(read());
+    const save = () => {
+      clearTimeout(timer);
+      if (busy) { again = true; return busy; }
+      const row = read(), key = JSON.stringify(row);
+      if (key === last) return Promise.resolve();
+      msg.textContent = 'Saving\u2026';
       const db = ARETE.db;
-      const go = id ? db.patch('outcome_program_reviews?review_id=eq.' + id, row) : db.post('outcome_program_reviews', Object.assign({ program_code: P.prog.code, acad_year: acadYear }, row));
-      go.then((r) => {
-        const x = Array.isArray(r) ? r[0] : r;
-        if (!x) throw new Error('Only the program chair or an assessment admin can save this page.');
-        id = x.review_id; msg.textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      }).catch((e) => { msg.textContent = 'Not saved: ' + ((e && e.message) || e); }).then(() => { btn.disabled = false; });
+      busy = (id ? db.patch('outcome_program_reviews?review_id=eq.' + id, row) : db.post('outcome_program_reviews', Object.assign({ program_code: P.prog.code, acad_year: acadYear }, row)))
+        .then((r) => {
+          const x = Array.isArray(r) ? r[0] : r;
+          if (!x) throw new Error('only the program chair or an assessment admin can save this page');
+          id = x.review_id; last = key; msg.textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        }).catch((e) => { msg.textContent = 'Not saved: ' + ((e && e.message) || e); })
+        .then(() => { busy = null; if (again) { again = false; return save(); } });
+      return busy;
     };
+    d.addEventListener('input', () => { msg.textContent = 'Editing\u2026'; clearTimeout(timer); timer = setTimeout(save, 1500); });
+    w.addEventListener('beforeprint', save);
+    w.addEventListener('pagehide', save);
+    w.addEventListener('beforeunload', (e) => { if (JSON.stringify(read()) !== last) { save(); e.preventDefault(); e.returnValue = ''; } });
   }
   programVals(P, role) {
     const K = ARETE.course, COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' }, LV = ['NI', 'D', 'P', 'E'];
