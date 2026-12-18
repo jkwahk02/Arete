@@ -59,6 +59,11 @@ button{font-family:inherit;cursor:pointer}
 .mi:not(:has(>span)){flex-direction:column;align-items:flex-start;gap:2px}
 .mi .badge{margin-left:auto;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600;letter-spacing:.03em;color:#fff}
 .hm-body{padding:0 0 0 28px}
+/* the chosen course (12-18): code, title, term, instructor */
+.crs-hd{margin:14px 0 0;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.crs-hd .cc{display:inline-block;padding:2px 8px;border-radius:3px;background:var(--pt);color:var(--p);font-size:12px;font-weight:600;letter-spacing:.04em}
+.crs-hd h2{margin:6px 0 2px;font:400 24px/1.25 Marcellus,Georgia,serif;letter-spacing:.01em;color:var(--ink)}
+.crs-hd .cm{font-size:13px;color:var(--g6)}
 .headline{margin:18px 0 0;font-size:19px;font-weight:300;line-height:1.5;color:#222222}
 .headline b{font-weight:600}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 36px;margin-top:44px;align-items:stretch}
@@ -398,6 +403,7 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
  <div class="split">
   <nav class="menu" aria-label="Courses" id="menu"></nav>
   <div class="hm-body">
+   <div class="crs-hd" id="crsHd"></div>
    <p class="headline" id="headline"></p>
    <div class="row kpis">
     <div class="panel" aria-labelledby="kT"><div class="sh"><span class="sh-t"><h2 id="kT">Your result</h2><button type="button" class="ib" data-how="pes" aria-haspopup="dialog" aria-label="How your PES and points were calculated" title="How your PES and points were calculated">i</button></span><span class="lbl" id="kL">end of term</span></div><div class="kp" id="kp"></div></div>
@@ -582,9 +588,10 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
       var courses = byC.map(function (c) { var cx = c.r.context || {}, sc = (cx.sec || {})[(c.r.data || {}).section] || {};
         return { key: c.k, code: sc.code || (c.r.course && c.r.course.title) || c.k, name: sc.name || '', term: cx.term || '', cur: c === pick }; });
       var run = pick.r, ctx = run.context || {}, rec = Object.assign({}, run.data, { sid: 'ME', rep: true });
+      var oc = run.course || {}, course = { title: oc.title || '', term: [oc.semester, oc.year].filter(Boolean).join(' '), professor: oc.professor || '' };
       var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '', method: ctx.method || null,
                    head: rec.head ? { ME: rec.head } : {}, head_noted: rec.head_noted ? { ME: rec.head_noted } : {}, notes: rec.notes ? { ME: rec.notes } : {},
-                   me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec], courses: courses };
+                   me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec], courses: courses, course: course };
       document.getElementById('gate').hidden = true;
       if (note && !EMBED) banner(note, '../#al1', 'Back to Arete');
       window.AS_START(DATA);
@@ -739,6 +746,8 @@ function render(){
   CR.forEach(c=>{const k=c.cur?g:(c.term||term);let x=TG.find(t=>t[0]==k);if(!x)TG.push(x=[k,[]]);x[1].push(c)});
   document.getElementById('menu').innerHTML=`<div class="crs-in">${TG.map(([k,cs])=>`<div class="grp">${esc(k)}</div>`+cs.map(c=>`<button type="button" class="rail" data-crs="${esc(c.key)}"${c.cur?' aria-current="page"':''} title="${esc(c.code+' '+c.name+' · '+(c.term||term))}"><b>${esc(c.code)}</b><span class="rail-more">${esc(c.name)}</span></button>`).join('')).join('')}</div>`;
   document.getElementById('dd-crs').innerHTML=TG.map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="${esc(c.key)}"${c.cur?' selected':''}>${esc(c.code+' '+c.name)}</option>`).join('')}</optgroup>`).join('');}
+ {const C=DATA.course||{},term=C.term||DATA.term||'',prof=C.professor||'';
+  document.getElementById('crsHd').innerHTML=`<span class="cc">${esc(sec.code)}</span><h2>${esc(C.title||sec.name)}</h2><div class="cm">${[term,prof?'Instructor: '+prof:''].filter(Boolean).map(esc).join(' · ')}</div>`;}
  document.getElementById('headline').innerHTML=headFor(s,V);
  const att=attendance(V.att);
  const band=p=>p>=55?['55+',PV[4]]:p>=45?['45–55',PV[3]]:p>=40?['40–45',PV[2]]:p>=35?['35–40',PV[1]]:['<35',PV[0]];
