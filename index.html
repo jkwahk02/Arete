@@ -749,7 +749,7 @@ body{margin:0;background:#FFFFFF}
 <div class="lbl">AL2 Course · everyone enrolled</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
-<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Create the course assessment report: write page 3, then print or save as PDF">Create Report</button></template></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Report</button></template></span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
@@ -810,7 +810,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the course assessment report: write page 3, then print or save as PDF">Create Report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Report</button></div>
 
 </div>
 </template>
@@ -877,7 +877,7 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">{{prog.name}}</h1>
 <template data-if="hasProgs"><span role="group" aria-label="Program" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="progBtns" data-as="b"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.s}}">{{b.t}}</button></template></span></template>
-<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the program assessment report: write page 3, then print or save as PDF">Create Report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
 </div>
 </div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch">
@@ -926,7 +926,7 @@ body{margin:0;background:#FFFFFF}
 </div></div>
 <template data-if="grad.empty"><p style="margin: 8px 0 0; font-size: 16px; color: #6B6B6B">{{grad.empty}}</p></template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the program assessment report: write page 3, then print or save as PDF">Create Report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Report</button></div>
 </div>
 </div>
 </template>
@@ -4565,7 +4565,8 @@ class Component extends DCLogic {
     const S = this.data[this.state.off]; if (!S || S.error) return;
     const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
     w.document.write('<p style="font-family: system-ui; padding: 40px; color: #666">Preparing the report\u2026</p>');
-    ARETE.db.rest('outcome_course_reports?course_base_id=eq.' + encodeURIComponent(S.o.course_base_id) + '&select=*').catch(() => []).then((rv) => {
+    Promise.all([ARETE.db.rest('outcome_course_reports?course_base_id=eq.' + encodeURIComponent(S.o.course_base_id) + '&select=*').catch(() => []),
+      S.o.professor ? null : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null)]).then(([rv]) => {
       const tk = (t) => { const m = /(Spring|Summer|Fall|Winter)\s+(\d{4})/.exec(t || ''); return m ? Number(m[2]) * 10 + ({ Winter: 0, Spring: 1, Summer: 2, Fall: 3 })[m[1]] : 0; };
       const mine = rv.find((r) => Number(r.offering_id) === Number(S.o.offering_id)) || null;
       const prev = rv.filter((r) => tk(r.term) < tk(S.term) && (r.actions || []).some((a) => a.action)).sort((a, b) => tk(b.term) - tk(a.term))[0] || null;
@@ -4606,13 +4607,13 @@ class Component extends DCLogic {
     const cloAt = cloRows.filter((r) => r.tot >= MIN_N && r.ppn >= 70).length;
     const withEv = Math.max(0, ...cloRows.map((r) => r.tot || 0));
     const tile = (k, v) => '<div class="tile"><div class="lb">' + k + '</div><div class="v">' + v + '</div></div>';
-    const foot = (n) => '<div class="foot"><span>Arete \u00b7 ' + esc(S.o.course_id) + ' \u00b7 ' + esc(S.term) + '</span><span>page ' + n + ' of 3</span></div>';
+    const foot = (n) => '<div class="foot"><span>' + esc(S.o.course_id) + ' \u00b7 ' + esc(S.term) + ' \u00b7 Course Report</span><span>page ' + n + ' of 3</span></div>';
     const box = (id, ph, h, val) => '<div class="box" id="' + id + '" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px">' + esc(val || '').replace(/\n/g, '<br>') + '</div>';
     const acts0 = (rev && rev.actions) || [];
     const acts = acts0.concat([{}, {}, {}]).slice(0, Math.max(4, acts0.length + 1));
     const act = acts.map((a) => '<tr class="act">' + ['action', 'outcome', 'when'].map((k) => '<td class="l" contenteditable="true" data-k="' + k + '">' + esc(a[k] || '') + '</td>').join('') + '</tr>').join('');
     const prevActs = (prev && prev.actions || []).filter((a) => a.action);
-    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(S.o.course_id) + ' \u00b7 course assessment report \u00b7 ' + esc(S.term) + '</title><style>' +
+    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(S.o.course_id) + ' ' + esc(S.term) + ' Course Report</title><style>' +
       '@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B1B1B;font-size:10.5pt;line-height:1.45}' +
       '.tool{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#2E1648;color:#fff;font-size:13px}.tool button{font:inherit;padding:6px 14px;border:none;background:#fff;color:#2E1648;font-weight:600;cursor:pointer}' +
       '.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:16mm 15mm;position:relative;display:flex;flex-direction:column}' +
@@ -4628,9 +4629,9 @@ class Component extends DCLogic {
       '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
       '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-      '</style></head><body><div class="tool">Course assessment report \u00b7 page 3 is written by the teacher and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Not saved yet') + '</span></div>' +
+      '</style></head><body><div class="tool">Course Report \u00b7 page 3 is written by the teacher and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 course assessment report</div><h1>' + esc(S.o.course_id) + ' ' + esc(title) + '</h1><div class="lb">' + esc(S.term) + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + ' \u00b7 as of ' + today + '</div></div><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div></div>' +
+      '<section class="page"><div class="top"><div><div class="lb">Course Report</div><h1>' + esc(S.o.course_id) + ' ' + esc(title) + '</h1><div class="lb">' + esc(S.term) + ' \u00b7 ' + nStu + ' students' + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + ' \u00b7 as of ' + today + '</div><div class="lb">' + (S.o.professor ? 'prepared by Prof. ' + esc(S.o.professor) : 'prepared by the course faculty') + '</div></div><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div></div>' +
       '<div class="tiles">' + tile('Students', nStu) + tile('With ratings', withEv) + tile('Checkpoints rated', ratedCps.length + ' of ' + cps.length) + tile('CLOs at 70% P+ or above', cloAt + ' of ' + cloRows.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>CLO results \u00b7 share of students at Proficient or above</h2>' + cloTbl +
@@ -4981,12 +4982,12 @@ class Component extends DCLogic {
     const anyOpen = plo.some((r) => r.open);
     const tile = (k, v) => '<div class="tile"><div class="lb">' + k + '</div><div class="v">' + v + '</div></div>';
     const withEv = Math.max(0, ...plo.filter((r) => r.scope === 'All I, R, A').map((r) => r.tot || 0));
-    const foot = (n) => '<div class="foot"><span>Arete \u00b7 ' + esc(P.prog.name) + ' \u00b7 ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</span><span>page ' + n + ' of 3</span></div>';
+    const foot = (n) => '<div class="foot"><span>' + esc(P.prog.name) + ' \u00b7 ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 Program Report</span><span>page ' + n + ' of 3</span></div>';
     const box = (id, ph, h, val) => '<div class="box" id="' + id + '" contenteditable="true" data-ph="' + esc(ph) + '" style="min-height:' + h + 'px">' + esc(val || '').replace(/\n/g, '<br>') + '</div>';
     const acts = ((rev && rev.actions) || []).concat([{}, {}, {}]).slice(0, Math.max(4, ((rev && rev.actions) || []).length + 1));
     const act = acts.map((a) => '<tr class="act">' + ['action', 'outcome', 'owner', 'due'].map((k) => '<td class="l" contenteditable="true" data-k="' + k + '">' + esc(a[k] || '') + '</td>').join('') + '</tr>').join('');
     const prevActs = (prev && prev.actions || []).filter((a) => a.action);
-    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(P.prog.name) + ' \u00b7 program assessment report ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</title><style>' +
+    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>' + esc(P.prog.name) + ' Program Report ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</title><style>' +
       '@page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}body{margin:0;background:#E9E9EC;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1B1B1B;font-size:10.5pt;line-height:1.45}' +
       '.tool{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:#2E1648;color:#fff;font-size:13px}.tool button{font:inherit;padding:6px 14px;border:none;background:#fff;color:#2E1648;font-weight:600;cursor:pointer}' +
       '.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:16mm 15mm;position:relative;display:flex;flex-direction:column}' +
@@ -5002,9 +5003,9 @@ class Component extends DCLogic {
       '.box{border:.6px solid #AAA;padding:8px 10px;outline:none}.box:empty:before{content:attr(data-ph);color:#999;font-style:italic}.t td[contenteditable]{height:22px}' +
       '.foot{margin-top:auto;padding-top:8px;border-top:.5px solid #CCC;display:flex;justify-content:space-between;font-size:8pt;color:#777}.legend{font-size:8pt;color:#666;margin-top:6px}' +
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
-      '</style></head><body><div class="tool">Program assessment report \u00b7 page 3 is written by the program and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
+      '</style></head><body><div class="tool">Program Report \u00b7 page 3 is written by the program and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="top"><div><div class="lb">Arete \u00b7 program assessment report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
+      '<section class="page"><div class="top"><div><div class="lb">Taejae University \u00b7 Program Report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div><div class="lb">reviewed by the program chair</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
       '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>PLO results \u00b7 share of ' + who + ' at Proficient or above</h2>' + table(plo) +
