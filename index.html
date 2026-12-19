@@ -3484,7 +3484,47 @@ class Component extends DCLogic {
   }
 
   // one plan entry per checkpoint group that holds any rating
+  // the feedback file (user, 12-19): one sheet "Feedback", one row per comment —
+  // student no. (or name), checkpoint, criterion (empty = the overall comment), text, status (confirmed | draft)
+  readFeedback(S, wb) {
+    const X = window.XLSX, sheet = wb.SheetNames.find((n) => /^feedback$/i.test(n.trim()));
+    const rows = X.utils.sheet_to_json(wb.Sheets[sheet], { raw: false, defval: '' });
+    const pick = (r, ...names) => { const k = Object.keys(r).find((x) => names.includes(x.trim().toLowerCase().replace(/[\s_.]+/g, ' ').trim())); return k ? String(r[k]).trim() : ''; };
+    const norm = (t) => String(t || '').replace(/^CP\d+\s+/i, '').trim().toLowerCase();
+    const byName = {}; S.students.forEach((x) => { byName[String(x.name || '').trim().toLowerCase()] = x.no; });
+    const known = new Set(S.students.map((x) => x.no)), problems = [], per = {};
+    rows.forEach((r, i) => {
+      const line = 'Row ' + (i + 2) + ': ';
+      const text = pick(r, 'text', 'comment', 'feedback'); if (!text) return;
+      const sraw = pick(r, 'student no', 'student', 'student number', 'no');
+      const no = known.has(sraw) ? sraw : byName[(pick(r, 'name') || sraw).toLowerCase()];
+      if (!no) { problems.push(line + 'student "' + (sraw || pick(r, 'name')) + '" is not on the class list.'); return; }
+      const lab = pick(r, 'checkpoint'), k = S.cps.find((x) => norm(x.label) === norm(lab));
+      if (!k) { problems.push(line + 'no checkpoint "' + lab + '" in Arete (import its ratings first).'); return; }
+      const code = pick(r, 'criterion', 'code');
+      if (code && !(S.inUse[k.checkpoint_id] || []).some((c) => c.code === code) && !(S.subs[k.checkpoint_id] || []).some((x) => x.code === code)) {
+        problems.push(line + k.label + ' does not rate criterion "' + code + '".'); return; }
+      const st = pick(r, 'status').toLowerCase();
+      if (st && st !== 'confirmed' && st !== 'draft') { problems.push(line + 'status is confirmed or draft, not "' + st + '".'); return; }
+      const g = per[k.checkpoint_id] = per[k.checkpoint_id] || { k: k, by: {} };
+      const f = g.by[no] = g.by[no] || { student_no: no, summary: null, rationale: null, status: 'confirmed' };
+      if (code) (f.rationale = f.rationale || {})[code] = text; else f.summary = f.summary ? f.summary + '\n' + text : text;
+      if (st === 'draft') f.status = 'draft';
+    });
+    const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+    const groups = Object.values(per).map(({ k, by }) => {
+      const fb = Object.values(by), m = S.methods.find((x) => x.rubric_id === k.rubric_id) || { name: '' };
+      const fbNew = fb.filter((f) => { const c = S.FB && S.FB[k.checkpoint_id + '|' + f.student_no];
+        return !c || c.summary !== f.summary || !same(c.rationale, f.rationale) || c.status !== f.status; }).length;
+      return { m: m, k: k, label: k.label, head: '', rows: [], codes: [], newSubs: [], added: 0, changed: 0, same: 0, removed: 0, when: {},
+        fb: fb, fbNew: fbNew, fbOnly: true, rateTodo: false, todo: fbNew > 0 };
+    });
+    if (!rows.length) problems.push('The Feedback sheet is empty.');
+    return { groups: groups, problems: problems };
+  }
+
   readWorkbook(S, wb) {
+    if (wb.SheetNames.some((n) => /^feedback$/i.test(n.trim()))) return this.readFeedback(S, wb);
     const X = window.XLSX, LV = { E: 'E', P: 'P', D: 'D', NI: 'NI', 'N/O': 'N/O', NO: 'N/O' };
     const norm = (t) => String(t || '').replace(/^CP\d+\s+/i, '').trim().toLowerCase();
     const known = new Set(S.students.map((x) => x.no)), groups = [], problems = [];
@@ -3502,15 +3542,8 @@ class Component extends DCLogic {
         const kv = {};
         String(c).split(';').forEach((p) => { const e = p.indexOf('='); if (e > 0) kv[p.slice(0, e).trim().toLowerCase()] = p.slice(e + 1).trim(); });
         const code = kv['sub-criterion'] || kv.criterion;
-        // feedback to each student (12-19): a summary, a link to the full report, and draft or confirmed
-        // feedback is data (user, 12-19): an overall comment, a rationale per criterion, draft or confirmed; no document links
-        if (kv.checkpoint && /^(summary|comment|rationale|status)$/.test(kv.feedback || '')) {
-          const g0 = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
-          g0.fb = g0.fb || {};
-          if (kv.feedback === 'rationale') { if (code) (g0.fb.why = g0.fb.why || {})[code] = j; }
-          else g0.fb[kv.feedback === 'comment' ? 'summary' : kv.feedback] = j;
-          return;
-        }
+        // the ratings workbook holds ratings only (user, 12-19); feedback comes in its own file (readFeedback)
+        if (kv.feedback) return;
         if (!kv.checkpoint || !code) return;
         const g = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
         SET.forEach((s) => { if (!kv[s]) return; if (g.set[s] && g.set[s] !== kv[s]) g.clash.push(s); else g.set[s] = kv[s]; });
@@ -3682,7 +3715,8 @@ class Component extends DCLogic {
     const groups = (imp.groups || []).map((g) => ({ method: g.m.name, label: g.label,
       status: (g.k ? 'Existing checkpoint' : 'New checkpoint · ' + [g.when.from ? g.when.from + (g.when.to ? ' – ' + g.when.to : '') : 'no date', g.when.kind, g.when.reading === 'own' ? 'own reading only' : 'progress'].join(' · '))
         + (g.newSubs.length ? ' · new sub-criteria ' + g.newSubs.map((s) => s.code + ' (' + s.name + ')').join(', ') : ''),
-      counts: g.rows.length + ' ratings' + (!g.todo ? ' · no changes, skipped' : !g.rateTodo ? ' · unchanged' : g.k ? ' · ' + g.added + ' new, ' + g.changed + ' changed, ' + g.same + ' unchanged' + (g.removed ? ', ' + g.removed + ' removed' : '') : '')
+      counts: g.fbOnly ? 'feedback for ' + g.fb.length + (g.fb.length === 1 ? ' student' : ' students') + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + ' · ' + (g.fbNew ? g.fbNew + ' new or changed' : 'no changes, skipped') :
+        g.rows.length + ' ratings' + (!g.todo ? ' · no changes, skipped' : !g.rateTodo ? ' · unchanged' : g.k ? ' · ' + g.added + ' new, ' + g.changed + ' changed, ' + g.same + ' unchanged' + (g.removed ? ', ' + g.removed + ' removed' : '') : '')
         + (g.fb.length ? ' · feedback for ' + g.fb.length + ' students' + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + (g.k && !g.fbNew ? ', unchanged' : '') : ''),
       cs: 'padding: 8px 12px 8px 0; border-bottom: 1px solid #EEEEEE' + (g.todo ? '' : '; color: #9A9A9A') }));
     const todo = (imp.groups || []).filter((g) => g.todo);
@@ -3694,7 +3728,8 @@ class Component extends DCLogic {
     return { title: titles[imp.stage], file: imp.file, msg: msg,
       msgStyle: 'margin: 10px 0 0; font-size: 15px; color: ' + (imp.stage === 'error' || removed ? '#8A3A0A' : '#444444'),
       groups: groups, hasGroups: groups.length > 0, problems: imp.problems || [], hasProblems: (imp.problems || []).length > 0,
-      canUpload: imp.stage === 'preview' && todo.length > 0, uploadLabel: 'Upload ' + total + ' ratings',
+      canUpload: imp.stage === 'preview' && todo.length > 0, uploadLabel: (() => { const rt = todo.filter((g) => g.rateTodo).reduce((n, g) => n + g.rows.length, 0), fb = todo.reduce((n, g) => n + (g.fbNew || 0), 0);
+        return 'Upload ' + [rt ? rt + ' ratings' : '', fb ? 'feedback for ' + fb + (fb === 1 ? ' student' : ' students') : ''].filter(Boolean).join(' and '); })(),
       upload: () => this.upload(S), close: close, closeLabel: imp.stage === 'done' ? 'Close' : 'Cancel' };
   }
 
