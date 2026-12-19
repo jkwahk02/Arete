@@ -3959,7 +3959,7 @@ class Component extends DCLogic {
         + (g.newSubs.length ? ' · new sub-criteria ' + g.newSubs.map((s) => s.code + ' (' + s.name + ')').join(', ') : ''),
       counts: g.fbOnly ? 'feedback for ' + g.fb.length + (g.fb.length === 1 ? ' student' : ' students') + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + ' · ' + (g.fbNew ? g.fbNew + ' new or changed' : 'no changes, skipped') :
         g.rows.length + ' ratings' + (!g.todo ? ' · no changes, skipped' : !g.rateTodo ? ' · unchanged' : g.k ? ' · ' + g.added + ' new, ' + g.changed + ' changed, ' + g.same + ' unchanged' + (g.removed ? ', ' + g.removed + ' removed' : '') : '')
-        + (g.fb.length ? ' · feedback for ' + g.fb.length + ' students' + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + (g.k && !g.fbNew ? ', unchanged' : '') : ''),
+        + (g.fb.length ? ' · feedback for ' + g.fb.length + (g.fb.length === 1 ? ' student' : ' students') + (g.fb.some((f) => f.status === 'draft') ? ' (' + g.fb.filter((f) => f.status === 'draft').length + ' draft)' : '') + (g.k && !g.fbNew ? ', unchanged' : '') : ''),
       cs: 'padding: 8px 12px 8px 0; border-bottom: 1px solid #EEEEEE' + (g.todo ? '' : '; color: #9A9A9A') }));
     const todo = (imp.groups || []).filter((g) => g.todo);
     const removed = todo.reduce((s2, g) => s2 + g.removed, 0), total = todo.reduce((s2, g) => s2 + g.rows.length, 0);
