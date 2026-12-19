@@ -405,7 +405,9 @@ body{margin:0;background:#FFFFFF}
 </template>
 </section>
 
-<div class="pad" style="padding: 22px 40px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 2</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check each student’s results</span></div>
+<div class="pad" style="padding: 22px 40px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 2</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check each student’s results</span>
+<div style="margin-left: auto; align-self: center; display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="xb rpt" onClick="{{makeReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Download this student's Course Assessment Report as a Word file: CLO results, every method's ratings and confirmed feedback">{{reportLabel}}</button>
+<button type="button" class="xb rpt" onClick="{{makeAll}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Download every student's Course Assessment Report in one ZIP file. Confirmed feedback only, ready to send">{{allLabel}}</button></div></div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1 1 auto">
 <aside aria-label="Students" class="stu-col" style="flex: 1 1 240px; max-width: 280px; box-sizing: border-box; border-right: 1px solid #E6E6E6">
 <div class="stu-in" style="padding: 24px 0 40px">
@@ -430,8 +432,6 @@ body{margin:0;background:#FFFFFF}
 </div>
 <template data-if="isLo">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
-<button type="button" class="xb" onClick="{{makeReport}}" title="Download this student's Course Assessment Report as a Word file: CLO results, every method's ratings and confirmed feedback">{{reportLabel}}</button>
-<button type="button" class="xb" onClick="{{makeAll}}" title="Download every student's Course Assessment Report in one ZIP file. Confirmed feedback only, ready to send">{{allLabel}}</button>
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <div role="group" aria-label="Outcome set" style="display: flex">
 <button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button>
@@ -1181,6 +1181,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1292,6 +1293,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1344,6 +1346,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1410,6 +1413,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1466,6 +1470,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1524,6 +1529,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1584,6 +1590,7 @@ button{font-family:inherit;cursor:pointer}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#FFFFFF}
 .seg{display:block;height:100%}
 .xb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:15px;color:#111111;box-shadow:inset 0 0 0 1px #CFCFCF;cursor:pointer}
+.xb.rpt:hover{background:#2E1648 !important}
 .xb[aria-disabled="true"]{color:#9A9A9A;cursor:default}
 .tg{padding:8px 14px;border:none;background:transparent;font-size:16px;box-shadow:inset 0 0 0 1px #CFCFCF;min-height:40px}
 .rail{display:block;width:100%;padding:12px 24px;border:none;background:transparent;text-align:left;font-family:inherit;color:#111111;cursor:pointer}
@@ -1766,6 +1773,22 @@ button{font-family:inherit;cursor:pointer}
       return ARETE._alias[no];
     },
     sno: function (no) { return ARETE.anon ? '' : no; },
+    // anonymize on: student names inside feedback text become the same aliases (user, 12-19). Full names first, then
+    // any name part only one student on the roster has, so a shared surname such as Kim is left alone
+    scrubFor: function (students) {
+        if (!ARETE.anon) return (x) => x;
+        const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), pairs = [], cnt = {};
+        const parts = (st) => Array.from(new Set(String(st.name || '').replace(/[()]/g, ' ').split(/\s+/).filter((x) => x.length >= 3)));
+        students.forEach((st) => parts(st).forEach((x) => { cnt[x] = (cnt[x] || 0) + 1; }));
+        students.forEach((st) => {
+          const al = ARETE.who(st.no, st.name), full = String(st.name || '').trim();
+          [full, full.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim()].forEach((x) => { if (x) pairs.push([x, al]); });
+          parts(st).filter((x) => cnt[x] === 1).forEach((x) => pairs.push([x, al]));
+          if (st.no) pairs.push([String(st.no), al]);
+        });
+        pairs.sort((a, b) => b[0].length - a[0].length);
+        return (x) => pairs.reduce((acc, [a, b]) => acc.replace(new RegExp('\\b' + esc(a) + '\\b', 'g'), b), String(x == null ? '' : x));
+    },
     toggleAnon: function () {
       ARETE.anon = !ARETE.anon;
       try { sessionStorage.setItem('arete_anon', ARETE.anon ? '1' : '0'); } catch (e) {}
@@ -3071,20 +3094,7 @@ class Component extends DCLogic {
       const GREY = { color: '6B6B6B', size: 16 };
       // anonymize on (user, 12-19): names inside the feedback text become the same aliases as on screen. Full names
       // first, then any name part only one student on the roster has (so a shared surname such as Kim is left alone)
-      const scrub = (() => {
-        if (!ARETE.anon) return (x) => x;
-        const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), pairs = [], cnt = {};
-        const parts = (st) => Array.from(new Set(String(st.name || '').replace(/[()]/g, ' ').split(/\s+/).filter((x) => x.length >= 3)));
-        S.students.forEach((st) => parts(st).forEach((x) => { cnt[x] = (cnt[x] || 0) + 1; }));
-        S.students.forEach((st) => {
-          const al = ARETE.who(st.no, st.name), full = String(st.name || '').trim();
-          [full, full.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim()].forEach((x) => { if (x) pairs.push([x, al]); });
-          parts(st).filter((x) => cnt[x] === 1).forEach((x) => pairs.push([x, al]));
-          if (st.no) pairs.push([String(st.no), al]);
-        });
-        pairs.sort((a, b) => b[0].length - a[0].length);
-        return (x) => pairs.reduce((acc, [a, b]) => acc.replace(new RegExp('\\b' + esc(a) + '\\b', 'g'), b), String(x == null ? '' : x));
-      })();
+      const scrub = ARETE.scrubFor(S.students);
       const chip = (lv, open) => {
         if (!lv) return t('');
         const c = LVC[lv];
@@ -3234,6 +3244,7 @@ class Component extends DCLogic {
   }
 
   courseVals(S, role) {
+    const scrub = ARETE.scrubFor(S.students);
     const COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' };
     const isClo = this.state.set === 'CLO', inc = () => true;   // every method counts; the per-method checkboxes are gone (user, 12-19)
     const chip = (l) => 'display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 5px; box-sizing: border-box; font-size: 14px; font-weight: 600; ' +
@@ -3289,10 +3300,10 @@ class Component extends DCLogic {
           const hot = S.recentKey[k.checkpoint_id + '|c' + c.criterion_id + '|' + stuNo];
           rows.push({ isCrit: true, name: c.code + ' ' + c.name, lv: lv || (hot ? '—' : '·'), chip: (lv ? chip(lv) : 'color: #C8C8C8') + (hot ? '; outline: 2px solid #F2B705; outline-offset: 2px' : ''), w: (Math.round(c.w * 10) / 10).toString(),
             nameStyle: 'padding: 9px 16px 9px 28px; border-bottom: 1px solid #EEEEEE; font-size: 16px',
-            why: fb && fb.rationale ? fb.rationale[c.code] || '' : '', hasWhy: !!(fb && fb.rationale && fb.rationale[c.code]),
+            why: fb && fb.rationale ? scrub(fb.rationale[c.code] || '') : '', hasWhy: !!(fb && fb.rationale && fb.rationale[c.code]),
             cells: cols.map((col) => links(c.criterion_id).includes(col.id) && lv ? { t: lv, style: chip(lv) } : { t: '·', style: 'color: #C8C8C8' }) });
         });
-        if (fb && fb.summary) rows.push({ isFb: true, text: fb.summary, draft: fb.status === 'draft' });
+        if (fb && fb.summary) rows.push({ isFb: true, text: scrub(fb.summary), draft: fb.status === 'draft' });
       });
     });
 
@@ -4417,7 +4428,7 @@ class Component extends DCLogic {
         const m = S.methods.find((x) => x.rubric_id === k.rubric_id);
         // "Journaling (Personal Research Note)" -> "Journaling"; "LJ-Final Final journaling check" -> "Final journaling check"
         if (!f.summary) return null;
-        return { method: m ? m.name.replace(/\s*\([^)]*\)\s*$/, '') : '', cp: k.label.replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, ''), summary: f.summary, draft: f.status === 'draft' }; }).filter(Boolean);
+        return { method: m ? m.name.replace(/\s*\([^)]*\)\s*$/, '') : '', cp: k.label.replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, ''), summary: ARETE.scrubFor(S.students)(f.summary), draft: f.status === 'draft' }; }).filter(Boolean);
       return items.length ? { course: code(S.o) + ' ' + titleOf(S.o), term: S.term, items: items } : null;
     }).filter(Boolean);
 
