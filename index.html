@@ -4103,7 +4103,7 @@ class Component extends DCLogic {
       setNote: al1Set === 'ilo' ? 'Institutional Learning Outcomes, from every course on a program map' : progs.length ? 'Program Learning Outcomes, one block per declared major' : 'No declared major yet; read through the ILOs',
       blocks: blocks.filter((b) => !b.set || b.set === al1Set),
       fbList: fbList, hasFb: fbList.length > 0,
-      foot: 'Each square is one course\u2019s result on that outcome; courses are listed under the term they were taken in. Solid = finalized course, dashed = course still in progress, hatched = taken before measurement began, outline = on the map, no ratings yet. ILO evidence comes from any course on a program\u2019s curriculum map, through that program\u2019s PLO \u2192 ILO links, so every student has an ILO reading, a self-designed major included. Every course marked I, R or A on the map is assessed and shows above; The Result at the foot of each block is worked as at the foot of AL0: the credit-weighted median of the course results, the bar showing each level\u2019s share of the credits with the 50% mark (a tie goes to the lower level). All I, R, A counts every rated course and A only the A courses only; a result is outlined while a course behind it is still in progress.'
+      foot: 'The result is the credit-weighted median of the course results: the bar shows each level\u2019s share of the credits, and the 50% line marks the result (a tie goes to the lower level). A result stays outlined while a course behind it is still in progress.'
     });
   }
 }
