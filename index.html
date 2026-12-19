@@ -3128,7 +3128,9 @@ class Component extends DCLogic {
           p(t(k ? short(k.label) + (k.held_from ? ' \u00b7 ' + md(k.held_from) : '') : 'no ratings yet', k ? {} : GREY)),
           crit.length ? [strip(crit), p(t(''), { spacing: { after: 0 } })] : p(t(''))] });
       });
-      noRub.forEach((a) => ovRows.push({ cells: [p(t(String(a.item).replace(/\s*\((Team Work|Individual Work)\)\s*$/, ''))), p(t(a.ratio_pct != null ? Number(a.ratio_pct) + '%' : '')), p(t('no rubric yet', GREY)), p(t(''))] }));
+      noRub.forEach((a) => ovRows.push({ cells: [p(t(String(a.item).replace(/\s*\((Team Work|Individual Work)\)\s*$/, ''))), p(t(a.ratio_pct != null ? Number(a.ratio_pct) + '%' : '')),
+        // participation is scored with PES, never a rubric (user, 12-19)
+        p(t(/participation|engagement/i.test(a.item) ? 'scored with PES (Participation & Engagement Score), not a rubric' : 'no rubric yet', GREY)), p(t(''))] }));
       if (ovRows.length > 1) out.push(table(wM, ovRows));
       else out.push(p(t('No assessment methods are set up for this course yet.', GREY)));
       out.push(p([t('E', { bold: true }), t(' Exemplary   '), t('P', { bold: true }), t(' Proficient   '), t('D', { bold: true }), t(' Developing   '), t('NI', { bold: true }), t(' Needs improvement   '), t('N/O', { bold: true }), t(' not observed. Only feedback your instructor has confirmed is shown.')].map((r) => r), { spacing: { before: 120 } }));
@@ -3653,6 +3655,13 @@ class Component extends DCLogic {
           ws.addConditionalFormatting({ ref: ref, rules: Object.keys(LEVEL).map((l, i) => ({ type: 'cellIs', operator: 'equal', formulae: ['"' + l + '"'], priority: i + 1,
             style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FF' + LEVEL[l] } }, font: { bold: true, color: { argb: l === 'N/O' ? 'FF444444' : 'FFFFFFFF' } } } })) });
         }
+        // empty template (user, 12-19): one greyed example row under the class list; Import skips it
+        if (!any && cols.length) {
+          const r = 8 + S.students.length + 1, ex = ['E', 'P', 'D', 'NI', 'N/O'], g = font({ italic: true, color: { argb: 'FF8A8A8A' } });
+          ws.getCell(r, 1).value = 'EXAMPLE'; ws.getCell(r, 1).font = font({ bold: true, color: { argb: 'FF8A8A8A' } });
+          ws.getCell(r, 2).value = 'One level per cell: E, P, D, NI or N/O; leave empty if not rated. This row is ignored on import.'; ws.getCell(r, 2).font = g;
+          cols.forEach((c, j) => { const cell = ws.getCell(r, 4 + j); cell.value = ex[j % ex.length]; cell.font = g; cell.alignment = { horizontal: 'center' }; cell.fill = fill('F7F7F5'); });
+        }
         ws.views = [{ state: 'frozen', xSplit: 3, ySplit: 7 }];
       });
 
@@ -3668,9 +3677,16 @@ class Component extends DCLogic {
         Object.keys(ra).sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach((code) => fs.addRow([x.no, ARETE.who(x.no, x.name), k.label, code, ra[code], f.status || 'confirmed']));
         if (f.summary) fs.addRow([x.no, ARETE.who(x.no, x.name), k.label, '', f.summary, f.status || 'confirmed']);
       }));
-      fs.eachRow((row, i) => { if (i > 1) { row.font = font(); row.getCell(5).alignment = { wrapText: true, vertical: 'top' }; } });
-      fs.getColumn(6).eachCell((c, i) => { if (i > 1) c.dataValidation = { type: 'list', allowBlank: true, formulae: ['"confirmed,draft"'] }; });
-      for (let i = 2; i <= Math.max(fs.rowCount, 2) + 200; i++) fs.getCell(i, 6).dataValidation = { type: 'list', allowBlank: true, formulae: ['"confirmed,draft"'] };
+      // no feedback yet: two example rows (a note on one criterion, an overall comment); Import skips them
+      if (fs.rowCount === 1) {
+        const k0 = S.cps.slice().sort(ARETE.course.cpOrder)[0], c0 = k0 && (S.inUse[k0.checkpoint_id] || [])[0];
+        const lab = k0 ? k0.label : 'Checkpoint name as in the rating tab', code = c0 ? c0.code : '1';
+        fs.addRow(['EXAMPLE', 'Student name', lab, code, 'One sentence to the student on this criterion: what stood out, and an optional "Next: ..." step.', 'draft']);
+        fs.addRow(['EXAMPLE', 'Student name', lab, '', 'Leave Criterion empty for the overall comment: an opening paragraph, then up to three numbered next steps on new lines.\n1. First next step.\n2. Second next step.', 'draft']);
+        [2, 3].forEach((i) => { fs.getRow(i).font = font({ italic: true, color: { argb: 'FF8A8A8A' } }); fs.getRow(i).getCell(5).alignment = { wrapText: true, vertical: 'top' }; });
+      }
+      fs.eachRow((row, i) => { if (i > 1 && row.getCell(1).value !== 'EXAMPLE') { row.font = font(); row.getCell(5).alignment = { wrapText: true, vertical: 'top' }; } });
+      fs.dataValidations.add('F2:F' + (fs.rowCount + 300), { type: 'list', allowBlank: true, formulae: ['"confirmed,draft"'] });   // one range rule
       fs.views = [{ state: 'frozen', ySplit: 1 }];
 
       return wb.xlsx.writeBuffer().then((buf) => {
@@ -3707,6 +3723,7 @@ class Component extends DCLogic {
     const known = new Set(S.students.map((x) => x.no)), problems = [], per = {};
     rows.forEach((r, i) => {
       const line = 'Row ' + (i + 2) + ': ';
+      if (/^example\b/i.test(pick(r, 'student no', 'student', 'student number', 'no'))) return;   // the template's example rows
       const text = pick(r, 'text', 'comment', 'feedback'); if (!text) return;
       const sraw = pick(r, 'student no', 'student', 'student number', 'no');
       const no = known.has(sraw) ? sraw : byName[(pick(r, 'name') || sraw).toLowerCase()];
@@ -3809,6 +3826,7 @@ class Component extends DCLogic {
         const out = [], unknown = new Set(), bad = [];
         rows.slice(idRow + 2).forEach((r, i) => {
           const no = String(r[0] || '').trim();
+          if (/^example\b/i.test(no)) return;                                          // the template's example row
           if (!no && /^(Criterion|Levels)$/i.test(String(r[1] || '').trim())) return;   // the heading rows under the codes
           cols.forEach((c) => {
             const raw = String(r[c.j] || '').trim().toUpperCase();
