@@ -646,16 +646,16 @@ body{margin:0;background:#FFFFFF}
 <template data-for="g.rows" data-as="r"><span style="{{r.ts}}">{{r.term}}<span style="display: block; font-size: 13px; font-weight: 400; color: #6B6B6B">{{r.n}}</span></span><span style="{{r.cs}}; font-weight: 600">{{r.code}}</span><span style="{{r.cs}}">{{r.title}}</span><span style="{{r.cs}}"><template data-if="r.tag"><span style="padding: 1px 8px; border-radius: 8px; background: #F1F1F1; font-size: 13px; color: #555555; white-space: nowrap">{{r.tag}}</span></template></span></template>
 </div></div></template>
 </template>
-<template data-if="hasFb"><section aria-labelledby="fb-h" style="margin-top: 32px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; background: #2E1648; color: #FFFFFF"><h2 id="fb-h" style="margin: 0; font-size: 18px; font-weight: 600">Feedback from instructors</h2><span style="font-size: 15px; opacity: 0.85">a summary of each assessment, with the full report</span></div>
-<template data-for="fbList" data-as="c"><div style="margin-top: 14px"><div style="padding: 8px 0; border-bottom: 1px solid #111111; font-size: 16px; font-weight: 600">{{c.course}} <span style="font-weight: 400; color: #6B6B6B">· {{c.term}}</span></div>
-<template data-for="c.items" data-as="f"><div style="display: grid; grid-template-columns: minmax(200px, 0.9fr) minmax(280px, 2fr) 120px; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px">
-<span style="color: #444444">{{f.method}}<template data-if="f.draft"><span style="margin-left: 6px; padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B" title="Draft: not shown to the student">draft</span></template></span>
-<span style="line-height: 1.5">{{f.summary}}</span>
-<span style="text-align: right"><template data-if="f.hasLink"><a href="{{f.link}}" target="_blank" rel="noopener" style="color: #2E1648">Full report</a></template></span>
+<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #6B6B6B; max-width: 900px">{{foot}}</p>
+<template data-if="hasFb"><section aria-labelledby="fb-h" class="sec" style="margin-top: 36px">
+<div class="sh"><h2 id="fb-h">Feedback from instructors</h2><span class="lbl">a short summary of each assessment, with the full report</span></div>
+<template data-for="fbList" data-as="c"><div style="margin-top: 18px; max-width: 960px">
+<div style="font-size: 16px; font-weight: 600">{{c.course}} <span style="font-weight: 400; color: #6B6B6B">· {{c.term}}</span></div>
+<template data-for="c.items" data-as="f"><div style="margin-top: 10px; padding: 12px 16px; box-shadow: inset 3px 0 0 #2E1648; background: #FAF8FC">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px"><span style="font-weight: 600; color: #2E1648">{{f.method}}</span><span style="color: #6B6B6B">{{f.cp}}</span><template data-if="f.draft"><span title="Draft: not shown to the student" style="padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B">draft</span></template><template data-if="f.hasLink"><a href="{{f.link}}" target="_blank" rel="noopener" style="margin-left: auto; color: #2E1648; font-weight: 600">Full report ↗</a></template></div>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.6">{{f.summary}}</p>
 </div></template></div></template>
 </section></template>
-<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #6B6B6B; max-width: 900px">{{foot}}</p>
 </div>
 </template>
 </div>
@@ -4073,7 +4073,8 @@ class Component extends DCLogic {
     const fbList = offs.map((o) => P.byOff[o.offering_id]).filter((S) => S && S.FB).map((S) => {
       const items = S.cps.slice().sort(K.cpOrder).map((k) => { const f = S.FB[k.checkpoint_id + '|' + s.no]; if (!f) return null;
         const m = S.methods.find((x) => x.rubric_id === k.rubric_id);
-        return { method: (m ? m.name + ' \u00b7 ' : '') + k.label, summary: f.summary || '', link: f.link || '', hasLink: !!f.link, draft: f.status === 'draft' }; }).filter(Boolean);
+        // "Journaling (Personal Research Note)" -> "Journaling"; "LJ-Final Final journaling check" -> "Final journaling check"
+        return { method: m ? m.name.replace(/\s*\([^)]*\)\s*$/, '') : '', cp: k.label.replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, ''), summary: f.summary || '', link: f.link || '', hasLink: !!f.link, draft: f.status === 'draft' }; }).filter(Boolean);
       return items.length ? { course: code(S.o) + ' ' + titleOf(S.o), term: S.term, items: items } : null;
     }).filter(Boolean);
 
