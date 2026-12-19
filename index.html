@@ -3334,9 +3334,13 @@ class Component extends DCLogic {
     const cpN = {}; S.cps.slice().sort(ARETE.course.cpOrder).forEach((k, i) => { cpN[k.checkpoint_id] = i + 1; });
     const resName = S.final ? 'Final result' : 'Result to date';
     // Finalize term results (user, 12-19): the teacher checks what is in, then marks the course result final
+    // "finalized by" shows a name, not the stored email (user, 12-19): the signed-in faculty's name, else the course professor
+    const finName = (by) => { const me = ARETE.db.me; if (!/@/.test(by)) return by;
+      if (me && String(by).toLowerCase() === String(me.email).toLowerCase() && me.name) return (me.isFaculty ? 'Prof. ' : '') + me.name;
+      return S.o.professor ? 'Prof. ' + S.o.professor : String(by).split('@')[0]; };
     const F = S.final, canFin = role === 'Course faculty', checks = ARETE.course.finChecks(S), gaps = checks.filter((c) => !c.ok).length;
     const fin = {
-      head: F ? 'Term results finalized' + (F.finalized_at ? ' on ' + new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') + (F.finalized_by ? ' by ' + F.finalized_by : '') : 'Term results in progress',
+      head: F ? 'Term results finalized' + (F.finalized_at ? ' on ' + new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') + (F.finalized_by ? ' by ' + finName(F.finalized_by) : '') : 'Term results in progress',
       sub: F ? 'The course result is final: judged against the standard here, on Home and in the program pages.' : 'The course result builds up as ratings come in; finalize it at the end of the term' + (gaps ? ' \u00b7 ' + gaps + (gaps === 1 ? ' item to check' : ' items to check') : ' \u00b7 every method is rated') + '.',
       open: !F && !!this.state.finOpen,
       checks: checks.map((c) => ({ t: c.t, mark: c.ok ? '\u2713' : '!', s: 'font-weight: 700; ' + (c.ok ? 'color: #1F6B35' : 'color: #8A3A0A') })),
