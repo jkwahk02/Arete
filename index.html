@@ -430,6 +430,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 <template data-if="isLo">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button type="button" class="xb" onClick="{{makeReport}}" title="Download this student's Course Assessment Report as a Word file: CLO results, every method's ratings and confirmed feedback">{{reportLabel}}</button>
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <div role="group" aria-label="Outcome set" style="display: flex">
 <button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button>
@@ -2380,6 +2381,16 @@ return { parseQuery: parseQuery, runQuery: runQuery };
         document.head.appendChild(el);
       });
     },
+    // docx, loaded only when a Word report is made (user, 12-19: reports as Word, not print)
+    docx: function () {
+      if (window.docx) return Promise.resolve(window.docx);
+      return new Promise(function (ok, fail) {
+        var el = document.createElement('script');
+        el.src = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
+        el.onload = function () { ok(window.docx); }; el.onerror = function () { fail(new Error('Could not load the Word writer')); };
+        document.head.appendChild(el);
+      });
+    },
     // ids for an in.(...) filter; an empty list matches nothing
     inList: function (ids) { return ids.length ? 'in.(' + ids.join(',') + ')' : 'in.(-1)'; },
     // for tests: the join logic without the network
@@ -2523,6 +2534,9 @@ ARETE.db = window.ARETE_DB;
       Object.keys(crClo).forEach(function (cid) {
         var s = new Set(); crClo[cid].forEach(function (clo) { D.pmap.filter(function (m) { return m.clo_id === clo; }).forEach(function (m) { s.add(m.plo_id); }); }); crPlo[cid] = Array.from(s);
       });
+      // CLO -> its program outcomes (primary links; all links if none is primary), for reports
+      var cloPlo = {}; D.clos.forEach(function (c) { var ms = D.pmap.filter(function (m) { return m.clo_id === c.clo_id; }); var pr = ms.filter(function (m) { return m.role === 'primary'; });
+        cloPlo[c.clo_id] = (pr.length ? pr : ms).map(function (m) { return m.plo_id; }); });
       var plos = D.plos.slice().sort(function (a, b) { return (a.program_code + a.plo_code).localeCompare(b.program_code + b.plo_code, undefined, { numeric: true }); });
       var aPoint = {}; D.curr.forEach(function (c) { if (/A/.test(c.levels)) aPoint[c.plo_id] = true; });
       // criteria in use at each checkpoint, and its sub-criteria
@@ -2549,8 +2563,8 @@ ARETE.db = window.ARETE_DB;
       recentRows.forEach(function (h) { recentKey[h.checkpoint_id + '|' + (h.criterion_id ? 'c' + h.criterion_id : 'i' + h.item_id) + '|' + h.student_no] = h; });
       var recent = latestId ? { id: latestId, at: recentRows[0].changed_at, by: recentRows[0].changed_by, rows: recentRows } : null;
       return { recent: recent, recentKey: recentKey, o: o, term: o.semester + ' ' + o.year, methods: methods, critById: critById, clos: D.clos, cloNo: cloNo,
-        crClo: crClo, crPlo: crPlo, plos: plos, aPoint: aPoint, cps: D.cps, inUse: inUse, subs: subs, R: R, students: students, rosterOk: rosterOk,
-        rated: rated, lastDate: last, reviews: D.reviews, final: D.final,
+        crClo: crClo, crPlo: crPlo, cloPlo: cloPlo, plos: plos, aPoint: aPoint, cps: D.cps, inUse: inUse, subs: subs, R: R, students: students, rosterOk: rosterOk,
+        rated: rated, lastDate: last, reviews: D.reviews, final: D.final, assess: D.assess,
         // feedback to each student at each checkpoint (12-19): 'checkpoint_id|student_no' -> row
         FB: (D.fb || []).reduce(function (m, r) { m[r.checkpoint_id + '|' + r.student_no] = r; return m; }, {}) };
     },
@@ -2991,6 +3005,162 @@ class Component extends DCLogic {
     return Object.assign(base, this.courseVals(S, role));
   }
 
+  // AL0 course report (user, 12-19): one student in one course, as a Word file. Page 1: CLO results (bars drawn as
+  // images, as on screen) and a methods overview; then each method: criteria x rated checkpoints, "What stands out"
+  // and the overall comment. Confirmed feedback only; chips and tables stay editable in Word.
+  courseReport(S, role, no) {
+    if (this.reporting) return;
+    this.reporting = true; this.setState({});
+    const keep = this.state; this.state = Object.assign({}, keep, { set: 'CLO', stu: no });
+    let v; try { v = this.courseVals(S, role); } finally { this.state = keep; }
+    const stu = S.students.find((s) => s.no === no) || { no: no, name: no };
+    const done = () => { this.reporting = false; this.setState({}); };
+    // only confirmed feedback goes to the student; a faculty preview may take the drafts too, each marked "draft"
+    const hasDraft = S.cps.some((k) => { const f = S.FB && S.FB[k.checkpoint_id + '|' + no]; return f && f.status === 'draft'; });
+    const withDraft = hasDraft && window.confirm('Some feedback for this student is still a draft. Include it, marked "draft" (a preview for you, not for the student)?\n\nOK = include drafts · Cancel = confirmed feedback only');
+    return ARETE.db.docx().then((X) => {
+      const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle, AlignmentType, VerticalAlign, ImageRun, Footer, PageNumber, TabStopType } = X;
+      const K = ARETE.course, LVC = { E: '0077B6', P: '2EA043', D: 'ED7D31', NI: 'C0504D' };
+      const CC = ({ 'DA200-1': '185FA5', 'DA200-2': '534AB7', 'DA321': '0F6E56' })[S.o.course_id] || '2E1648';
+      const W = 10206, NB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+      const noB = { top: NB, bottom: NB, left: NB, right: NB, insideHorizontal: NB, insideVertical: NB };
+      const line = (c, s) => ({ style: BorderStyle.SINGLE, size: s || 4, color: c || 'E3E3E3' });
+      const t = (text, o) => new TextRun(Object.assign({ text: String(text == null ? '' : text) }, o || {}));
+      const p = (runs, o) => new Paragraph(Object.assign({ children: Array.isArray(runs) ? runs : [runs] }, o || {}));
+      const GREY = { color: '6B6B6B', size: 16 };
+      const chip = (lv, open) => {
+        if (!lv) return t('');
+        const c = LVC[lv];
+        if (!c) return t('\u00a0' + lv + '\u00a0', { size: 16, color: '555555', border: line('999999') });
+        return open ? t('\u00a0' + lv + '\u00a0', { bold: true, size: 18, color: c, border: { style: BorderStyle.DASHED, size: 8, color: c } })
+          : t('\u00a0' + lv + '\u00a0', { bold: true, size: 18, color: 'FFFFFF', shading: { type: ShadingType.CLEAR, fill: c, color: 'auto' } });
+      };
+      const cellOf = (kids, w, o) => new TableCell(Object.assign({ children: (Array.isArray(kids) ? kids : [kids]),
+        width: { size: w, type: WidthType.DXA }, borders: { top: NB, left: NB, right: NB, bottom: line() },
+        margins: { top: 60, bottom: 60, left: 0, right: 100 }, verticalAlign: VerticalAlign.TOP }, o || {}));
+      const table = (widths, rows) => new Table({ width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: widths, borders: noB,
+        rows: rows.map((r, i) => new TableRow({ cantSplit: true, tableHeader: i === 0 && r.head, children: r.cells.map((c, j) => cellOf(c, widths[j],
+          r.head ? { borders: { top: NB, left: NB, right: NB, bottom: line('111111', 8) }, verticalAlign: VerticalAlign.BOTTOM } : (r.o || {}))) })) });
+      const hd = (text, center) => p(t(text, { bold: true, size: 16 }), Object.assign({ keepNext: true }, center ? { alignment: AlignmentType.CENTER } : {}));
+      const C = (run) => p(run, { alignment: AlignmentType.CENTER });
+      const h3 = (text, o) => p(t(text, { bold: true, size: 22, color: CC }), Object.assign({ spacing: { before: 280, after: 100 } }, o || {}));
+      const md = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+      const short = (l) => { const s = String(l || '').replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, '').replace(/^[A-Z]{2,}\s+(?=[A-Z])/, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+      const cname = (c) => c.code + ' ' + String(c.name || '').replace(/^Q?\d+[.)]\s+/, '');
+      const why = (s) => { const m = String(s || '').split(/\s*Next:\s*/); return [t(m[0])].concat(m[1] ? [t(' Next: ' + m[1], { italics: true })] : []); };
+      const bar = (segs) => {
+        const cv = document.createElement('canvas'); cv.width = 480; cv.height = 64; const g = cv.getContext('2d'); let x = 0;
+        segs.forEach((s) => { const w = s.w * 480; g.fillStyle = '#' + LVC[s.l]; g.fillRect(x, 12, w + 0.5, 40); x += w; });
+        g.fillStyle = '#111111'; g.fillRect(238, 0, 4, 64);
+        const bin = atob(cv.toDataURL('image/png').split(',')[1]), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new ImageRun({ type: 'png', data: u, transformation: { width: 84, height: 14 } });
+      };
+      const conf = (k) => { const f = S.FB && S.FB[k.checkpoint_id + '|' + no]; return f && (f.status !== 'draft' || withDraft) ? f : null; };
+      const DR = (f) => f && f.status === 'draft' ? [t('  draft', { italics: true, size: 15, color: 'B04A00' })] : [];
+      const ratedCps = (m) => m.cps.slice().sort(K.cpOrder).filter((k) => (S.R[k.checkpoint_id + '|' + no] || []).length);
+      const lvAt = (k, pred) => { const r = (S.R[k.checkpoint_id + '|' + no] || []).find(pred); return r ? r.level : ''; };
+      const out = [];
+
+      // band and student
+      const ti = String(S.o.title || '').split(/:\s+/);
+      out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [6206, 4000], borders: noB, rows: [new TableRow({ children: [
+        new TableCell({ width: { size: 6206, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: CC, color: 'auto' }, margins: { top: 160, bottom: 160, left: 240, right: 120 }, borders: { top: NB, bottom: NB, left: NB, right: NB },
+          children: [p(t(S.o.course_id + ' ' + ti[0], { bold: true, size: 26, color: 'FFFFFF' })), p(t([ti.slice(1).join(': '), S.term, S.o.professor ? 'Prof. ' + S.o.professor : ''].filter(Boolean).join(' \u00b7 '), { size: 17, color: 'FFFFFF' }))] }),
+        new TableCell({ width: { size: 4000, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: CC, color: 'auto' }, margins: { top: 160, bottom: 160, left: 120, right: 240 }, verticalAlign: VerticalAlign.BOTTOM, borders: { top: NB, bottom: NB, left: NB, right: NB },
+          children: [p(t('Course Assessment Report', { size: 26, color: 'FFFFFF' }), { alignment: AlignmentType.RIGHT })] })] })] }));
+      const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const F = S.final;
+      out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [6206, 4000], borders: noB, rows: [new TableRow({ children: [
+        new TableCell({ width: { size: 6206, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 200, bottom: 0, left: 0, right: 0 },
+          children: [p(t('for', GREY)), p([t(ARETE.who(stu.no, stu.name), { size: 32 }), t('  ' + ARETE.sno(stu.no), GREY)])] }),
+        new TableCell({ width: { size: 4000, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 200, bottom: 0, left: 0, right: 0 }, verticalAlign: VerticalAlign.BOTTOM,
+          children: [p(t(F ? 'Final report' : 'Report to date \u00b7 ' + today, GREY), { alignment: AlignmentType.RIGHT }),
+            p(t(F ? 'course finalized' + (F.finalized_at ? ' on ' + new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') : 'course not finalized yet', GREY), { alignment: AlignmentType.RIGHT })] })] })] }));
+
+      // CLO results, as on the AL0 screen
+      out.push(h3('Your results by course learning outcome'));
+      const n = Math.max(v.cols.length, 1), first = 2200, cw = Math.floor((W - first) / n), wC = [first].concat(v.cols.map(() => cw));
+      const ploOf = (cloId) => [...new Set((S.cloPlo[cloId] || []).map((id) => (S.plos.find((x) => x.plo_id === id) || {}).plo_code).filter(Boolean))].join(' \u00b7 ');
+      out.push(table(wC, [
+        { head: true, cells: [hd('')].concat(v.cols.map((c) => hd(c.code, true))) },
+        { cells: [p(t('Weighted median'))].concat(v.res.map((r) => r.raw ? C(bar(r.raw.segs)) : C(t('\u2014', GREY)))) },
+        { cells: [p(t(F ? 'Final result' : 'Result to date', { bold: true }))].concat(v.res.map((r) => r.raw ? C(chip(r.raw.lv, !F)) : C(t('no evidence', GREY)))) },
+        { cells: [p(t('Program outcome', GREY))].concat(v.cols.map((c) => C(t(ploOf(c.id), GREY)))) }]));
+      out.push(p(t('Each result is the weighted median of your latest rating on every criterion linked to that outcome; the black line marks 50% of the weight.' + (F ? '' : ' Outlined = still in progress; solid once the course is finalized.'), GREY), { spacing: { before: 80 } }));
+
+      // methods overview
+      out.push(h3('Assessment methods'));
+      const wM = [3300, 800, 2500, 3606];
+      const strip = (items) => new Table({ borders: noB, columnWidths: items.map(() => 420), rows: [
+        new TableRow({ children: items.map((x) => new TableCell({ width: { size: 420, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 0, bottom: 0, left: 10, right: 10 }, children: [C(t(x.code, { size: 14, color: '888888' }))] })) }),
+        new TableRow({ children: items.map((x) => new TableCell({ width: { size: 420, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 0, bottom: 0, left: 10, right: 10 }, children: [C(chip(x.lv))] })) })] });
+      const ovRows = [{ head: true, cells: [hd('Method'), hd('Share'), hd('Checkpoint shown'), hd('Criteria')] }];
+      // methods in the syllabus with no rubric yet: listed, no section
+      const noRub = (S.assess || []).filter((a) => !S.methods.some((m) => m.item === a.item));
+      S.methods.forEach((m) => {
+        const ks = ratedCps(m), k = ks[ks.length - 1];
+        const crit = k ? S.inUse[k.checkpoint_id].map((c) => ({ code: c.code, lv: lvAt(k, (x) => x.criterion_id === c.criterion_id) })) : [];
+        ovRows.push({ cells: [p([t(m.name), t(/team/i.test(m.scope || '') ? ' \u00b7 team' : '', GREY)]), p(t(m.share ? m.share + '%' : '')),
+          p(t(k ? short(k.label) + (k.held_from ? ' \u00b7 ' + md(k.held_from) : '') : 'no ratings yet', k ? {} : GREY)),
+          crit.length ? [strip(crit), p(t(''), { spacing: { after: 0 } })] : p(t(''))] });
+      });
+      noRub.forEach((a) => ovRows.push({ cells: [p(t(String(a.item).replace(/\s*\((Team Work|Individual Work)\)\s*$/, ''))), p(t(a.ratio_pct != null ? Number(a.ratio_pct) + '%' : '')), p(t('no rubric yet', GREY)), p(t(''))] }));
+      if (ovRows.length > 1) out.push(table(wM, ovRows));
+      else out.push(p(t('No assessment methods are set up for this course yet.', GREY)));
+      out.push(p([t('E', { bold: true }), t(' Exemplary   '), t('P', { bold: true }), t(' Proficient   '), t('D', { bold: true }), t(' Developing   '), t('NI', { bold: true }), t(' Needs improvement   '), t('N/O', { bold: true }), t(' not observed. Only feedback your instructor has confirmed is shown.')].map((r) => r), { spacing: { before: 120 } }));
+
+      // one section per method
+      let firstM = true;
+      S.methods.forEach((m) => {
+        const ks = ratedCps(m), fks = m.cps.slice().sort(K.cpOrder).filter((k) => conf(k));
+        if (!ks.length && !fks.length) return;                       // nothing rated, no feedback: overview only
+        const last = ks.length ? ks[ks.length - 1] : fks[fks.length - 1], fb = conf(last), team = /team/i.test(m.scope || '');
+        out.push(p([t(m.name, { bold: true, size: 24 }), t('\t' + [team ? 'Team' : m.scope, m.share ? m.share + '%' : '', ks.length === 1 ? short(last.label) + (last.held_from ? ', ' + md(last.held_from) : '') : '', team ? 'levels and notes are your team\u2019s' : ''].filter(Boolean).join(' \u00b7 '), GREY)],
+          { pageBreakBefore: firstM, keepNext: true, keepLines: true, tabStops: [{ type: TabStopType.RIGHT, position: W }], border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: CC, space: 2 } }, spacing: { before: firstM ? 0 : 360, after: 120 } }));
+        firstM = false;
+        const hasWhy = !!(fb && fb.rationale && Object.keys(fb.rationale).length);   // no notes: criterion and levels only
+        const one = ks.length <= 1, wk = one ? 700 : 820, wn = hasWhy ? 2700 : Math.max(2700, W - (one ? 700 : 1100) * ks.length);
+        const wy = W - wn - wk * ks.length, widths = [wn].concat(ks.map(() => wk)).concat(hasWhy ? [wy] : []);
+        const rows = [{ head: true, cells: [hd('Criterion')].concat(ks.map((k) => one ? hd('Level', true) : new Paragraph({ alignment: AlignmentType.CENTER, children: [t(short(k.label), { bold: true, size: 15 }), t(md(k.held_from), { size: 14, color: '6B6B6B', break: 1 })] })))
+          .concat(hasWhy ? [p([t('What stands out' + (one ? '' : ' (' + short(last.label) + ')'), { bold: true, size: 16 })].concat(DR(fb)))] : []) }];
+        const used = m.crits.filter((c) => (ks.length ? ks : [last]).some((k) => S.inUse[k.checkpoint_id].some((x) => x.criterion_id === c.criterion_id)));
+        used.forEach((c) => {
+          const w = fb && fb.rationale ? fb.rationale[c.code] : '';
+          rows.push({ cells: [p(t(cname(c)))].concat(ks.map((k) => C(chip(lvAt(k, (x) => x.criterion_id === c.criterion_id)))))
+            .concat(hasWhy ? [w ? p(why(w)) : p(t(''))] : []) });
+          const subs = {}; ks.forEach((k) => (S.subs[k.checkpoint_id] || []).filter((i) => i.parent_criterion_id === c.criterion_id).forEach((i) => { (subs[i.code] = subs[i.code] || { name: i.name, at: {} }).at[k.checkpoint_id] = i.item_id; }));
+          Object.keys(subs).forEach((code) => rows.push({ cells: [p(t(code + ' ' + subs[code].name, { italics: true, color: '6B6B6B' }), { indent: { left: 280 } })]
+            .concat(ks.map((k) => C(chip(subs[code].at[k.checkpoint_id] ? lvAt(k, (x) => x.item_id === subs[code].at[k.checkpoint_id]) : '')))).concat(hasWhy ? [p(t(''))] : []) }));
+        });
+        if (ks.length || hasWhy) out.push(table(widths, rows));       // no ratings and no notes: the overall comment alone
+        const fo = (ks.length ? ks : fks).slice().reverse().map(conf).find((f) => f && f.summary);
+        if (fo) {
+          const ls = String(fo.summary).split(/\n+/).map((s) => s.trim()).filter(Boolean);
+          const steps = ls.filter((s) => /^\d+[.)]\s/.test(s)), body = ls.filter((s) => !/^\d+[.)]\s/.test(s));
+          const kids = [p([t('Overall', { bold: true, size: 17, color: CC })].concat(DR(fo)))].concat(body.map((s) => p(t(s), { spacing: { after: 60 } })));
+          if (steps.length) kids.push(p(t('Next steps', { bold: true, size: 17, color: CC }), { spacing: { before: 80 } }));
+          steps.forEach((s, i) => kids.push(p(t((i + 1) + '.\t' + s.replace(/^(\d+[.)]\s*)+/, '')), { tabStops: [{ type: TabStopType.LEFT, position: 280 }], indent: { left: 280, hanging: 280 }, spacing: { after: 40 } })));
+          out.push(p(t(''), { spacing: { after: 0 } }));
+          out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], borders: noB, rows: [new TableRow({ cantSplit: true, children: [new TableCell({ width: { size: W, type: WidthType.DXA },
+            shading: { type: ShadingType.CLEAR, fill: 'F4F8FC', color: 'auto' }, borders: { top: NB, bottom: NB, right: NB, left: { style: BorderStyle.SINGLE, size: 24, color: CC } },
+            margins: { top: 120, bottom: 120, left: 200, right: 200 }, children: kids })] })] }));
+        }
+      });
+
+      const doc = new Document({ creator: 'Arete', title: S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name),
+        styles: { default: { document: { run: { font: 'Calibri', size: 20 } } } },
+        sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850 } } },
+          footers: { default: new Footer({ children: [p([t(S.o.course_id + ' \u00b7 ' + S.term + ' \u00b7 ' + ARETE.who(stu.no, stu.name) + ' \u00b7 Course Assessment Report' + (withDraft ? ' \u00b7 PREVIEW with draft feedback' : '') + ' \u00b7 page ', GREY), new TextRun(Object.assign({ children: [PageNumber.CURRENT] }, GREY))], { alignment: AlignmentType.RIGHT })] }) },
+          children: out }] });
+      return Packer.toBlob(doc);
+    }).then((blob) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name) + '.docx';
+      document.body.appendChild(a); a.click(); a.remove(); done();
+    }).catch((e) => { done(); alert('Could not create the report: ' + e.message); });
+  }
+
   courseVals(S, role) {
     const COL = { E: '#0077B6', P: '#2EA043', D: '#ED7D31', NI: '#C0504D' };
     const isClo = this.state.set === 'CLO', inc = () => true;   // every method counts; the per-method checkboxes are gone (user, 12-19)
@@ -3074,7 +3244,7 @@ class Component extends DCLogic {
     const res = cols.map((col) => {
       const r = outcome(pool, col);
       if (!r) return { lv: '—', big: none, pp: 'no evidence', segs: [] };
-      return { lv: r.tie ? r.lv + '/' + r.tie + ' tie → ' + r.lv : r.lv, big: big(r.lv), pp: r.pp + '% P+',
+      return { raw: r, lv: r.tie ? r.lv + '/' + r.tie + ' tie → ' + r.lv : r.lv, big: big(r.lv), pp: r.pp + '% P+',
         segs: r.segs.map((g) => ({ style: 'width: ' + (g.w * 100) + '%; background: ' + COL[g.l] })) };
     });
     const rBtn = (on) => 'min-height: 32px; padding: 0 12px; border: none; font-family: inherit; font-size: 14px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #2E1648; font-weight: 600' : 'background: transparent; color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6)');
@@ -3130,6 +3300,7 @@ class Component extends DCLogic {
       dataOpen: dataOpen ? 'true' : false, dataLabel: dataOpen ? 'Hide' : 'Show and import',
       loSum: 'Rubric ratings workbook' + (S.lastDate ? ' \u00b7 uploaded up to ' + fmtDate(S.lastDate) : ' \u00b7 no ratings yet'),
       toggleData: () => this.setState({ dataOpen: !dataOpen, imp: dataOpen ? null : this.state.imp }),
+      makeReport: () => this.courseReport(S, role, stuNo), reportLabel: this.reporting ? 'Creating…' : 'Create Report',
       fin: fin, cols: cols, rows: rows, res: res, readMain: readings.filter((g) => g.id === 'progress'), readCps: readings.filter((g) => g.id !== 'progress'),
       resTitle: isClo ? 'CLO results' : 'PLO results',
       readLabel: reading === 'progress' ? resName : 'CP' + cpN[curCp.checkpoint_id] + ' ' + curCp.label,
@@ -3462,6 +3633,23 @@ class Component extends DCLogic {
         ws.views = [{ state: 'frozen', xSplit: 3, ySplit: 7 }];
       });
 
+      // Feedback tab, last (user, 12-19): one row per comment; criterion code = the rationale for that rating, empty =
+      // the overall comment; status confirmed (the student sees it) or draft. Headers only in an empty template.
+      const fs = wb.addWorksheet('Feedback');
+      fs.columns = [{ header: 'Student no.', width: 12 }, { header: 'Name', width: 20 }, { header: 'Checkpoint', width: 34 }, { header: 'Criterion', width: 10 }, { header: 'Text', width: 90 }, { header: 'Status', width: 11 }];
+      fs.getRow(1).font = font({ bold: true }); fs.getRow(1).eachCell((c) => { c.fill = fill('EDEDED'); });
+      S.cps.slice().sort(ARETE.course.cpOrder).forEach((k) => S.students.forEach((x) => {
+        const f = S.FB && S.FB[k.checkpoint_id + '|' + x.no]; if (!f) return;
+        const order = (S.inUse[k.checkpoint_id] || []).map((c) => c.code).concat((S.subs[k.checkpoint_id] || []).map((i) => i.code));
+        const ra = f.rationale || {};
+        Object.keys(ra).sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach((code) => fs.addRow([x.no, ARETE.who(x.no, x.name), k.label, code, ra[code], f.status || 'confirmed']));
+        if (f.summary) fs.addRow([x.no, ARETE.who(x.no, x.name), k.label, '', f.summary, f.status || 'confirmed']);
+      }));
+      fs.eachRow((row, i) => { if (i > 1) { row.font = font(); row.getCell(5).alignment = { wrapText: true, vertical: 'top' }; } });
+      fs.getColumn(6).eachCell((c, i) => { if (i > 1) c.dataValidation = { type: 'list', allowBlank: true, formulae: ['"confirmed,draft"'] }; });
+      for (let i = 2; i <= Math.max(fs.rowCount, 2) + 200; i++) fs.getCell(i, 6).dataValidation = { type: 'list', allowBlank: true, formulae: ['"confirmed,draft"'] };
+      fs.views = [{ state: 'frozen', ySplit: 1 }];
+
       return wb.xlsx.writeBuffer().then((buf) => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
@@ -3486,7 +3674,8 @@ class Component extends DCLogic {
   // one plan entry per checkpoint group that holds any rating
   // the feedback file (user, 12-19): one sheet "Feedback", one row per comment —
   // student no. (or name), checkpoint, criterion (empty = the overall comment), text, status (confirmed | draft)
-  readFeedback(S, wb) {
+  readFeedback(S, wb, rated) {
+    rated = rated || [];
     const X = window.XLSX, sheet = wb.SheetNames.find((n) => /^feedback$/i.test(n.trim()));
     const rows = X.utils.sheet_to_json(wb.Sheets[sheet], { raw: false, defval: '' });
     const pick = (r, ...names) => { const k = Object.keys(r).find((x) => names.includes(x.trim().toLowerCase().replace(/[\s_.]+/g, ' ').trim())); return k ? String(r[k]).trim() : ''; };
@@ -3499,32 +3688,44 @@ class Component extends DCLogic {
       const sraw = pick(r, 'student no', 'student', 'student number', 'no');
       const no = known.has(sraw) ? sraw : byName[(pick(r, 'name') || sraw).toLowerCase()];
       if (!no) { problems.push(line + 'student "' + (sraw || pick(r, 'name')) + '" is not on the class list.'); return; }
-      const lab = pick(r, 'checkpoint'), k = S.cps.find((x) => norm(x.label) === norm(lab));
-      if (!k) { problems.push(line + 'no checkpoint "' + lab + '" in Arete (import its ratings first).'); return; }
+      const lab = pick(r, 'checkpoint'), k0 = S.cps.find((x) => norm(x.label) === norm(lab));
+      // a checkpoint this same workbook creates: the feedback rides on its rating group
+      const rg = rated.find((g) => (k0 ? g.k && g.k.checkpoint_id === k0.checkpoint_id : norm(g.label) === norm(lab)));
+      const k = k0 || (rg && { checkpoint_id: 'new:' + norm(lab), label: rg.label, rubric_id: rg.m.rubric_id });
+      if (!k) { problems.push(line + 'no checkpoint "' + lab + '" in Arete or in the rating tabs.'); return; }
       const code = pick(r, 'criterion', 'code');
-      if (code && !(S.inUse[k.checkpoint_id] || []).some((c) => c.code === code) && !(S.subs[k.checkpoint_id] || []).some((x) => x.code === code)) {
-        problems.push(line + k.label + ' does not rate criterion "' + code + '".'); return; }
+      const codes = k0 ? (S.inUse[k.checkpoint_id] || []).map((c) => c.code).concat((S.subs[k.checkpoint_id] || []).map((x) => x.code)) : rg.m.crits.map((c) => c.code).concat(rg.newSubs.map((x) => x.code));
+      if (code && !codes.includes(code)) { problems.push(line + k.label + ' does not rate criterion "' + code + '".'); return; }
       const st = pick(r, 'status').toLowerCase();
       if (st && st !== 'confirmed' && st !== 'draft') { problems.push(line + 'status is confirmed or draft, not "' + st + '".'); return; }
-      const g = per[k.checkpoint_id] = per[k.checkpoint_id] || { k: k, by: {} };
+      const g = per[k.checkpoint_id] = per[k.checkpoint_id] || { k: k, k0: k0, rg: rg, by: {} };
       const f = g.by[no] = g.by[no] || { student_no: no, summary: null, rationale: null, status: 'confirmed' };
       if (code) (f.rationale = f.rationale || {})[code] = text; else f.summary = f.summary ? f.summary + '\n' + text : text;
       if (st === 'draft') f.status = 'draft';
     });
     const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
-    const groups = Object.values(per).map(({ k, by }) => {
+    const groups = [];
+    Object.values(per).forEach(({ k, k0, rg, by }) => {
       const fb = Object.values(by), m = S.methods.find((x) => x.rubric_id === k.rubric_id) || { name: '' };
-      const fbNew = fb.filter((f) => { const c = S.FB && S.FB[k.checkpoint_id + '|' + f.student_no];
+      const fbNew = fb.filter((f) => { const c = k0 && S.FB && S.FB[k.checkpoint_id + '|' + f.student_no];
         return !c || c.summary !== f.summary || !same(c.rationale, f.rationale) || c.status !== f.status; }).length;
-      return { m: m, k: k, label: k.label, head: '', rows: [], codes: [], newSubs: [], added: 0, changed: 0, same: 0, removed: 0, when: {},
-        fb: fb, fbNew: fbNew, fbOnly: true, rateTodo: false, todo: fbNew > 0 };
+      if (rg) { rg.fb = fb; rg.fbNew = fbNew; rg.todo = rg.todo || fbNew > 0; return; }   // shown on the checkpoint's own line
+      groups.push({ m: m, k: k, label: k.label, head: '', rows: [], codes: [], newSubs: [], added: 0, changed: 0, same: 0, removed: 0, when: {},
+        fb: fb, fbNew: fbNew, fbOnly: true, rateTodo: false, todo: fbNew > 0 });
     });
-    if (!rows.length) problems.push('The Feedback sheet is empty.');
+    if (!rows.length) problems.push('The Feedback tab is empty.');
     return { groups: groups, problems: problems };
   }
 
+  // the ratings workbook, with an optional "Feedback" tab at the end (user, 12-19): ratings and feedback in one preview
   readWorkbook(S, wb) {
-    if (wb.SheetNames.some((n) => /^feedback$/i.test(n.trim()))) return this.readFeedback(S, wb);
+    const R0 = this.readRatings(S, wb);
+    if (!wb.SheetNames.some((n) => /^feedback$/i.test(n.trim()))) return R0;
+    const F = this.readFeedback(S, wb, R0.groups);
+    return { groups: R0.groups.concat(F.groups), problems: R0.problems.concat(F.problems) };
+  }
+
+  readRatings(S, wb) {
     const X = window.XLSX, LV = { E: 'E', P: 'P', D: 'D', NI: 'NI', 'N/O': 'N/O', NO: 'N/O' };
     const norm = (t) => String(t || '').replace(/^CP\d+\s+/i, '').trim().toLowerCase();
     const known = new Set(S.students.map((x) => x.no)), groups = [], problems = [];
