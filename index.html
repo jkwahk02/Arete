@@ -480,10 +480,17 @@ body{margin:0;background:#FFFFFF}
 <span style="font-weight: 600">{{r.title}}</span>
 <span style="color: #6B6B6B">{{r.meta}}</span>
 <span style="{{r.stateStyle}}">{{r.state}}</span>
+<template data-if="r.hasFbCount"><span title="Students at this checkpoint with feedback" style="margin-left: auto; font-size: 13px; color: #6B6B6B">{{r.fbCount}}</span></template>
+</div>
+</template>
+<template data-if="r.isFb">
+<div style="grid-column: 1 / -1; margin: 10px 0 14px 28px; padding: 12px 16px; box-shadow: inset 3px 0 0 #2E1648; background: #FAF8FC; font-size: 15px; line-height: 1.6; max-width: 960px">
+<div style="display: flex; align-items: baseline; gap: 10px; font-size: 14px"><span style="font-weight: 600; color: #2E1648">Overall comment</span><template data-if="r.draft"><span title="Draft: not shown to the student" style="padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B">draft</span></template></div>
+<div style="margin-top: 4px; white-space: pre-line">{{r.text}}</div>
 </div>
 </template>
 <template data-if="r.isCrit">
-<span style="{{r.nameStyle}}">{{r.name}}</span>
+<span style="{{r.nameStyle}}">{{r.name}}<template data-if="r.hasWhy"><span style="display: block; margin-top: 3px; max-width: 720px; font-size: 14px; line-height: 1.5; color: #444444">{{r.why}}</span></template></span>
 <span style="padding: 9px 0; border-bottom: 1px solid #EEEEEE; text-align: center"><span class="chip" style="{{r.chip}}">{{r.lv}}</span></span>
 <span style="padding: 9px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px; color: #444444; text-align: center; font-variant-numeric: tabular-nums">{{r.w}}</span>
 <template data-for="r.cells" data-as="x"><span style="padding: 9px 0; border-bottom: 1px solid #EEEEEE; text-align: center"><span style="{{x.style}}">{{x.t}}</span></span></template>
@@ -648,12 +655,12 @@ body{margin:0;background:#FFFFFF}
 </template>
 <p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #6B6B6B; max-width: 900px">{{foot}}</p>
 <template data-if="hasFb"><section aria-labelledby="fb-h" class="sec" style="margin-top: 36px">
-<div class="sh"><h2 id="fb-h">Feedback from instructors</h2><span class="lbl">a short summary of each assessment, with the full report</span></div>
+<div class="sh"><h2 id="fb-h">Feedback from instructors</h2><span class="lbl">the overall comment on each assessment; the rationale per criterion is in AL0</span></div>
 <template data-for="fbList" data-as="c"><div style="margin-top: 18px; max-width: 960px">
 <div style="font-size: 16px; font-weight: 600">{{c.course}} <span style="font-weight: 400; color: #6B6B6B">· {{c.term}}</span></div>
 <template data-for="c.items" data-as="f"><div style="margin-top: 10px; padding: 12px 16px; box-shadow: inset 3px 0 0 #2E1648; background: #FAF8FC">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px"><span style="font-weight: 600; color: #2E1648">{{f.method}}</span><span style="color: #6B6B6B">{{f.cp}}</span><template data-if="f.draft"><span title="Draft: not shown to the student" style="padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B">draft</span></template><template data-if="f.hasLink"><a href="{{f.link}}" target="_blank" rel="noopener" style="margin-left: auto; color: #2E1648; font-weight: 600">Full report ↗</a></template></div>
-<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.6">{{f.summary}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px"><span style="font-weight: 600; color: #2E1648">{{f.method}}</span><span style="color: #6B6B6B">{{f.cp}}</span><template data-if="f.draft"><span title="Draft: not shown to the student" style="padding: 1px 6px; font-size: 12px; box-shadow: inset 0 0 0 1px #B0B0B0; color: #6B6B6B">draft</span></template></div>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-line">{{f.summary}}</p>
 </div></template></div></template>
 </section></template>
 </div>
@@ -2458,7 +2465,7 @@ ARETE.db = window.ARETE_DB;
           db.rest('outcome_ratings?checkpoint_id=' + I(cids) + '&select=checkpoint_id,criterion_id,item_id,student_no,level'),
           soft('outcome_rating_history?checkpoint_id=' + I(cids) + '&upload_id=not.is.null&undone_at=is.null' +
             '&select=history_id,upload_id,checkpoint_id,criterion_id,item_id,student_no,old_level,new_level,changed_by,changed_at&order=changed_at.desc&limit=5000'),
-          soft('outcome_student_feedback?checkpoint_id=' + I(cids) + '&select=checkpoint_id,student_no,summary,link,status,updated_by,updated_at')
+          soft('outcome_student_feedback?checkpoint_id=' + I(cids) + '&select=checkpoint_id,student_no,summary,rationale,status,updated_by,updated_at')
         ]);
       }).then(function (a) {
         Object.assign(D, { crits: a[0], pmap: a[1], cpc: a[2], items: a[3], ratings: a[4], hist: a[5] || [], fb: a[6] || [] });
@@ -3016,7 +3023,11 @@ class Component extends DCLogic {
       if (!m.cps.length) { rows.push({ isNote: true, text: 'No checkpoints set up for this method yet.' }); return; }
       m.cps.forEach((k) => {
         const rs = ratingsAt(k), has = rs.length > 0, open = has && this.state.open[k.checkpoint_id] !== false;
+        const fbOf = (no) => S.FB && S.FB[k.checkpoint_id + '|' + no];
+        const fb = fbOf(stuNo), raters = new Set(Object.keys(S.R).filter((key) => key.startsWith(k.checkpoint_id + '|')).map((key) => key.split('|')[1]));
+        const fbN = [...raters].filter((no) => fbOf(no)).length;
         rows.push({ isCp: true, title: k.label, meta: cpWhen(k), state: has ? '' : 'No ratings', canFold: has, open: open,
+          fbCount: raters.size && fbN ? 'feedback ' + fbN + ' of ' + raters.size : '', hasFbCount: !!(raters.size && fbN),
           fold: () => { const o2 = Object.assign({}, this.state.open); o2[k.checkpoint_id] = !open; this.setState({ open: o2 }); },
           foldLabel: (open ? 'Hide' : 'Show') + ' ratings for ' + k.label,
           chev: 'display: block; transition: transform 150ms ease; transform: rotate(' + (open ? 90 : 0) + 'deg)',
@@ -3036,8 +3047,10 @@ class Component extends DCLogic {
           const hot = S.recentKey[k.checkpoint_id + '|c' + c.criterion_id + '|' + stuNo];
           rows.push({ isCrit: true, name: c.code + ' ' + c.name, lv: lv || (hot ? '—' : '·'), chip: (lv ? chip(lv) : 'color: #C8C8C8') + (hot ? '; outline: 2px solid #F2B705; outline-offset: 2px' : ''), w: (Math.round(c.w * 10) / 10).toString(),
             nameStyle: 'padding: 9px 16px 9px 28px; border-bottom: 1px solid #EEEEEE; font-size: 16px',
+            why: fb && fb.rationale ? fb.rationale[c.code] || '' : '', hasWhy: !!(fb && fb.rationale && fb.rationale[c.code]),
             cells: cols.map((col) => links(c.criterion_id).includes(col.id) && lv ? { t: lv, style: chip(lv) } : { t: '·', style: 'color: #C8C8C8' }) });
         });
+        if (fb && fb.summary) rows.push({ isFb: true, text: fb.summary, draft: fb.status === 'draft' });
       });
     });
 
@@ -3490,9 +3503,13 @@ class Component extends DCLogic {
         String(c).split(';').forEach((p) => { const e = p.indexOf('='); if (e > 0) kv[p.slice(0, e).trim().toLowerCase()] = p.slice(e + 1).trim(); });
         const code = kv['sub-criterion'] || kv.criterion;
         // feedback to each student (12-19): a summary, a link to the full report, and draft or confirmed
-        if (kv.checkpoint && /^(summary|link|status)$/.test(kv.feedback || '')) {
+        // feedback is data (user, 12-19): an overall comment, a rationale per criterion, draft or confirmed; no document links
+        if (kv.checkpoint && /^(summary|comment|rationale|status)$/.test(kv.feedback || '')) {
           const g0 = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
-          (g0.fb = g0.fb || {})[kv.feedback] = j; return;
+          g0.fb = g0.fb || {};
+          if (kv.feedback === 'rationale') { if (code) (g0.fb.why = g0.fb.why || {})[code] = j; }
+          else g0.fb[kv.feedback === 'comment' ? 'summary' : kv.feedback] = j;
+          return;
         }
         if (!kv.checkpoint || !code) return;
         const g = byLabel[kv.checkpoint] = byLabel[kv.checkpoint] || { label: kv.checkpoint, head: '', cols: [], start: j, set: {}, clash: [], fb: {} };
@@ -3546,18 +3563,18 @@ class Component extends DCLogic {
             out.push(c.sub_code ? { sub_code: c.sub_code, student_no: no, level: lv } : c.sub ? { item_id: c.item_id, student_no: no, level: lv } : { criterion_id: c.criterion_id, student_no: no, level: lv });
           });
         });
-        // feedback rows: a summary and/or a link per student; status 'draft' keeps it from the student
-        const fbRows = [], fbBad = [];
-        if (g.fb && (g.fb.summary != null || g.fb.link != null)) rows.slice(idRow + 2).forEach((r) => {
+        // feedback rows: an overall comment and a rationale per criterion per student; status 'draft' keeps it from the student
+        const fbRows = [], why = (g.fb && g.fb.why) || {};
+        if (g.fb && (g.fb.summary != null || Object.keys(why).length)) rows.slice(idRow + 2).forEach((r) => {
           const no = String(r[0] || '').trim(); if (!no || !known.has(no)) return;
-          const sum = g.fb.summary != null ? String(r[g.fb.summary] || '').trim() : '', link = g.fb.link != null ? String(r[g.fb.link] || '').trim() : '';
-          if (!sum && !link) return;
-          if (link && !/^https:\/\//.test(link)) { fbBad.push(no); return; }
-          fbRows.push({ student_no: no, summary: sum || null, link: link || null, status: g.fb.status != null && /draft/i.test(String(r[g.fb.status] || '')) ? 'draft' : 'confirmed' });
+          const sum = g.fb.summary != null ? String(r[g.fb.summary] || '').trim() : '';
+          const ra = {}; Object.keys(why).forEach((c) => { const t = String(r[why[c]] || '').trim(); if (t) ra[c] = t; });
+          if (!sum && !Object.keys(ra).length) return;
+          fbRows.push({ student_no: no, summary: sum || null, rationale: Object.keys(ra).length ? ra : null, status: g.fb.status != null && /draft/i.test(String(r[g.fb.status] || '')) ? 'draft' : 'confirmed' });
         });
-        if (fbBad.length) problems.push(g.label + ': feedback links must start with https:// (' + fbBad.slice(0, 5).join(', ') + ').');
         let fbNew = 0;
-        if (k) fbRows.forEach((f) => { const cur = S.FB && S.FB[k.checkpoint_id + '|' + f.student_no]; if (!cur || cur.summary !== f.summary || cur.link !== f.link || cur.status !== f.status) fbNew++; });
+        const sameWhy = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+        if (k) fbRows.forEach((f) => { const cur = S.FB && S.FB[k.checkpoint_id + '|' + f.student_no]; if (!cur || cur.summary !== f.summary || !sameWhy(cur.rationale, f.rationale) || cur.status !== f.status) fbNew++; });
         else fbNew = fbRows.length;
         if (unknown.size) problems.push(g.label + ': student numbers not on the class list: ' + [...unknown].join(', ') + '.');
         if (bad.length) problems.push(g.label + ': values other than E, P, D, NI or N/O: ' + bad.slice(0, 5).join('; ') + (bad.length > 5 ? ' …' : '') + '.');
@@ -4074,7 +4091,8 @@ class Component extends DCLogic {
       const items = S.cps.slice().sort(K.cpOrder).map((k) => { const f = S.FB[k.checkpoint_id + '|' + s.no]; if (!f) return null;
         const m = S.methods.find((x) => x.rubric_id === k.rubric_id);
         // "Journaling (Personal Research Note)" -> "Journaling"; "LJ-Final Final journaling check" -> "Final journaling check"
-        return { method: m ? m.name.replace(/\s*\([^)]*\)\s*$/, '') : '', cp: k.label.replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, ''), summary: f.summary || '', link: f.link || '', hasLink: !!f.link, draft: f.status === 'draft' }; }).filter(Boolean);
+        if (!f.summary) return null;
+        return { method: m ? m.name.replace(/\s*\([^)]*\)\s*$/, '') : '', cp: k.label.replace(/^[A-Z][A-Za-z0-9]*-[A-Za-z0-9]+\s+(?=[A-Z])/, ''), summary: f.summary, draft: f.status === 'draft' }; }).filter(Boolean);
       return items.length ? { course: code(S.o) + ' ' + titleOf(S.o), term: S.term, items: items } : null;
     }).filter(Boolean);
 
