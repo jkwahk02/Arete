@@ -3011,14 +3011,20 @@ class Component extends DCLogic {
   courseReport(S, role, no) {
     if (this.reporting) return;
     this.reporting = true; this.setState({});
-    const keep = this.state; this.state = Object.assign({}, keep, { set: 'CLO', stu: no });
-    let v; try { v = this.courseVals(S, role); } finally { this.state = keep; }
+    const keep = this.state;
+    let v, vP;
+    try { this.state = Object.assign({}, keep, { set: 'CLO', stu: no }); v = this.courseVals(S, role);
+      this.state = Object.assign({}, keep, { set: 'PLO', stu: no }); vP = this.courseVals(S, role); } finally { this.state = keep; }
+    // every PLO of the program(s) this course feeds, so the student sees the whole set (user, 12-19)
+    const progs = Array.from(new Set(S.plos.map((x) => x.program_code))).filter(Boolean);
     const stu = S.students.find((s) => s.no === no) || { no: no, name: no };
     const done = () => { this.reporting = false; this.setState({}); };
     // only confirmed feedback goes to the student; a faculty preview may take the drafts too, each marked "draft"
     const hasDraft = S.cps.some((k) => { const f = S.FB && S.FB[k.checkpoint_id + '|' + no]; return f && f.status === 'draft'; });
     const withDraft = hasDraft && window.confirm('Some feedback for this student is still a draft. Include it, marked "draft" (a preview for you, not for the student)?\n\nOK = include drafts · Cancel = confirmed feedback only');
-    return ARETE.db.docx().then((X) => {
+    return Promise.all([ARETE.db.docx(), progs.length ? ARETE.db.rest('outcome_plos?program_code=in.(' + progs.join(',') + ')&select=plo_id,program_code,plo_code,title').catch(() => S.plos) : Promise.resolve([]),
+      // the course list rows carry no professor: read it once for "prepared by"
+      S.o.professor ? Promise.resolve(null) : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null)]).then(([X, allPlos]) => {
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle, AlignmentType, VerticalAlign, ImageRun, Footer, PageNumber, TabStopType } = X;
       const K = ARETE.course, LVC = { E: '0077B6', P: '2EA043', D: 'ED7D31', NI: 'C0504D' };
       const CC = ({ 'DA200-1': '185FA5', 'DA200-2': '534AB7', 'DA321': '0F6E56' })[S.o.course_id] || '2E1648';
@@ -3073,9 +3079,10 @@ class Component extends DCLogic {
       const F = S.final;
       out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [6206, 4000], borders: noB, rows: [new TableRow({ children: [
         new TableCell({ width: { size: 6206, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 200, bottom: 0, left: 0, right: 0 },
-          children: [p(t('for', GREY)), p([t(ARETE.who(stu.no, stu.name), { size: 32 }), t('  ' + ARETE.sno(stu.no), GREY)])] }),
+          children: [p(t('for', GREY)), p([t(ARETE.who(stu.no, stu.name), { size: 32 }), t('  ' + ARETE.sno(stu.no), GREY)]),
+            p(t(S.o.professor ? 'prepared by Prof. ' + S.o.professor : 'prepared by the course faculty', { size: 17, color: '444444' }), { spacing: { before: 40 } })] }),
         new TableCell({ width: { size: 4000, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 200, bottom: 0, left: 0, right: 0 }, verticalAlign: VerticalAlign.BOTTOM,
-          children: [p(t(F ? 'Final report' : 'Report to date \u00b7 ' + today, GREY), { alignment: AlignmentType.RIGHT }),
+          children: [p(t((F ? 'Final report' : 'Report to date') + ' \u00b7 created in Arete on ' + today, GREY), { alignment: AlignmentType.RIGHT }),
             p(t(F ? 'course finalized' + (F.finalized_at ? ' on ' + new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') : 'course not finalized yet', GREY), { alignment: AlignmentType.RIGHT })] })] })] }));
 
       // CLO results, as on the AL0 screen
@@ -3088,6 +3095,22 @@ class Component extends DCLogic {
         { cells: [p(t(F ? 'Final result' : 'Result to date', { bold: true }))].concat(v.res.map((r) => r.raw ? C(chip(r.raw.lv, !F)) : C(t('no evidence', GREY)))) },
         { cells: [p(t('Program outcome', GREY))].concat(v.cols.map((c) => C(t(ploOf(c.id), GREY)))) }]));
       out.push(p(t('Each result is the weighted median of your latest rating on every criterion linked to that outcome; the black line marks 50% of the weight.' + (F ? '' : ' Outlined = still in progress; solid once the course is finalized.'), GREY), { spacing: { before: 80 } }));
+
+      // PLO results: every program outcome; blank where this course gives no evidence; A = assessment point here
+      const PL = (allPlos && allPlos.length ? allPlos : S.plos).slice().sort((a, b) => (a.program_code + a.plo_code).localeCompare(b.program_code + b.plo_code, undefined, { numeric: true }));
+      if (PL.length) {
+        out.push(h3('Your results by program learning outcome'));
+        const rP = {}; vP.cols.forEach((c, i) => { rP[c.id] = vP.res[i]; });
+        const many = progs.length > 1, pw = Math.floor((W - first) / PL.length), wP = [first].concat(PL.map(() => pw));
+        const aChip = t('\u00a0A\u00a0', { bold: true, size: 16, color: 'FFFFFF', shading: { type: ShadingType.CLEAR, fill: '2E1648', color: 'auto' } });
+        out.push(table(wP, [
+          { head: true, cells: [hd('')].concat(PL.map((x) => hd((many ? x.program_code + ' ' : '') + x.plo_code, true))) },
+          { cells: [p(t('Weighted median'))].concat(PL.map((x) => rP[x.plo_id] && rP[x.plo_id].raw ? C(bar(rP[x.plo_id].raw.segs)) : C(t('')))) },
+          { cells: [p(t(F ? 'Final result' : 'Result to date', { bold: true }))].concat(PL.map((x) => rP[x.plo_id] && rP[x.plo_id].raw ? C(chip(rP[x.plo_id].raw.lv, !F)) : C(t('')))) },
+          { cells: [p(t('Assessment point', GREY))].concat(PL.map((x) => C(S.aPoint[x.plo_id] ? aChip : t('')))) },
+          { cells: [p(t('Outcome', GREY))].concat(PL.map((x) => C(t(x.title || '', { size: 14, color: '6B6B6B' })))) }]));
+        out.push(p(t('A blank column means this course gives no evidence for that outcome. A marks the outcomes this course assesses for the program.', GREY), { spacing: { before: 80 } }));
+      }
 
       // methods overview
       out.push(h3('Assessment methods'));
@@ -3148,7 +3171,7 @@ class Component extends DCLogic {
         }
       });
 
-      const doc = new Document({ creator: 'Arete', title: S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name),
+      const doc = new Document({ creator: S.o.professor ? 'Prof. ' + S.o.professor : 'Arete', lastModifiedBy: S.o.professor || 'Arete', description: 'Created in Arete on ' + today, title: S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name),
         styles: { default: { document: { run: { font: 'Calibri', size: 20 } } } },
         sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850 } } },
           footers: { default: new Footer({ children: [p([t(S.o.course_id + ' \u00b7 ' + S.term + ' \u00b7 ' + ARETE.who(stu.no, stu.name) + ' \u00b7 Course Assessment Report' + (withDraft ? ' \u00b7 PREVIEW with draft feedback' : '') + ' \u00b7 page ', GREY), new TextRun(Object.assign({ children: [PageNumber.CURRENT] }, GREY))], { alignment: AlignmentType.RIGHT })] }) },
