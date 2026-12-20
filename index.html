@@ -293,11 +293,12 @@ body{margin:0;background:#FFFFFF}
 </template>
 <template data-if="ready">
 <section aria-labelledby="co-h" class="pad" style="padding: 28px 40px 24px; border-bottom: 1px solid #111111">
-<div class="lbl">AL0 Assessment · course</div>
+<div class="lbl">AL0 · Course Assessment Report</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span>
 </div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="{{hd.stStyle}}">{{hd.status}}</span></div>
 <div style="margin-top: 32px; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; width: 86px; box-sizing: border-box; text-align: center; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 1</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Prepare course data</span>
 <button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; min-height: 40px; background: #FFFFFF">{{dataLabel}}</button></div>
 <template data-if="dataOpen">   <!-- the two data cards show only when STEP 1 is open (user, 12-19) -->
@@ -629,12 +630,13 @@ body{margin:0;background:#FFFFFF}
 <template data-if="ready">
 <div class="pad" style="padding: 28px 40px 100px">
 <div class="dd-bar dd-in"><label class="dd-l" for="dd-stu1">Student</label><select id="dd-stu1" class="dd" onChange="{{pickDd}}"><template data-for="list" data-as="s"><option value="{{s.key}}" selected="{{s.cur}}">{{s.name}} {{s.no}}</option></template></select></div>
-<div class="lbl">AL1 Student · one student across courses</div>
+<div class="lbl">AL1 · Student Report</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{stu.name}} <span style="font-size: 18px; color: #6B6B6B">{{stu.no}}</span></h1>
 <span style="font-size: 15px; color: #6B6B6B">{{stu.meta}}</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-top: 6px"><span style="font-size: 16px; color: #444444">{{stu.programs}}</span><span style="display: flex; flex-wrap: wrap; gap: 8px"></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="{{hd.stStyle}}">{{hd.status}}</span></div>
 
 
 <template data-if="setBar"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px"><template data-if="hasDefs"><button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button></template><span role="group" aria-label="Outcome set" style="display: flex"><button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{onPlo}}" style="{{tgPlo}}">PLO</button><button type="button" class="tg" onClick="{{showIlo}}" aria-pressed="{{onIlo}}" style="{{tgIlo}}">ILO</button></span></div></template>
@@ -745,11 +747,12 @@ body{margin:0;background:#FFFFFF}
 </template>
 <template data-if="ready">
 <div class="pad" style="padding: 28px 40px 100px">
-<div class="lbl">AL2 Course · everyone enrolled</div>
+<div class="lbl">AL2 · Course Report</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
-<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Report</button></template></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px"><span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span><template data-if="ready"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Course Report</button></template></span>
 </div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="{{hd.stStyle}}">{{hd.status}}</span></div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
@@ -809,7 +812,7 @@ body{margin:0;background:#FFFFFF}
 </div>
 </template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Course Report: write page 3, then print or save as PDF">Create Course Report</button></div>
 
 </div>
 </template>
@@ -872,12 +875,14 @@ body{margin:0;background:#FFFFFF}
 </template>
 <template data-if="ready">
 <div class="pad" style="padding: 18px 40px; border-bottom: 1px solid #111111">
-<div class="lbl">AL3 · Program</div>
+<div class="lbl">AL3 · Program Report</div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">{{prog.name}}</h1>
 <template data-if="hasProgs"><span role="group" aria-label="Program" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="progBtns" data-as="b"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.s}}">{{b.t}}</button></template></span></template>
-<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
+<span style="margin-left: auto; display: flex; align-items: center; gap: 12px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Program Report</button><span style="padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{prog.mode}}</span></span>
 </div>
+<div style="margin-top: 6px; font-size: 15px; color: #6B6B6B">{{prog.year}}</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="{{hd.stStyle}}">{{hd.status}}</span></div>
 </div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch">
 <aside aria-label="Students of the program" class="pop-col" style="flex: 0 0 280px; box-sizing: border-box; padding: 20px 0 40px; border-right: 1px solid #E6E6E6; box-shadow: inset 3px 0 0 #502579">
@@ -925,7 +930,7 @@ body{margin:0;background:#FFFFFF}
 </div></div>
 <template data-if="grad.empty"><p style="margin: 8px 0 0; font-size: 16px; color: #6B6B6B">{{grad.empty}}</p></template>
 </section>
-<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Report</button></div>
+<div style="display: flex; justify-content: flex-end; margin-top: 28px"><button type="button" class="xb" onClick="{{printReport}}" title="Create the Program Report: write page 3, then print or save as PDF">Create Program Report</button></div>
 </div>
 </div>
 </template>
@@ -1763,6 +1768,14 @@ button{font-family:inherit;cursor:pointer}
     boot: function () {
       document.getElementById('app').innerHTML = '<div class="ld boot" role="status" aria-live="polite"><div class="ld-top"><span class="ld-step">Opening Arete…</span></div>' +
         '<div class="ld-track"><span class="ld-fill" style="width: 30%"></span></div><div class="ld-sk" aria-hidden="true"><span class="band"></span><span style="width: 90%"></span><span style="width: 80%"></span><span style="width: 86%"></span></div></div>';
+    },
+    // one status wording on screens and in reports (user, 12-20): "Final · Dec 19, 2026" or "Result to date"
+    stLabel: function (at) { return at ? 'Final \u00b7 ' + new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Result to date'; },
+    stStyle: function (fin) { return 'padding: 3px 10px; font-size: 14px; color: #2E1648; white-space: nowrap; border: 1px ' + (fin ? 'solid' : 'dashed') + ' #2E1648' + (fin ? '; background: #F3EFF7' : ''); },
+    // the course's professor for "prepared by": the course list rows carry none, so read it once and redraw
+    prof: function (S, redraw) {
+      if (!S.o.professor && !S._profAsked) { S._profAsked = true; ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then(function (r) { if (r[0] && r[0].professor) { S.o.professor = r[0].professor; redraw(); } }).catch(function () {}); }
+      return S.o.professor ? 'prepared by Prof. ' + S.o.professor : 'prepared by the course faculty';
     },
     // demo mode: student names become aliases (S1, S2 …, the same alias everywhere in this
     // session) and student numbers are hidden on screen. Files keep the numbers, which Import needs.
@@ -3187,8 +3200,8 @@ class Component extends DCLogic {
           children: [p(t('for', GREY)), p([t(ARETE.who(stu.no, stu.name), { size: 32 }), t('  ' + ARETE.sno(stu.no), GREY)]),
             p(t(S.o.professor ? 'prepared by Prof. ' + S.o.professor : 'prepared by the course faculty', { size: 17, color: '444444' }), { spacing: { before: 40 } })] }),
         new TableCell({ width: { size: 4000, type: WidthType.DXA }, borders: { top: NB, bottom: NB, left: NB, right: NB }, margins: { top: 200, bottom: 0, left: 0, right: 0 }, verticalAlign: VerticalAlign.BOTTOM,
-          children: [p(t((F ? 'Final report' : 'Report to date') + ' \u00b7 created in Arete on ' + today, GREY), { alignment: AlignmentType.RIGHT }),
-            p(t(F ? 'course finalized' + (F.finalized_at ? ' on ' + new Date(F.finalized_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '') : 'course not finalized yet', GREY), { alignment: AlignmentType.RIGHT })] })] })] }));
+          children: [p(t(ARETE.stLabel(F && F.finalized_at), { size: 17, color: '2E1648', bold: !!F }), { alignment: AlignmentType.RIGHT }),
+            p(t('created in Arete on ' + today, GREY), { alignment: AlignmentType.RIGHT })] })] })] }));
 
       // CLO results, as on the AL0 screen
       out.push(h3('Your results by course learning outcome'));
@@ -3421,6 +3434,7 @@ class Component extends DCLogic {
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
       course: { title: S.o.course_id + ' ' + (S.o.title || (S.o.courses && S.o.courses.title) || ''), term: S.term,
         meta: nStu + ' students' + (S.lastDate ? ' · ratings uploaded up to ' + fmtDate(S.lastDate) : ' · no ratings yet') },
+      hd: { people: ARETE.prof(S, () => this.setState({})), status: ARETE.stLabel(S.final && S.final.finalized_at), stStyle: ARETE.stStyle(!!S.final) },
       wb: wb, studentCount: nStu ? '· ' + nStu : '',
       imp: this.importVals(S), pickFile: () => this.pickFile(),
       pickStuDd: (e) => { const s = S.students.find((x) => String(x.no) === e.target.value); if (s) { ARETE.course.sel.stu = s.no; this.setState({ stu: s.no }); } }, importFile: (e) => this.importFile(e), rc: this.recentVals(S),
@@ -4505,6 +4519,7 @@ class Component extends DCLogic {
         openPes: () => { location.href = 'student/?student=' + encodeURIComponent(s.no) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : ''); },
         meta: [y ? 'Year ' + y : '', s.advisee ? 'Your advisee' : '', offs.length + (offs.length === 1 ? ' course' : ' courses') + ' taken'].filter(Boolean).join(' \u00b7 '),
         programs: roles.map(([k, kind]) => kind + ': ' + s[k]).join(' \u00b7 ') || 'No declared major yet' },
+      hd: { people: s.advisee && ARETE.db.me && ARETE.db.me.name ? 'with Prof. ' + ARETE.db.me.name + ', advisor' : '', status: 'Result to date', stStyle: ARETE.stStyle(false) },
       // ILO or PLO (user, 12-19): one set at a time; PLO keeps a block per declared major, as before
       setBar: true, onIlo: al1Set === 'ilo', onPlo: al1Set === 'plo',
       tgIlo: al1Set === 'ilo' ? 'background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px #111111' : '',
@@ -4681,7 +4696,7 @@ class Component extends DCLogic {
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
       '</style></head><body><div class="tool">Course Report \u00b7 page 3 is written by the teacher and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="band"><div><div class="o">Taejae University</div>' + (S.progLine ? '<div class="o">' + esc(S.progLine) + '</div>' : '') + '<div class="c">' + esc(S.o.course_id) + ' ' + esc(title) + '</div><div class="o2">' + esc(S.term) + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + (S.o.professor ? ' \u00b7 Prof. ' + esc(S.o.professor) : '') + '</div></div><div class="ty">Course Report</div></div><div class="who"><div><div class="lb">for</div><div class="nm">the class \u00b7 ' + nStu + ' students</div><div class="lb">' + (S.o.professor ? 'prepared by Prof. ' + esc(S.o.professor) : 'prepared by the course faculty') + '</div></div><div class="r"><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div><div class="lb">created in Arete on ' + today + '</div></div></div>' +
+      '<section class="page"><div class="band"><div><div class="o">Taejae University</div>' + (S.progLine ? '<div class="o">' + esc(S.progLine) + '</div>' : '') + '<div class="c">' + esc(S.o.course_id) + ' ' + esc(title) + '</div><div class="o2">' + esc(S.term) + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + (S.o.professor ? ' \u00b7 Prof. ' + esc(S.o.professor) : '') + '</div></div><div class="ty">Course Report</div></div><div class="who"><div><div class="lb">for</div><div class="nm">the class \u00b7 ' + nStu + ' students</div><div class="lb">' + (S.o.professor ? 'prepared by Prof. ' + esc(S.o.professor) : 'prepared by the course faculty') + '</div></div><div class="r"><div class="tag' + (S.final ? ' fin' : '') + '">' + ARETE.stLabel(S.final && S.final.finalized_at) + '</div><div class="lb">created in Arete on ' + today + '</div></div></div>' +
       '<div class="tiles">' + tile('Students', nStu) + tile('With ratings', withEv) + tile('Checkpoints rated', ratedCps.length + ' of ' + cps.length) + tile('CLOs at 70% P+ or above', cloAt + ' of ' + cloRows.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>CLO results \u00b7 share of students at Proficient or above</h2>' + cloTbl +
@@ -4839,6 +4854,7 @@ class Component extends DCLogic {
       ready: true, legend: [ARETE.LEG.levels('no evidence yet')],
       course: { title: S.o.course_id + ' ' + (S.o.title || (S.o.courses && S.o.courses.title) || ''), term: S.term,
         meta: S.students.length + ' students' + (S.lastDate ? ' · ratings uploaded up to ' + fmtDate(S.lastDate) : ' · no ratings yet') },
+      hd: { people: ARETE.prof(S, () => this.setState({})), status: ARETE.stLabel(S.final && S.final.finalized_at), stStyle: ARETE.stStyle(!!S.final) },
       readMain: readings.filter((g) => typeof g.id !== 'number'), readCps: readings.filter((g) => typeof g.id === 'number'), isClo: isClo, isPlo: !isClo, tgClo: isClo ? tgOn : '', tgPlo: isClo ? '' : tgOn,
       showClo: () => this.setState({ set: 'CLO' }), showPlo: () => this.setState({ set: 'PLO' }),
       defsOpen: dOpen, defsLabel: (dOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !dOpen }),
@@ -5055,7 +5071,7 @@ class Component extends DCLogic {
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
       '</style></head><body><div class="tool">Program Report \u00b7 page 3 is written by the program and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="band"><div><div class="o">Taejae University</div><div class="o">' + esc(P.prog.name) + '</div><div class="c">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</div></div><div class="ty">Program Report</div></div><div class="who"><div><div class="lb">for</div><div class="nm">' + nMaj + ' ' + who + '</div><div class="lb">reviewed by the program chair</div></div><div class="r"><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div><div class="lb">created in Arete on ' + today + '</div></div></div>' +
+      '<section class="page"><div class="band"><div><div class="o">Taejae University</div><div class="o">' + esc(P.prog.name) + '</div><div class="c">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</div></div><div class="ty">Program Report</div></div><div class="who"><div><div class="lb">for</div><div class="nm">' + nMaj + ' ' + who + '</div><div class="lb">reviewed by the program chair</div></div><div class="r"><div class="tag">' + ARETE.stLabel(anyOpen ? null : (P.S.map((x) => x.final && x.final.finalized_at).filter(Boolean).sort().pop() || null)) + '</div><div class="lb">created in Arete on ' + today + '</div></div></div>' +
       '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>PLO results \u00b7 share of ' + who + ' at Proficient or above</h2>' + table(plo) +
@@ -5192,7 +5208,9 @@ class Component extends DCLogic {
     const nCourses = P.S.length;
     return {
       ready: true, legend: [ARETE.LEG.levels('no result yet')],  // the A-point courses section is gone (user, 12-19: A only covers it)
-      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair' : 'Read only' },
+      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair' : 'Read only', year: 'Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) },
+      hd: (() => { const fin = P.S.length && P.S.every((x) => x.final); const last = fin ? P.S.map((x) => x.final.finalized_at).sort().pop() : null;
+        return { people: 'reviewed by the program chair', status: ARETE.stLabel(last), stStyle: ARETE.stStyle(!!fin) }; })(),
       pop: { total: P.students.length, what: P.undeclared ? 'taking its courses' : 'declared', groups: groups },
       whoP: P.undeclared ? 'students' : 'majors', whoT: P.undeclared ? 'Students' : 'Majors',
       hasProgs: P.progs.length > 1,
