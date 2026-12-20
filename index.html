@@ -136,7 +136,7 @@ body{margin:0;background:#FFFFFF}
 .stu-no{flex:none}
 /* headings keep their size when the rails close (12-16) */
 .crs:not(:hover):not(:focus-within) .grp{font-size:17px !important;margin-left:0 !important;margin-right:0 !important;padding-left:14px !important;padding-right:8px !important}
-.stu-col:not(:hover):not(:focus-within) .stu-h{font-size:17px !important}
+.stu-col:not(:hover):not(:focus-within) .stu-h{font-size:16px !important}
 .stu-col .stu-h{height:20px;line-height:20px !important;padding-bottom:10px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:content-box}   /* same height open or closed */
 .stu-col .stu:not(:has(.stu-nm>span)){height:38px;box-sizing:border-box}   /* AL0 one-line rows */
 </style>
@@ -298,8 +298,8 @@ body{margin:0;background:#FFFFFF}
 <h1 id="co-h" style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
 <span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span>
 </div>
-<div style="margin-top: 32px; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 1</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Prepare course data</span>
-<button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; background: #FFFFFF">{{dataLabel}}</button></div>
+<div style="margin-top: 32px; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; width: 86px; box-sizing: border-box; text-align: center; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 1</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Prepare course data</span>
+<button type="button" class="xb" onClick="{{toggleData}}" aria-expanded="{{dataOpen}}" style="margin-left: auto; min-height: 40px; background: #FFFFFF">{{dataLabel}}</button></div>
 <template data-if="dataOpen">   <!-- the two data cards show only when STEP 1 is open (user, 12-19) -->
 <div class="cdata" style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start">
 <div role="region" aria-label="Learning Outcomes data" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #D4D4D4; background: #FAFAF8; min-width: 0">
@@ -405,12 +405,12 @@ body{margin:0;background:#FFFFFF}
 </template>
 </section>
 
-<div class="pad" style="padding: 22px 40px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 2</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check each student’s results</span>
+<div class="pad" style="padding: 22px 40px 18px; border-bottom: 1px solid #E6E6E6; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; width: 86px; box-sizing: border-box; text-align: center; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 2</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Check each student’s results</span>
 <div style="margin-left: auto; align-self: center; display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="xb rpt" onClick="{{makeAll}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Download every student's Course Assessment Report in one ZIP file. Confirmed feedback only, ready to send">{{allLabel}}</button></div></div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1 1 auto">
 <aside aria-label="Students" class="stu-col" style="flex: 1 1 240px; max-width: 280px; box-sizing: border-box; border-right: 1px solid #E6E6E6">
-<div class="stu-in" style="padding: 24px 0 40px">
-<div class="stu-h" style="padding: 0 24px 10px; font-size: 17px; font-weight: 500">Students <span style="font-weight: 400; font-size: 15px; color: #6B6B6B">{{studentCount}}</span></div>
+<div class="stu-in" style="padding: 42px 0 40px">
+<div class="stu-h" style="padding: 0 24px 10px; font-size: 16px; font-weight: 600">Students <span style="font-weight: 400; font-size: 15px; color: #6B6B6B">{{studentCount}}</span></div>
 <template data-for="students" data-as="s">
 <button type="button" class="stu" onClick="{{s.pick}}" aria-current="{{s.cur}}" style="{{s.s}}"><span class="stu-nm" style="font-size: 16px; font-weight: 500">{{s.name}}</span><span class="stu-no" style="font-size: 14px; color: #6B6B6B">{{s.no}}</span><span class="stu-sh" style="display: none; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{s.short}}</span></button>
 </template>
@@ -424,7 +424,7 @@ body{margin:0;background:#FFFFFF}
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
-<h2 id="st-h" style="margin: 0; font-weight: 300; font-size: 34px; letter-spacing: -0.01em">{{stu.name}} <span style="font-size: 18px; color: #6B6B6B">{{stu.no}}</span></h2>
+<h2 id="st-h" style="margin: 0; font-weight: 400; font-size: 22px; letter-spacing: -0.01em">{{stu.name}} <span style="font-size: 15px; color: #6B6B6B">{{stu.no}}</span></h2>
 <div role="group" aria-label="View" class="vw" style="display: flex">
 <button type="button" class="tg" onClick="{{showLo}}" aria-pressed="{{isLo}}" style="{{tgLo}}">Learning Outcomes</button>
 <button type="button" class="tg" onClick="{{showPes}}" aria-pressed="{{isPes}}" style="{{tgPes}}">Participation</button>
@@ -439,9 +439,9 @@ body{margin:0;background:#FFFFFF}
 <template data-if="isLo">
 
 <div>
-<div class="sh" style="margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px"><h2>Assessment methods with a rubric</h2>
+<div class="sh" style="margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px"><h2 style="font-size: 18px; font-weight: 600">Assessment methods with a rubric</h2>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px">
-<button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
+<button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}" style="min-height: 40px">{{defsLabel}}</button>
 <div role="group" aria-label="Outcome set" style="display: flex">
 <button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button>
 <button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button>
@@ -464,7 +464,7 @@ body{margin:0;background:#FFFFFF}
 <template data-for="rows" data-as="r">
 <template data-if="r.isMethod">
 <div style="{{r.bandStyle}}">
-<div style="flex: 1 1 320px"><span style="display: block; font-size: 17px; font-weight: 600">{{r.title}}</span><span style="display: block; margin-top: 2px; font-size: 15px; opacity: 0.85">{{r.meta}}</span></div>
+<div style="flex: 1 1 320px"><span style="display: block; font-size: 16px; font-weight: 600">{{r.title}}</span><span style="display: block; margin-top: 2px; font-size: 15px; opacity: 0.85">{{r.meta}}</span></div>
 </div>
 </template>
 <template data-if="r.isHead">
@@ -534,7 +534,7 @@ body{margin:0;background:#FFFFFF}
 </section>
 </div>
 </div>
-<div class="pad" style="padding: 22px 40px 18px; border-top: 1px solid #111111; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 3</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Finalize term results</span></div>
+<div class="pad" style="padding: 22px 40px 18px; border-top: 1px solid #111111; display: flex; align-items: baseline; gap: 12px"><span style="align-self: center; width: 86px; box-sizing: border-box; text-align: center; white-space: nowrap; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; color: #FFFFFF; background: #2E1648; padding: 5px 10px">STEP 3</span><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Finalize term results</span></div>
 <div class="pad" style="padding: 0 40px 64px">
 <div style="{{fin.box}}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px"><span style="font-size: 16px; font-weight: 600">{{fin.head}}</span><span style="font-size: 15px; color: #6B6B6B">{{fin.sub}}</span>
@@ -600,8 +600,8 @@ body{margin:0;background:#FFFFFF}
 <template data-if="notInst">
 <template data-if="showList">
 <aside aria-label="Students" class="stu-col" style="flex: 0 0 280px; max-width: 280px; box-sizing: border-box; border-right: 1px solid #E6E6E6">
-<div class="stu-in" style="padding: 24px 0 40px">
-<div class="stu-h" style="padding: 0 24px 10px; font-size: 17px; font-weight: 500">Students <span style="font-weight: 400; font-size: 15px; color: #6B6B6B">{{nShown}}</span></div>
+<div class="stu-in" style="padding: 42px 0 40px">
+<div class="stu-h" style="padding: 0 24px 10px; font-size: 16px; font-weight: 600">Students <span style="font-weight: 400; font-size: 15px; color: #6B6B6B">{{nShown}}</span></div>
 <div class="stu-note" style="padding: 0 24px 10px"><input id="al1-find" class="find" type="search" placeholder="Name or student number" aria-label="Find a student" value="{{q}}" onInput="{{find}}"></div>
 <div class="stu-note" role="group" aria-label="Which students" style="display: flex; margin: 0 24px 12px">
 <template data-for="whoBtns" data-as="w"><button type="button" class="who-b" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.s}}">{{w.t}} <span style="opacity: 0.7">{{w.n}}</span></button></template>
@@ -2481,6 +2481,42 @@ ARETE.db = window.ARETE_DB;
     version: 0,   // goes up whenever a course's ratings change, so pages holding older data reload
     forget: function (off) { delete C._cache[off]; C.version++; },
     // the signed-in user's programs (code, name, is_chair), once per session
+    // AL0 report, last page (user, 12-20): the student's Participation view as it looks on screen. The page
+    // (student/?embed=1) is opened in a hidden frame and drawn to a PNG; null when there are no PES results.
+    pesShot: function (S, no) {
+      return new Promise(function (ok) {
+        var f = document.createElement('iframe'), done = false, to;
+        var fin = function (r) { if (done) return; done = true; clearTimeout(to); setTimeout(function () { f.remove(); }, 0); ok(r); };
+        to = setTimeout(function () { fin(null); }, 30000);
+        f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+        f.style.cssText = 'position: fixed; left: -12000px; top: 0; width: 1100px; height: 2400px; border: 0';
+        f.onload = function () {
+          var w = f.contentWindow, d = f.contentDocument, n = 0;
+          if (!d) return fin(null);
+          (function poll() {
+            var txt = d.body ? d.body.innerText : '', pb = d.querySelector('[role=progressbar]');
+            if (/No participation results/.test(txt)) return fin(null);
+            if (!(/Your participation style/.test(txt) && (!pb || !pb.offsetParent))) { if (++n > 100) return fin(null); return setTimeout(poll, 250); }
+            setTimeout(function () {
+              var go = function () {
+                // the drawing copy loses some grid rules: pin every grid's columns as laid out
+                Array.prototype.forEach.call(d.querySelectorAll('*'), function (el) { var cs = w.getComputedStyle(el); if (cs.display === 'grid' || cs.display === 'inline-grid') el.style.gridTemplateColumns = cs.gridTemplateColumns; });
+                w.html2canvas(d.body, { scale: 2, backgroundColor: '#FFFFFF', logging: false, windowWidth: 1100 }).then(function (c) {
+                  var bin = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(bin.length);
+                  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+                  fin({ data: u, w: c.width / 2, h: c.height / 2 });
+                }, function () { fin(null); });
+              };
+              if (w.html2canvas) return go();
+              var el = d.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js';
+              el.onload = go; el.onerror = function () { fin(null); }; d.head.appendChild(el);
+            }, 800);
+          })();
+        };
+        f.src = 'student/?embed=1&student=' + encodeURIComponent(no) + '&offering=' + encodeURIComponent(S.o.offering_id) + (window.ARETE_VIEW_AS ? '&as=' + encodeURIComponent(window.ARETE_VIEW_AS) : '');
+        document.body.appendChild(f);
+      });
+    },
     // the programs a course serves, by name, for a report's owner line (user, 12-20)
     progLine: function (S) {
       var codes = Array.from(new Set((S.plos || []).map(function (x) { return x.program_code; }))).filter(Boolean);
@@ -3090,7 +3126,7 @@ class Component extends DCLogic {
     return Promise.all([ARETE.db.docx(), progs.length ? ARETE.db.rest('outcome_plos?program_code=in.(' + progs.join(',') + ')&select=plo_id,program_code,plo_code,title').catch(() => S.plos) : Promise.resolve([]),
       // the course list rows carry no professor: read it once for "prepared by"
       S.o.professor ? Promise.resolve(null) : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null),
-      ARETE.course.progLine(S)]).then(([X, allPlos, , progLine]) => {
+      ARETE.course.progLine(S), ARETE.course.pesShot(S, no)]).then(([X, allPlos, , progLine, pes]) => {
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle, AlignmentType, VerticalAlign, ImageRun, Footer, PageNumber, TabStopType } = X;
       const K = ARETE.course, LVC = { E: '0077B6', P: '2EA043', D: 'ED7D31', NI: 'C0504D' };
       const CC = ({ 'DA200-1': '185FA5', 'DA200-2': '534AB7', 'DA321': '0F6E56' })[S.o.course_id] || '2E1648';
@@ -3242,6 +3278,13 @@ class Component extends DCLogic {
         }
       });
 
+      // Participation: one page, the student's PES view as on screen, fitted to the page
+      if (pes) {
+        const k = Math.min(680 / pes.w, 900 / pes.h);
+        out.push(p([t('Participation', { bold: true, size: 24 }), t('\tscored with PES (Participation & Engagement Score), not a rubric', GREY)],
+          { pageBreakBefore: true, keepNext: true, tabStops: [{ type: TabStopType.RIGHT, position: W }], border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: CC, space: 2 } }, spacing: { after: 120 } }));
+        out.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: pes.data, transformation: { width: Math.round(pes.w * k), height: Math.round(pes.h * k) } })] }));
+      }
       const doc = new Document({ creator: S.o.professor ? 'Prof. ' + S.o.professor : 'Arete', lastModifiedBy: S.o.professor || 'Arete', description: 'Created in Arete on ' + today, title: S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name),
         styles: { default: { document: { run: { font: 'Calibri', size: 20 } } } },
         sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850 } } },
@@ -3302,7 +3345,7 @@ class Component extends DCLogic {
             const hot = S.recentKey[k.checkpoint_id + '|i' + i.item_id + '|' + stuNo];
             rows.push({ isCrit: true, name: i.code + ' ' + i.name, lv: lv || (hot ? '—' : '·'), chip: (lv ? chip(lv) + '; opacity: 0.7' : 'color: #C8C8C8') + (hot ? '; outline: 2px solid #F2B705; outline-offset: 2px' : ''), w: '—',
               nameStyle: 'padding: 9px 16px 9px 44px; border-bottom: 1px solid #EEEEEE; font-size: 15px; font-style: italic; color: #6B6B6B',
-              cells: cols.map(() => ({ t: '', style: '' })) });
+              cells: cols.map(() => ({ t: '\u00a0', style: '' })) });
           });
           const r = rs.find((x) => x.criterion_id === c.criterion_id), lv = r ? r.level : '';
           const hot = S.recentKey[k.checkpoint_id + '|c' + c.criterion_id + '|' + stuNo];
