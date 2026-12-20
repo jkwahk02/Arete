@@ -2482,6 +2482,12 @@ ARETE.db = window.ARETE_DB;
     version: 0,   // goes up whenever a course's ratings change, so pages holding older data reload
     forget: function (off) { delete C._cache[off]; C.version++; },
     // the signed-in user's programs (code, name, is_chair), once per session
+    // the programs a course serves, by name, for a report's owner line (user, 12-20)
+    progLine: function (S) {
+      var codes = Array.from(new Set((S.plos || []).map(function (x) { return x.program_code; }))).filter(Boolean);
+      if (!codes.length) return Promise.resolve('');
+      return C.myPrograms().then(function (ps) { return codes.map(function (c) { var p = (ps || []).find(function (x) { return x.code === c; }); return p ? p.name : c; }).join(' \u00b7 '); }).catch(function () { return codes.join(' \u00b7 '); });
+    },
     myPrograms: function () {
       if (!C._progs) C._progs = ARETE.db.rpc('outcome_my_programs', {}).catch(function (e) { C._progs = null; throw e; });
       return C._progs;
@@ -3084,7 +3090,8 @@ class Component extends DCLogic {
     const stu = S.students.find((s) => s.no === no) || { no: no, name: no };
     return Promise.all([ARETE.db.docx(), progs.length ? ARETE.db.rest('outcome_plos?program_code=in.(' + progs.join(',') + ')&select=plo_id,program_code,plo_code,title').catch(() => S.plos) : Promise.resolve([]),
       // the course list rows carry no professor: read it once for "prepared by"
-      S.o.professor ? Promise.resolve(null) : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null)]).then(([X, allPlos]) => {
+      S.o.professor ? Promise.resolve(null) : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null),
+      ARETE.course.progLine(S)]).then(([X, allPlos, , progLine]) => {
       const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle, AlignmentType, VerticalAlign, ImageRun, Footer, PageNumber, TabStopType } = X;
       const K = ARETE.course, LVC = { E: '0077B6', P: '2EA043', D: 'ED7D31', NI: 'C0504D' };
       const CC = ({ 'DA200-1': '185FA5', 'DA200-2': '534AB7', 'DA321': '0F6E56' })[S.o.course_id] || '2E1648';
@@ -3135,7 +3142,7 @@ class Component extends DCLogic {
       const ti = String(S.o.title || '').split(/:\s+/);
       out.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [6206, 4000], borders: noB, rows: [new TableRow({ children: [
         new TableCell({ width: { size: 6206, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: CC, color: 'auto' }, margins: { top: 160, bottom: 160, left: 240, right: 120 }, borders: { top: NB, bottom: NB, left: NB, right: NB },
-          children: [p(t('Taejae University', { size: 17, color: 'FFFFFF' }), { spacing: { after: 40 } }), p(t(S.o.course_id + ' ' + ti[0], { bold: true, size: 26, color: 'FFFFFF' })), p(t([ti.slice(1).join(': '), S.term, S.o.professor ? 'Prof. ' + S.o.professor : ''].filter(Boolean).join(' \u00b7 '), { size: 17, color: 'FFFFFF' }))] }),
+          children: [p(t('Taejae University', { size: 17, color: 'FFFFFF' })), ...(progLine ? [p(t(progLine, { size: 17, color: 'FFFFFF' }))] : []), p(t('', { size: 8 })), p(t(S.o.course_id + ' ' + ti[0], { bold: true, size: 26, color: 'FFFFFF' })), p(t([ti.slice(1).join(': '), S.term, S.o.professor ? 'Prof. ' + S.o.professor : ''].filter(Boolean).join(' \u00b7 '), { size: 17, color: 'FFFFFF' }))] }),
         new TableCell({ width: { size: 4000, type: WidthType.DXA }, shading: { type: ShadingType.CLEAR, fill: CC, color: 'auto' }, margins: { top: 160, bottom: 160, left: 120, right: 240 }, verticalAlign: VerticalAlign.BOTTOM, borders: { top: NB, bottom: NB, left: NB, right: NB },
           children: [p(t('Course Assessment Report', { size: 26, color: 'FFFFFF' }), { alignment: AlignmentType.RIGHT })] })] })] }));
       const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -4566,7 +4573,8 @@ class Component extends DCLogic {
     const w = window.open('', '_blank'); if (!w) { alert('Allow pop-ups for this site to open the report.'); return; }
     w.document.write('<p style="font-family: system-ui; padding: 40px; color: #666">Preparing the report\u2026</p>');
     Promise.all([ARETE.db.rest('outcome_course_reports?course_base_id=eq.' + encodeURIComponent(S.o.course_base_id) + '&select=*').catch(() => []),
-      S.o.professor ? null : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null)]).then(([rv]) => {
+      S.o.professor ? null : ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then((r) => { if (r[0] && r[0].professor) S.o.professor = r[0].professor; }).catch(() => null),
+      ARETE.course.progLine(S)]).then(([rv, , progLine]) => { S.progLine = progLine;
       const tk = (t) => { const m = /(Spring|Summer|Fall|Winter)\s+(\d{4})/.exec(t || ''); return m ? Number(m[2]) * 10 + ({ Winter: 0, Spring: 1, Summer: 2, Fall: 3 })[m[1]] : 0; };
       const mine = rv.find((r) => Number(r.offering_id) === Number(S.o.offering_id)) || null;
       const prev = rv.filter((r) => tk(r.term) < tk(S.term) && (r.actions || []).some((a) => a.action)).sort((a, b) => tk(b.term) - tk(a.term))[0] || null;
@@ -4631,7 +4639,7 @@ class Component extends DCLogic {
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
       '</style></head><body><div class="tool">Course Report \u00b7 page 3 is written by the teacher and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="top"><div><div class="lb">Taejae University \u00b7 Course Report</div><h1>' + esc(S.o.course_id) + ' ' + esc(title) + '</h1><div class="lb">' + esc(S.term) + ' \u00b7 ' + nStu + ' students' + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + ' \u00b7 as of ' + today + '</div><div class="lb">' + (S.o.professor ? 'prepared by Prof. ' + esc(S.o.professor) : 'prepared by the course faculty') + '</div></div><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div></div>' +
+      '<section class="page"><div class="top"><div><div class="lb" style="display:flex;justify-content:space-between;gap:12px"><span>Taejae University' + (S.progLine ? '<br>' + esc(S.progLine) : '') + '</span><span>Course Report</span></div><h1>' + esc(S.o.course_id) + ' ' + esc(title) + '</h1><div class="lb">' + esc(S.term) + ' \u00b7 ' + nStu + ' students' + (S.o.section ? ' \u00b7 section ' + esc(S.o.section) : '') + ' \u00b7 as of ' + today + '</div><div class="lb">' + (S.o.professor ? 'prepared by Prof. ' + esc(S.o.professor) : 'prepared by the course faculty') + '</div></div><div class="tag' + (S.final ? ' fin' : '') + '">' + (S.final ? 'Final result' : 'Result to date \u00b7 in progress') + '</div></div>' +
       '<div class="tiles">' + tile('Students', nStu) + tile('With ratings', withEv) + tile('Checkpoints rated', ratedCps.length + ' of ' + cps.length) + tile('CLOs at 70% P+ or above', cloAt + ' of ' + cloRows.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>CLO results \u00b7 share of students at Proficient or above</h2>' + cloTbl +
@@ -5005,7 +5013,7 @@ class Component extends DCLogic {
       '@media print{body{background:#fff}.tool{display:none}.page{margin:0;width:auto;min-height:calc(297mm - 32mm);padding:0;page-break-after:always}.page:last-child{page-break-after:auto}.box:empty:before{content:""}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
       '</style></head><body><div class="tool">Program Report \u00b7 page 3 is written by the program and saved as you type <button onclick="window.print()">Print or save as PDF</button><span id="msg" style="opacity:.8">' + (rev ? 'Last saved ' + esc(rev.updated_at ? new Date(rev.updated_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') + (rev.updated_by ? ' by ' + esc(rev.updated_by) : '') : 'Not saved yet') + '</span></div>' +
       // page 1
-      '<section class="page"><div class="top"><div><div class="lb">Taejae University \u00b7 Program Report</div><h1>' + esc(P.prog.name) + '</h1><div class="lb">Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + ' \u00b7 as of ' + today + '</div><div class="lb">reviewed by the program chair</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
+      '<section class="page"><div class="top"><div><div class="lb" style="display:flex;justify-content:space-between;gap:12px"><span>Taejae University<br>' + esc(P.prog.name) + '</span><span>Program Report</span></div><h1>Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) + '</h1><div class="lb">as of ' + today + '</div><div class="lb">reviewed by the program chair</div></div><div class="tag">' + (anyOpen ? 'Result to date \u00b7 in progress' : 'Final for the year') + '</div></div>' +
       '<div class="tiles">' + tile(who[0].toUpperCase() + who.slice(1), nMaj) + tile('With evidence', withEv) + tile('Courses rated this term', nRatedCourses + ' of ' + bases.length) + tile('PLOs at standard', onTrack + ' of ' + P.plos.length) + '</div>' +
       '<h2>Key findings</h2><ul>' + fnd.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>' +
       '<h2>PLO results \u00b7 share of ' + who + ' at Proficient or above</h2>' + table(plo) +
