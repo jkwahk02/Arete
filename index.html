@@ -2515,7 +2515,7 @@ ARETE.db = window.ARETE_DB;
         var fin = function (r) { if (done) return; done = true; clearTimeout(to); setTimeout(function () { f.remove(); }, 0); ok(r); };
         to = setTimeout(function () { fin(null); }, 30000);
         f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-        f.style.cssText = 'position: fixed; left: -12000px; top: 0; width: 1100px; height: 2400px; border: 0';
+        f.style.cssText = 'position: fixed; left: -12000px; top: 0; width: 900px; height: 2400px; border: 0';
         f.onload = function () {
           var w = f.contentWindow, d = f.contentDocument, n = 0;
           if (!d) return fin(null);
@@ -2527,11 +2527,21 @@ ARETE.db = window.ARETE_DB;
               var go = function () {
                 // the drawing copy loses some grid rules: pin every grid's columns as laid out
                 Array.prototype.forEach.call(d.querySelectorAll('*'), function (el) { var cs = w.getComputedStyle(el); if (cs.display === 'grid' || cs.display === 'inline-grid') el.style.gridTemplateColumns = cs.gridTemplateColumns; });
-                w.html2canvas(d.body, { scale: 2, backgroundColor: '#FFFFFF', logging: false, windowWidth: 1100 }).then(function (c) {
-                  var bin = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(bin.length);
-                  for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-                  fin({ data: u, w: c.width / 2, h: c.height / 2 });
-                }, function () { fin(null); });
+                // every block of the page, one picture each (user, 12-20: nothing left out, readable): they flow over pages
+                var body = d.querySelector('.hm-body') || d.querySelector('main') || d.body;
+                var blocks = Array.prototype.filter.call(body.children, function (el) { return el.offsetHeight > 0; });
+                // the drawing copy cannot turn text on its side: lay vertical labels (class dates) flat and small
+                Array.prototype.forEach.call(d.querySelectorAll('th, td, span, div'), function (el) { var cs = w.getComputedStyle(el); if (/^vertical/.test(cs.writingMode)) { el.style.writingMode = 'horizontal-tb'; el.style.transform = 'none'; el.style.fontSize = '7.5px'; el.style.letterSpacing = '-0.2px'; el.style.whiteSpace = 'nowrap'; } });
+                var bw = body.getBoundingClientRect().width + 12, parts = [];
+                var next = function (i) {
+                  if (i >= blocks.length) return fin(parts.length ? { parts: parts, width: bw } : null);
+                  w.html2canvas(blocks[i], { scale: 2, backgroundColor: '#FFFFFF', logging: false, windowWidth: 900, width: Math.ceil(blocks[i].getBoundingClientRect().width) + 12 }).then(function (c) {
+                    var bin = atob(c.toDataURL('image/png').split(',')[1]), u = new Uint8Array(bin.length);
+                    for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+                    parts.push({ data: u, w: c.width / 2, h: c.height / 2 }); next(i + 1);
+                  }, function () { next(i + 1); });
+                };
+                next(0);
               };
               if (w.html2canvas) return go();
               var el = d.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js';
@@ -3306,10 +3316,10 @@ class Component extends DCLogic {
 
       // Participation: one page, the student's PES view as on screen, fitted to the page
       if (pes) {
-        const k = Math.min(680 / pes.w, 900 / pes.h);
+        const k = 680 / pes.width;
         out.push(p([t('Participation', { bold: true, size: 24 }), t('\tscored with PES (Participation & Engagement Score), not a rubric', GREY)],
           { pageBreakBefore: true, keepNext: true, tabStops: [{ type: TabStopType.RIGHT, position: W }], border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: CC, space: 2 } }, spacing: { after: 120 } }));
-        out.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: pes.data, transformation: { width: Math.round(pes.w * k), height: Math.round(pes.h * k) } })] }));
+        pes.parts.forEach((x) => out.push(new Paragraph({ spacing: { before: 120, after: 120 }, children: [new ImageRun({ type: 'png', data: x.data, transformation: { width: Math.round(x.w * k), height: Math.round(x.h * k) } })] })));
       }
       const doc = new Document({ creator: S.o.professor ? 'Prof. ' + S.o.professor : 'Arete', lastModifiedBy: S.o.professor || 'Arete', description: 'Created in Arete on ' + today, title: S.o.course_id + ' ' + S.term + ' Course Assessment Report for ' + ARETE.who(stu.no, stu.name),
         styles: { default: { document: { run: { font: 'Calibri', size: 20 } } } },
