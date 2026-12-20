@@ -1774,6 +1774,17 @@ button{font-family:inherit;cursor:pointer}
     // one status wording on screens and in reports (user, 12-20): "Final · Dec 19, 2026" or "Result to date"
     stLabel: function (at) { return at ? 'Final \u00b7 ' + new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Result to date'; },
     stStyle: function (fin) { return 'padding: 3px 10px; font-size: 14px; color: #2E1648; white-space: nowrap; border: 1px ' + (fin ? 'solid' : 'dashed') + ' #2E1648' + (fin ? '; background: #F3EFF7' : ''); },
+    // the course line (user, 12-20): both evidence sources, "rubric ratings through Dec 16 · PES through Dec 10, published"
+    _pesRuns: null, _pesAsked: false,
+    courseLine: function (S, redraw) {
+      var md = function (d) { var x = d ? new Date(String(d).slice(0, 10) + 'T00:00:00') : null; return x && !isNaN(x) ? x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''; };
+      if (ARETE._pesRuns == null && !ARETE._pesAsked) { ARETE._pesAsked = true; ARETE.db.rpc('arete_pes_runs', {}).then(function (r) { ARETE._pesRuns = r || []; redraw(); }, function () { ARETE._pesRuns = []; redraw(); }); }
+      var runs = (ARETE._pesRuns || []).filter(function (x) { return String(x.offering_id) === String(S.o.offering_id); })
+        .sort(function (a, b) { return String(b.cutoff_date || '').localeCompare(String(a.cutoff_date || '')); });
+      var run = runs[0];
+      var pes = ARETE._pesRuns == null ? '' : run ? 'PES ' + (run.cutoff_date ? 'through ' + md(run.cutoff_date) + ', ' : '') + (run.status === 'published' ? 'published' : 'draft') : 'no PES yet';
+      return [S.students.length + ' students', S.lastDate ? 'rubric ratings through ' + md(S.lastDate) : 'no rubric ratings yet', pes].filter(Boolean).join(' \u00b7 ');
+    },
     // the course's professor for "prepared by": the course list rows carry none, so read it once and redraw
     prof: function (S, redraw) {
       if (!S.o.professor && !S._profAsked) { S._profAsked = true; ARETE.db.rest('course_offerings?offering_id=eq.' + S.o.offering_id + '&select=professor').then(function (r) { if (r[0] && r[0].professor) { S.o.professor = r[0].professor; redraw(); } }).catch(function () {}); }
@@ -3435,7 +3446,7 @@ class Component extends DCLogic {
       ready: true, legend: [ARETE.LEG.levels()],
       defsOpen: !!this.state.defsOpen, defsLabel: (this.state.defsOpen ? 'Hide ' : 'Show ') + (isClo ? 'CLO' : 'PLO') + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !this.state.defsOpen }),
       course: { title: S.o.course_id + ' ' + (S.o.title || (S.o.courses && S.o.courses.title) || ''), term: S.term,
-        meta: nStu + ' students' + (S.lastDate ? ' · ratings uploaded up to ' + fmtDate(S.lastDate) : ' · no ratings yet') },
+        meta: ARETE.courseLine(S, () => this.setState({})) },
       hd: { people: ARETE.prof(S, () => this.setState({})), status: ARETE.stLabel(S.final && S.final.finalized_at), stStyle: ARETE.stStyle(!!S.final) },
       wb: wb, studentCount: nStu ? '· ' + nStu : '',
       imp: this.importVals(S), pickFile: () => this.pickFile(),
@@ -3471,7 +3482,7 @@ class Component extends DCLogic {
   // ---------- participation results (PES): import the notebook's file as a draft, publish to students ----------
   loadPes() {
     if (this.busy.pes) return; this.busy.pes = true;
-    ARETE.db.rpc('arete_pes_runs', {}).then((r) => { this.pesRuns = r || []; }, (e) => { this.pesRuns = []; this.pesMsg = { t: 'Could not read participation results: ' + e.message, bad: true }; })
+    ARETE.db.rpc('arete_pes_runs', {}).then((r) => { this.pesRuns = r || []; ARETE._pesRuns = this.pesRuns; }, (e) => { this.pesRuns = []; this.pesMsg = { t: 'Could not read participation results: ' + e.message, bad: true }; })
       .then(() => { this.busy.pes = false; ARETE.pesView.reload(); this.setState({}); });
   }
   pesVals(S, role) {
@@ -4855,7 +4866,7 @@ class Component extends DCLogic {
     return {
       ready: true, legend: [ARETE.LEG.levels('no evidence yet')],
       course: { title: S.o.course_id + ' ' + (S.o.title || (S.o.courses && S.o.courses.title) || ''), term: S.term,
-        meta: S.students.length + ' students' + (S.lastDate ? ' · ratings uploaded up to ' + fmtDate(S.lastDate) : ' · no ratings yet') },
+        meta: ARETE.courseLine(S, () => this.setState({})) },
       hd: { people: ARETE.prof(S, () => this.setState({})), status: ARETE.stLabel(S.final && S.final.finalized_at), stStyle: ARETE.stStyle(!!S.final) },
       readMain: readings.filter((g) => typeof g.id !== 'number'), readCps: readings.filter((g) => typeof g.id === 'number'), isClo: isClo, isPlo: !isClo, tgClo: isClo ? tgOn : '', tgPlo: isClo ? '' : tgOn,
       showClo: () => this.setState({ set: 'CLO' }), showPlo: () => this.setState({ set: 'PLO' }),
