@@ -432,20 +432,22 @@ body{margin:0;background:#FFFFFF}
 </div>
 <button type="button" class="xb rpt" onClick="{{makeReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Download this student's Course Assessment Report as a Word file: CLO results, every method's ratings and confirmed feedback">{{reportLabel}}</button>
 </div>
+</div>
+<template data-if="isPes">
+<div id="pes-slot" data-src="{{pesSrc}}" style="min-height: 240px"></div>
+</template>
 <template data-if="isLo">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+
+<div>
+<div class="sh" style="margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px"><h2>Assessment methods with a rubric</h2>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px">
 <button type="button" class="xb" onClick="{{toggleDefs}}" aria-expanded="{{defsOpen}}">{{defsLabel}}</button>
 <div role="group" aria-label="Outcome set" style="display: flex">
 <button type="button" class="tg" onClick="{{showClo}}" aria-pressed="{{isClo}}" style="{{tgClo}}">CLO</button>
 <button type="button" class="tg" onClick="{{showPlo}}" aria-pressed="{{isPlo}}" style="{{tgPlo}}">PLO</button>
 </div>
 </div>
-</template>
 </div>
-<template data-if="isPes">
-<div id="pes-slot" data-src="{{pesSrc}}" style="min-height: 240px"></div>
-</template>
-<template data-if="isLo">
 <template data-if="defsOpen">
 <div style="box-shadow: inset 0 0 0 1px #2E1648">
 <div style="{{defsGrid}}">
@@ -456,9 +458,6 @@ body{margin:0;background:#FFFFFF}
 </div>
 </div>
 </template>
-
-<div>
-<div class="sh" style="margin-bottom: 0"><h2>Assessment methods with a rubric</h2></div>
 <div style="overflow-x: auto">
 <div style="{{gridStyle}}">
 
