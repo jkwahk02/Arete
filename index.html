@@ -750,9 +750,9 @@ body{margin:0;background:#FFFFFF}
 <div class="lbl">AL2 · Course Report</div>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 8px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.02em">{{course.title}} <span style="color: #6B6B6B">· {{course.term}}</span></h1>
-<span style="font-size: 15px; color: #6B6B6B">{{course.meta}}</span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; color: #6B6B6B"><span>{{course.meta}}</span><span style="{{hd.stStyle}}; font-size: 13px; padding: 2px 8px">{{hd.status}}</span></span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><span style="{{hd.stStyle}}">{{hd.status}}</span><button type="button" class="xb rpt" onClick="{{printReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Create the Course Report: write page 3, then print or save as PDF">Create Course Report</button></span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><button type="button" class="xb rpt" onClick="{{printReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Create the Course Report: write page 3, then print or save as PDF">Create Course Report</button></span></div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px">
 <span role="group" aria-label="Reading" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="readMain" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template><template data-if="readCps.length"><span class="lbl" style="align-self: center; margin-left: 4px; padding-left: 10px; border-left: 1px solid #CFCFCF">One checkpoint</span><template data-for="readCps" data-as="g"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.on}}" title="{{g.tip}}" style="{{g.s}}">{{g.t}}</button></template></template></span>
 <span style="margin-left: auto; display: flex; gap: 10px; align-items: center">
@@ -880,8 +880,8 @@ body{margin:0;background:#FFFFFF}
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">{{prog.name}}</h1>
 <template data-if="hasProgs"><span role="group" aria-label="Program" style="display: flex; flex-wrap: wrap; gap: 6px"><template data-for="progBtns" data-as="b"><button type="button" onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="{{b.s}}">{{b.t}}</button></template></span></template>
 </div>
-<div style="margin-top: 6px; font-size: 15px; color: #6B6B6B">{{prog.year}}</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}} <span style="color: #6B6B6B">· you: {{prog.mode}}</span></span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><span style="{{hd.stStyle}}">{{hd.status}}</span><button type="button" class="xb rpt" onClick="{{printReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Create the Program Report: write page 3, then print or save as PDF">Create Program Report</button></span></div>
+<div style="margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; color: #6B6B6B"><span>{{prog.year}}</span><span style="{{hd.stStyle}}; font-size: 13px; padding: 2px 8px">{{hd.status}}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">{{hd.people}}</span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><template data-if="prog.ro"><span title="Only the program chair can write page 3 of the report" style="font-size: 14px; color: #6B6B6B">Read only</span></template><button type="button" class="xb rpt" onClick="{{printReport}}" style="background: #502579; color: #FFFFFF; box-shadow: none; font-weight: 600; min-height: 40px; padding: 0 16px" title="Create the Program Report: write page 3, then print or save as PDF">Create Program Report</button></span></div>
 </div>
 <div class="lay2" style="display: flex; flex-wrap: wrap; align-items: stretch">
 <aside aria-label="Students of the program" class="pop-col" style="flex: 0 0 280px; box-sizing: border-box; padding: 20px 0 40px; border-right: 1px solid #E6E6E6; box-shadow: inset 3px 0 0 #502579">
@@ -985,10 +985,13 @@ body{margin:0;background:#FFFFFF}
 <div style="padding: 64px 40px"><div style="max-width: 640px; padding: 24px 28px; box-shadow: inset 0 0 0 1px #E0E0E0; font-size: 17px; line-height: 1.6; color: #444444">{{msg}}</div></div>
 </template>
 <template data-if="ready">
-<div class="pad" style="padding: 18px 40px; border-bottom: 1px solid #111111; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px">
-<span class="lbl">AL4 · Institution</span>
+<div class="pad" style="padding: 18px 40px; border-bottom: 1px solid #111111">
+<div class="lbl">AL4 · Institution Report</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px">
 <h1 style="margin: 0; font-weight: 300; font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.02em">Taejae University</h1>
-<span style="margin-left: auto; padding: 3px 10px; font-size: 14px; box-shadow: inset 0 0 0 1px #CFCFCF; color: #444444">{{mode}}</span>
+</div>
+<div style="margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; color: #6B6B6B"><span>{{inst.year}}</span><span style="{{inst.stStyle}}; font-size: 13px; padding: 2px 8px">{{inst.status}}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 8px"><span style="font-size: 15px; color: #444444">reviewed by Institutional Research and the Dean of Academic Affairs</span><span title="{{mode}}" style="font-size: 14px; color: #6B6B6B">Read only</span></div>
 </div>
 <div class="lay2" style="display: flex; align-items: stretch">
 <aside aria-label="Students of the university" class="pop-col" style="flex: 0 0 280px; box-sizing: border-box; padding: 20px 0 40px; border-right: 1px solid #E6E6E6; box-shadow: inset 3px 0 0 #502579">
@@ -5207,7 +5210,7 @@ class Component extends DCLogic {
     const nCourses = P.S.length;
     return {
       ready: true, legend: [ARETE.LEG.levels('no result yet')],  // the A-point courses section is gone (user, 12-19: A only covers it)
-      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair' : 'Read only', year: 'Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) },
+      prog: { name: P.prog.name, mode: role === 'Program chair' && P.prog.is_chair ? 'Program chair' : 'Read only', ro: !(role === 'Program chair' && P.prog.is_chair), year: 'Academic year ' + acadYear + '\u2013' + String(acadYear + 1).slice(2) },
       hd: (() => { const fin = P.S.length && P.S.every((x) => x.final); const last = fin ? P.S.map((x) => x.final.finalized_at).sort().pop() : null;
         return { people: 'reviewed by the program chair', status: ARETE.stLabel(last), stStyle: ARETE.stStyle(!!fin) }; })(),
       pop: { total: P.students.length, what: P.undeclared ? 'taking its courses' : 'declared', groups: groups },
@@ -5425,6 +5428,7 @@ class Component extends DCLogic {
         { t: 'ILO results by program', items: [{ s: 'width: 18px; background: #ECECEC', t: 'PLOs not in Arete yet' }, { s: 'width: 18px; background: transparent', t: '\u2014 no PLO linked to the ILO' }] },
         { t: 'Graduating class', items: [{ s: 'background: #55555F', t: 'at Proficient or above (E or P)' }, { s: 'background: #D4D4D9', t: 'below Proficient (D or NI)' }, { s: 'background: #EFEFF1', t: 'no result yet' }] }],
       ready: true, mode: role === 'Institution · IR / Dean of OAA' ? 'Institution view · read only for now' : 'Read only',
+      inst: { year: 'Academic year ' + yearLabel, status: ARETE.stLabel(null), stStyle: ARETE.stStyle(false) },
       pop: this.popVals(P, entry, yearOf),
       readings: [], resSub: 'Result to date \u00b7 credit-weighted median of each student\u2019s course results \u00b7 via PLO \u2192 ILO links',
       progOpts: progOpts, setProg: (e) => this.setState({ prog: e.target.value, pick: null }), byBtns: byBtns, chips: chips, stats: stats,
