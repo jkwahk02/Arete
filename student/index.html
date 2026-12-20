@@ -161,6 +161,16 @@ svg text{font-family:Inter,sans-serif}
 .simout .v{font-size:34px;font-weight:300}
 .simout s{color:var(--g6);text-decoration:none}
 .st.noted{color:var(--p)}
+.nbtn{min-height:30px;padding:0 12px;border:none;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D9D2E3;font-size:12.5px;color:#502579}
+#hNote .inote{margin:14px 0 0}#hNote .inote>b{display:block;font-size:13px;font-weight:600;margin-bottom:4px}#hNote .inote+.inote{margin-top:8px}
+.inote .ndt{font-weight:400;color:var(--g6);font-size:12px}
+.nfoot{display:flex;justify-content:flex-end;gap:4px;margin-top:6px}
+.nlk{min-height:28px;padding:0 10px;border:none;background:transparent;font-size:12.5px;color:#502579;text-decoration:underline;text-underline-offset:2px}.nlk.rm{color:var(--neg)}
+.nedit{margin:14px 0 0;padding:12px;background:var(--pan);box-shadow:inset 0 0 0 1px var(--panl)}
+.nedit label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}.nedit small{display:block;font-size:12px;color:var(--g6);margin:0 0 8px}
+.nedit textarea{width:100%;box-sizing:border-box;min-height:72px;padding:8px;font:inherit;font-size:14px;border:1px solid #C9C9C9;resize:vertical}
+.nedit .nact{display:flex;gap:8px;margin-top:8px;align-items:center}.nedit .nact button{min-height:32px;padding:0 14px;border:none;font-size:13px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #C9C9C9}
+.nedit .nact .go{background:#502579;color:#FFFFFF;box-shadow:none}.nedit .nact .rm{margin-left:auto;color:var(--neg)}.nedit .err{color:var(--neg);font-size:12.5px}
 .inote{margin:0 0 10px;padding:10px 12px;background:#FFFFFF;box-shadow:inset 3px 0 0 var(--p),inset 0 0 0 1px var(--panl)}
 .inote q{font-style:italic;color:var(--ink)}
 .att{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln2)}.att:last-child{border-bottom:0}
@@ -440,10 +450,11 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
    </section>
 
    <section class="sec" aria-labelledby="hT">
-    <div class="sh"><h2 id="hT">Seven habits next to the typical classmate</h2><span class="lbl" id="hL">weakest first · focus area = 0.5 SD or more below</span></div>
+    <div class="sh"><h2 id="hT">Seven habits next to the typical classmate</h2><span class="lbl" id="hL">weakest first · focus area = 0.5 SD or more below</span><button type="button" class="nbtn" id="hNoteBtn" hidden data-html2canvas-ignore>Add note</button></div>
     <div class="axis"><span>Habit</span><span>You</span><span>Typical classmate</span><span></span><div><span>−1.5 SD</span><span>your section's usual level</span><span>+1.5 SD</span></div></div>
     <div id="habits"></div>
     <p class="legline" id="hLeg">Weakest first · ● end of term, ○ mid-term · Focus area = clearly below your section's usual level · On Zoom checkpoint days, only what you add while another team presents counts</p>
+    <div id="hNote"></div>
     <div id="aboutPre"></div>
    </section>
 
@@ -586,7 +597,7 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
           show('<p>' + (OFFERING ? 'No participation results yet.' : 'No participation results you can see for this student.') + '</p>' + (EMBED ? '' : '<p><a href="../#al1">Back to Arete</a></p>')); return;
         }
         me = { name: (res.student && res.student.name) || STUDENT, email: '', student: true };
-        note = 'Faculty view · <b>' + esc(me.name) + '</b> · as ' + (runs[0].as === 'teacher' ? 'course teacher' : 'advisor') + ' · read-only' +
+        note = 'Faculty view · <b>' + esc(me.name) + '</b> · as ' + (runs[0].as === 'teacher' ? 'course teacher' : 'advisor') + (runs[0].as === 'teacher' && !VIEW_AS ? ' · read-only except your note' : ' · read-only') +
           (runs[0].status === 'draft' ? ' · <b>draft</b>: not published, the student does not see this yet' : ' · published to the student') +
           (runs.length > 1 ? ' · ' + runs.length + ' runs, newest shown' : '');
       } else if (me.faculty && !me.student) {
@@ -614,6 +625,11 @@ svg.hc{display:block;width:100%;height:auto;margin-top:6px}
       var DATA = { styles: ctx.styles, map: ctx.map || [], dist: ctx.dist, sec: ctx.sec || {}, term: ctx.term || '', method: ctx.method || null,
                    head: rec.head ? { ME: rec.head } : {}, head_noted: rec.head_noted ? { ME: rec.head_noted } : {}, notes: rec.notes ? { ME: rec.notes } : {},
                    me: { name: me.name || me.email.split('@')[0], pill: fac ? 'Faculty view' : 'Student', email: fac ? '' : (me.email || '') }, students: [rec], courses: courses, course: course };
+      // the instructor's note on this student (12-20): the course teacher adds or edits it here, not in View as
+      DATA.inotes = Array.isArray(rec.inotes) ? rec.inotes : (rec.inote && rec.inote.text ? [{ id: 'n0', text: rec.inote.text, at: rec.inote.at }] : []);
+      if (fac && run.as === 'teacher' && !VIEW_AS) DATA.noteSave = function (id, text) {
+        return gw('rpc', { fn: 'arete_pes_note', args: { p_run_id: run.run_id, p_student_no: STUDENT, p_note_id: id || null, p_text: text } });
+      };
       document.getElementById('gate').hidden = true;
       if (note && !EMBED) banner(note, '../#al1', 'Back to Arete');
       window.AS_START(DATA);
@@ -666,6 +682,19 @@ const HEAD=DATA.head;
 // instructor notes by student and habit, entered in the instructor view
 const NOTES=DATA.notes;
 const noteOf=(sid,k)=>(NOTES[sid]||{})[k]||null;
+// the course teacher's notes on this student (12-20), under the Seven habits chart, oldest first.
+// Add note always adds one; Edit and Delete sit at the foot of each note, for the course teacher only.
+function drawNote(edit){const box=document.getElementById('hNote'),btn=document.getElementById('hNoteBtn'),L=DATA.inotes||[],can=!!DATA.noteSave;
+ const dt=a=>{const d=a?new Date(a):null;return d&&!isNaN(d)?' · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''};
+ const editor=n=>`<div class="nedit" data-html2canvas-ignore><label for="nTx">${n?'Edit instructor note':'New instructor note'}</label><small>For example, how the student prepared for class another way. The student sees it once the results are published.</small><textarea id="nTx" maxlength="1000">${esc(n?n.text:'')}</textarea><div class="nact"><button type="button" class="go" id="nSave">Save</button><button type="button" id="nCancel">Cancel</button><span class="err" role="alert" id="nErr"></span></div></div>`;
+ const IMP=Object.entries(NOTES.ME||{}).filter(([k,v])=>v&&HN[k]);
+ box.innerHTML=IMP.map(([k,v])=>`<div class="inote"><b>Instructor note<span class="ndt"> · ${esc(HN[k])}</span></b><q>${esc(v)}</q>${k=='P'?' Your instructor reads your pre-class score with this in mind. The LMS record itself stays as it is.':''}</div>`).join('')+L.map(n=>edit&&edit.id===n.id?editor(n):`<div class="inote"><b>Instructor note<span class="ndt">${dt(n.at)}</span></b><q>${esc(n.text)}</q>${can&&!edit?`<div class="nfoot" data-html2canvas-ignore><button type="button" class="nlk" data-ed="${esc(n.id)}" aria-label="Edit this note">Edit</button><button type="button" class="nlk rm" data-rm="${esc(n.id)}" aria-label="Delete this note">Delete</button></div>`:''}</div>`).join('')+(edit&&edit.add?editor(null):'');
+ btn.hidden=!can||!!edit;btn.textContent='Add note';
+ const run=(id,text)=>{box.querySelectorAll('button').forEach(b=>b.disabled=true);return DATA.noteSave(id,text).then(r=>{DATA.inotes=r.inotes||[];drawNote()},e=>{box.querySelectorAll('button').forEach(b=>b.disabled=false);const er=document.getElementById('nErr');if(er)er.textContent=(e&&e.message)||'Could not save the note.';else alert((e&&e.message)||'Could not delete the note.')})};
+ btn.onclick=()=>drawNote({add:true});
+ box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>drawNote({id:b.dataset.ed}));
+ box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(confirm('Delete this note? The student will no longer see it.'))run(b.dataset.rm,'')});
+ const tx=document.getElementById('nTx');if(tx){tx.focus();document.getElementById('nSave').onclick=()=>{if(!tx.value.trim()&&edit.add){tx.focus();return}run(edit.add?null:edit.id,tx.value)};document.getElementById('nCancel').onclick=()=>drawNote();}}
 const HEAD_NOTED=DATA.head_noted;
 const KEYOF={'Attendance':'A','Pre-class learning':'P','Speaking time':'S','Speaking frequency':'F','Hand raises':'H','Chat':'T','Reactions':'R'};
 function icon(style,sz){const c=`var(${ST[style].v})`,W='#fff';let g='';
@@ -831,7 +860,8 @@ const sg=v=>(v>=0?'+':'')+v.toFixed(2);
  document.getElementById('tT').textContent=V.kind=='sum'?'Take into your next course':'Set targets for the rest of the term'+(nextCp?` · next check ${nextCp.d}`:'');
  const order=K.map((k,i)=>[k,V.z[i]]).sort((a,b)=>(a[1]??9)-(b[1]??9));
  document.getElementById('habits').innerHTML=order.map(([k,z])=>{const st=stOf(z),r=rawOf(s,V,k);return `<div class="hrow"><div><b>${HN[k]}</b>${k=='P'?'<small>LMS record</small>':''}</div><div class="hv">${esc(r[0])}</div><div class="hv ht">${esc(String(r[1]).replace(/^(typical|section) /,''))}</div><div>${noteOf(s.sid,k)&&st[0]!='ok'?'<span class="st noted">Noted by instructor</span>':`<span class="st ${st[0]}">${st[1]}</span>`}</div><svg class="db" height="26" data-z="${z??''}" data-m="${V.kind=='sum'?(s.mid.zterm[K.indexOf(k)]??''):''}" role="img" aria-label="${HN[k]} ${z==null?'not measured':(z>=0?'+':'')+z+' SD'}"></svg></div>`}).join('');
-const pz=V.z[1],pn=noteOf(s.sid,'P');document.getElementById('aboutPre').innerHTML=(pz!=null&&pz<=-0.1)||pn?`<div class="about" role="note">${pn?`<div class="inote"><b>Instructor note</b><q>${esc(pn)}</q> Your instructor reads your pre-class score with this in mind. The LMS record itself stays as it is.</div>`:''}<b>About the pre-class score</b><dl class="adl"><dt>Counted</dt><dd>Each pre-class video or PDF that the LMS marks as done by its deadline.</dd><dt>Not counted</dt><dd>Preparing another way, such as with classmates or AI. The LMS cannot see it.</dd><dt>What to do</dt><dd>Open every pre-class item in the LMS before its deadline, even if you also prepare another way. If you prepared another way this term, tell your instructor.</dd></dl></div>`:'';
+drawNote();
+const pz=V.z[1],pn=noteOf(s.sid,'P');document.getElementById('aboutPre').innerHTML=(pz!=null&&pz<=-0.1)||pn?`<div class="about" role="note"><b>About the pre-class score</b><dl class="adl"><dt>Counted</dt><dd>Each pre-class video or PDF that the LMS marks as done by its deadline.</dd><dt>Not counted</dt><dd>Preparing another way, such as with classmates or AI. The LMS cannot see it.</dd><dt>What to do</dt><dd>Open every pre-class item in the LMS before its deadline, even if you also prepare another way. If you prepared another way this term, tell your instructor.</dd></dl></div>`:'';
  const g=Object.entries(V.gains).sort((a,b)=>b[1]-a[1]),gm=g.length?g[0][1]:1;
  document.getElementById('vT').textContent='Best lever';
  const attL=attendance(V.att),ptsOf=p=>Math.min(band(p)[1],attL.pct<.8?CAP:10);
