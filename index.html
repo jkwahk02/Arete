@@ -717,7 +717,7 @@ body{margin:0;background:#FFFFFF}
 <template data-if="g.note"><p style="margin: 0; padding: 12px 0; font-size: 15px; color: #6B6B6B; border-bottom: 1px solid #EEEEEE">{{g.note}}</p></template>
 <template data-if="g.isTl"><div style="overflow-x: auto"><div style="{{g.grid}}">
 <template data-for="g.head" data-as="c"><span title="{{c.tip}}" style="{{c.s}}">{{c.t}}</span></template>
-<template data-for="g.rows" data-as="r"><template data-if="r.isLine"><span style="{{r.s}}"><span style="{{r.ls}}">{{r.t}}</span></span></template><template data-if="r.isTerm"><template data-if="r.go"><button type="button" class="crs-row" data-to="View details" onClick="{{r.go}}" title="View details of {{r.t}} for this student" style="{{r.hs}}"><span class="crs-t" style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span></button></template><template data-if="r.plain"><span style="{{r.hs}}"><span class="crs-t" style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span></span></template><template data-for="r.cells" data-as="x"><span style="{{x.s}}"><template data-for="x.sq" data-as="e"><span title="{{e.tip}}" style="{{e.s}}">{{e.lv}}<template data-if="e.a"><span style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #111111; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></template></span></template></span></template></template></template>
+<template data-for="g.rows" data-as="r"><template data-if="r.isLine"><span style="{{r.s}}"><span style="{{r.ls}}">{{r.t}}</span></span></template><template data-if="r.isTerm"><template data-if="r.go"><button type="button" class="crs-row" data-to="View details" onClick="{{r.go}}" title="View details of {{r.t}} for this student" style="{{r.hs}}"><span class="crs-t" style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span><template data-if="r.mv"><span title="{{r.mvTip}}" style="display: inline-block; margin-top: 4px; padding: 1px 6px; font-size: 12px; font-weight: 600; color: #8A3A0A; box-shadow: inset 0 0 0 1px #ED7D31">{{r.mv}}</span></template></button></template><template data-if="r.plain"><span style="{{r.hs}}"><span class="crs-t" style="display: block; font-weight: 600">{{r.t}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #6B6B6B">{{r.sub}}</span><template data-if="r.mv"><span title="{{r.mvTip}}" style="display: inline-block; margin-top: 4px; padding: 1px 6px; font-size: 12px; font-weight: 600; color: #8A3A0A; box-shadow: inset 0 0 0 1px #ED7D31">{{r.mv}}</span></template></span></template><template data-for="r.cells" data-as="x"><span style="{{x.s}}"><template data-for="x.sq" data-as="e"><span title="{{e.tip}}" style="{{e.s}}">{{e.lv}}<template data-if="e.a"><span style="position: absolute; top: -6px; right: -6px; width: 12px; height: 12px; background: #111111; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">A</span></template></span></template></span></template></template></template>
 </div></div></template>
 <template data-if="g.isRs"><div style="overflow-x: auto"><div style="{{g.rsGrid}}"><span style="{{g.rsHs}}"></span><template data-for="g.rsHead" data-as="c"><span title="{{c.tip}}" style="{{g.rsHs}}; font-size: 15px; font-weight: 600; text-align: center; color: #2E1648">{{c.t}}</span></template><template data-for="g.rsRows" data-as="r"><template data-if="r.grp"><span style="{{r.ls}}">{{r.grp}}<span style="margin-left: 12px; font-size: 14px; font-weight: 400; color: #444444">{{r.note}}</span></span></template><template data-if="r.label"><span style="{{r.ls}}"><span>{{r.label}}<span style="display: block; margin-top: 3px; font-size: 14px; font-weight: 400; line-height: 1.4; color: #444444">{{r.note}}</span></span></span></template><template data-for="r.cells" data-as="m"><span title="{{m.tip}}" style="{{r.cs}}"><template data-if="m.bar"><span style="position: relative; display: flex; width: 100%; height: 16px; background: #FFFFFF"><template data-for="m.segs" data-as="g2"><span class="seg" style="{{g2.style}}"></span></template><span aria-hidden="true" style="position: absolute; left: 50%; top: -5px; bottom: -5px; border-left: 2px solid #111111"></span></span></template><template data-if="m.chip"><span style="{{m.big}}">{{m.lv}}</span><span style="display: block; margin-top: 6px; font-size: 15px; font-weight: 600; color: #2E1648; font-variant-numeric: tabular-nums">{{m.pp}}</span></template></span></template></template></div></div></template>
 <template data-if="g.isTr"><div style="overflow-x: auto"><div style="display: grid; grid-template-columns: 150px 100px minmax(220px, 1fr) minmax(150px, 0.45fr); min-width: 640px; font-size: 15px">
@@ -1049,7 +1049,7 @@ body{margin:0;background:#FFFFFF}
 <span class="cell" title="{{r.tip}}"><span style="font-weight: 600">{{r.code}}</span> <span style="color: #6B6B6B">{{r.title}}</span></span>
 <span class="cell"><span class="bar"><template data-for="r.segs" data-as="g"><span title="{{g.tip}}" style="{{g.s}}">{{g.t}}</span></template></span></span>
 <span class="cell" style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.pp}}</span>
-<span class="cell" style="text-align: right; color: #6B6B6B; font-variant-numeric: tabular-nums">{{r.n}}</span>
+<span class="cell" title="{{r.mvTip}}" style="text-align: right; color: #6B6B6B; font-variant-numeric: tabular-nums">{{r.n}}<template data-if="r.mv"><span style="display: block; font-size: 13px; color: #8A3A0A">{{r.mv}}</span></template></span>
 <span class="cell" style="text-align: right; font-variant-numeric: tabular-nums">{{r.std}}</span>
 <span class="cell" style="{{r.js}}">{{r.judge}}</span>
 <template data-for="r.groups" data-as="x"><span title="{{x.tip}}" style="{{x.s}}">{{x.t}}</span></template>
@@ -2069,6 +2069,46 @@ button{font-family:inherit;cursor:pointer}
         }); ARETE.YL = m; return m;
       }, function () { ARETE.YL = {}; return ARETE.YL; });
       return ARETE._ylP;
+    },
+    // Where a student's course credit may still go (user, 12-20). A course counts toward one major only; the student may move
+    // it (to another major, or to or from free electives) at any time until graduation, so a program's reading counts every
+    // course on its map and tags the records that may move, never dropping them. Telos's requirement attribution is the
+    // source for now, to be synced with the university's official records later. Loaded once: requirement items, every
+    // student's attribution, the program catalogs (cross-listed courses appear in each program that credits them).
+    attrib: function () {
+      if (ARETE._atP) return ARETE._atP;
+      var db = ARETE.db, none = function () { return []; };
+      ARETE._atP = Promise.all([
+        db.rest('requirement_items?select=id,parent_id,category,label,course_filter,is_remainder').catch(none),
+        db.rest('student_requirement_courses?select=student_id,item_id,course_id,term').catch(none),
+        db.rest('outcome_catalog?select=program_code,course_id').catch(none),
+        db.rest('programs?select=code,name').catch(none)
+      ]).then(function (a) {
+        var items = {}, rq = {}, nameOf = {}, credit = {};
+        a[0].forEach(function (x) { items[x.id] = x; });
+        a[1].forEach(function (r) { var k = String(r.student_id); (rq[k] = rq[k] || []).push(r); });
+        a[3].forEach(function (p) { nameOf[p.code] = p.name; });
+        a[2].forEach(function (c) { var n = nameOf[c.program_code]; if (n) (credit[c.course_id] = credit[c.course_id] || {})[n] = true; });
+        ARETE.AT = { items: items, rq: rq, credit: credit };
+        return ARETE.AT;
+      }, function () { ARETE._atP = null; return null; });
+      return ARETE._atP;
+    },
+    // s: { no, major1, major2, minor }; prog: the program's name; base: course code; term: 'Fall 2026'.
+    // null when the record stays with prog, else { why }: Telos puts it elsewhere, or another program the student declared credits it.
+    mayMove: function (s, prog, base, term) {
+      var AT = ARETE.AT; if (!AT || !base) return null;
+      var hits = (AT.rq[String(s.no != null ? s.no : s.id)] || []).filter(function (x) { return x.course_id === base; });
+      var h = hits.filter(function (x) { return x.term === term; })[0] || hits.filter(function (x) { return !x.term; })[0] || (hits.length === 1 ? hits[0] : null);
+      var it = h && AT.items[h.item_id];
+      while (it && it.parent_id && AT.items[it.parent_id]) it = AT.items[it.parent_id];
+      if (it) {
+        var pf = (it.course_filter || {}).program;
+        var to = pf === '$major1' ? s.major1 : pf === '$major2' ? s.major2 : pf === '$minor' ? s.minor : null;
+        if (to !== prog) return { why: 'in Telos under ' + (to || (it.is_remainder || /general elective/i.test(it.category || '') ? 'free electives' : it.category)) };
+      }
+      var others = [s.major1, s.major2, s.minor].filter(function (n) { return n && n !== prog && AT.credit[base] && AT.credit[base][n]; });
+      return others.length ? { why: 'also credited by ' + others.join(', ') } : null;
     },
     yearOf: function (s, acadYear, redraw) {
       var no = String(s.no != null ? s.no : s.id);
@@ -4761,7 +4801,8 @@ class Component extends DCLogic {
       db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels'),
       db.rest('outcome_checkpoints?select=offering_id'),
       db.rest('outcome_ilos?select=ilo_code,title&order=sort_order.asc').catch(() => []),
-      db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => [])
+      db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => []),
+      ARETE.attrib()   // which courses may still move to another major or to free electives (tagged in each program's block)
     ]).then(([students, mine, progs, plos, cm, cps, ilos, pim]) => {
       P.students = students.filter((s) => !/\(test\)/i.test(s.name_en || '')).map((s) => ({ no: String(s.id), name: s.name_en || ('Student ' + s.id), cohort: s.cohort, status: s.status,
         major1: s.major1, major2: s.major2, minor: s.minor, advisee: [s.advisor1_email, s.advisor2_email].some((e) => e && e.toLowerCase() === (db.me.email || '').toLowerCase()) }));
@@ -4969,7 +5010,8 @@ class Component extends DCLogic {
     };
     const band = (bg) => 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 36px; padding: 10px 14px; color: #FFFFFF; background: ' + bg;
     // one block: terms as rows, outcomes as columns. cols: [{ code, title, ev: [{ o, rec, pg, pg0, a }] }]
-    const timeline = (cols) => {
+    // prog: the program's name in a program block (its course rows carry a 'may move' tag where the credit may go elsewhere)
+    const timeline = (cols, prog) => {
       const tl = terms.filter((t) => cols.some((c) => c.ev.some((e) => termOf(e.o) === t.t)));
       const LINE = { isLine: true, t: 'Measurement began \u00b7 ' + startLabel,
         s: 'grid-column: 1 / -1; display: flex; align-items: center; height: 30px; margin-top: 6px; background: linear-gradient(#502579, #502579) 0 50% / 100% 1.5px no-repeat',
@@ -4984,6 +5026,7 @@ class Component extends DCLogic {
           s: 'grid-column: 1 / -1; padding: 14px 0 6px; border-bottom: 1px solid #DADADA',
           ls: 'position: sticky; left: 0; font-size: 15px; font-weight: 600; color: #111111' });
         here.forEach((o) => rows.push({ isTerm: true, t: code(o), sub: titleOf(o), ...ARETE.toAl0(s, o, !t.pre && !!P.byOff[o.offering_id]),
+          ...((mv) => ({ mv: mv ? 'may move' : '', mvTip: mv ? 'May move: ' + mv.why + '. A course counts toward one major only; counted here until graduation settles where it goes.' : '' }))(prog ? ARETE.mayMove(s, prog, o.course_base_id || o.course_id, termOf(o)) : null),
           hs: 'position: sticky; left: 0; z-index: 1; padding: 8px 12px 8px 0; border-bottom: 1px solid #EEEEEE; font-size: 15px' + (t.pre ? PRE : '; background: #FFFFFF'),
           cells: cols.map((c) => ({ s: 'padding: 6px 4px; border-bottom: 1px solid #EEEEEE; display: flex; align-items: center; justify-content: center' + (t.pre ? PRE : ''),
             sq: c.ev.filter((e) => e.o === o).map((e) => sqOf(e, c.code)) })) }));
@@ -5052,7 +5095,7 @@ class Component extends DCLogic {
     progs.forEach((g) => {
       const head = { set: 'plo', kind: g.kind, title: g.name, band: band(g.live ? '#2E1648' : '#77707F') };
       if (g.live) blocks.push(Object.assign(head, { meta: 'PLOs \u00b7 ' + offs.filter((o) => evOf(o, g.plos)).length + ' courses on the ' + g.pr.code + ' map', note: '' },
-        timeline(g.plos.map((p) => ({ code: p.plo_code, title: p.title, ev: evRow([p]) })))));
+        timeline(g.plos.map((p) => ({ code: p.plo_code, title: p.title, ev: evRow([p]) })), g.name)));
       else blocks.push(Object.assign(head, { meta: '', note: /self.?designed/i.test(g.name)
         ? 'A self-designed major has no program PLOs. It is read through the ILOs (switch to ILO).'
         : 'PLOs not in Arete yet. Read through the ILOs (switch to ILO) until its PLOs and curriculum map are added.' }));
@@ -5635,7 +5678,8 @@ class Component extends DCLogic {
         K.standards(),
         db.rest('outcome_curriculum_map?select=course_base_id,plo_id,levels,outcome_plos!inner(program_code)&outcome_plos.program_code=eq.' + code),
         db.rest('outcome_ilos?select=ilo_code,title,sort_order&order=sort_order.asc').catch(() => []),
-        db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => [])
+        db.rest('outcome_plo_ilo_map?select=plo_id,ilo_code').catch(() => []),
+        ARETE.attrib()   // which records may still move to another major or to free electives (tagged, not dropped)
       ]);
     }).then(([plos, std, cm, ilos, pim]) => {
       P.ilos = ilos; P.pim = pim;
@@ -5860,11 +5904,13 @@ class Component extends DCLogic {
         if (aOnly && !on.some((p) => /A/.test(m[p.plo_id]))) return null;
         const pick = K.pick(S, stuNo, K.pool(S));
         const v = vote(on.map((p) => { const r = K.outcome(S, pick, p.plo_id, false); return r ? r.lv : null; }).filter(Boolean));
-        return v ? { lv: v.lv, w: Number(S.o.credits) || 1, fin: !!S.final } : null;
+        return v ? { lv: v.lv, w: Number(S.o.credits) || 1, fin: !!S.final, mv: !!ARETE.mayMove(stuOf[stuNo] || { no: stuNo }, P.prog.name, S.o.course_base_id, S.o.semester + ' ' + S.o.year) } : null;
       }).filter(Boolean);
       if (!ev.length) return null;
-      return Object.assign(K.wmed(ev.map((e) => ({ lv: e.lv, w: e.w }))), { open: ev.some((e) => !e.fin) });
+      // mv: a course behind the result may still move to another major or to free electives (counted, tagged)
+      return Object.assign(K.wmed(ev.map((e) => ({ lv: e.lv, w: e.w }))), { open: ev.some((e) => !e.fin), mv: ev.some((e) => e.mv) });
     };
+    const stuOf = {}; P.students.forEach((s) => { stuOf[s.no] = s; });
     const SCOPES = [['All I, R, A', 'every rated course on the map', false], ['A only', 'the A courses on the map', true]];
     // Group by cohort or year of study, as on AL4 (user, 12-20): the table reads the chosen group, a column per group
     const entry = (s) => { const m = /\((\d{4})\)/.exec(s.cohort || ''); return m ? Number(m[1]) : null; };
@@ -5881,8 +5927,8 @@ class Component extends DCLogic {
       resRows.push({ grp: grp, note: note, row: false, gs: 'grid-column: 1 / -1; padding: ' + (k ? 22 : 14) + 'px 0 6px; font-size: 16px; font-weight: 700; color: #2E1648' });
       outs.forEach((p, oi) => {
         const L = LVL[k][oi];
-        const n = { E: 0, P: 0, D: 0, NI: 0 }; let open = false;
-        scope.forEach((s) => { const r = L[s.no]; if (r) { n[r.lv]++; if (r.open) open = true; } });
+        const n = { E: 0, P: 0, D: 0, NI: 0 }; let open = false, mvN = 0;
+        scope.forEach((s) => { const r = L[s.no]; if (r) { n[r.lv]++; if (r.open) open = true; if (r.mv) mvN++; } });
         const tot = n.E + n.P + n.D + n.NI, pp = tot ? Math.round((n.E + n.P) / tot * 100) : null;
         // a group's % P+; under MIN_N majors with a result it is shown faint, as too few to read
         const groupsC = gKeys.map((g) => { const j = majors.filter((s) => gKey(s) === g && L[s.no]), q = j.filter((s) => L[s.no].lv === 'E' || L[s.no].lv === 'P').length;
@@ -5891,6 +5937,7 @@ class Component extends DCLogic {
             s: cellG + (sel === g ? 'font-weight: 700; color: #111111' : few ? 'color: #C2C2C2' : 'color: #6B6B6B') }; });
         const std = p.std != null ? Number(p.std) : null, meets = std != null && pp != null ? pp >= std : null;
         resRows.push({ row: true, grp: '', code: p.code, title: p.title, tip: p.tip, cnt: n, tot: tot, stdN: std, meets: meets, open: open, pp: pp == null ? '\u2014' : pp + '%', n: tot ? tot + ' / ' + scope.length : 'no result yet', groups: groupsC,
+          mv: mvN ? mvN + ' may move' : '', mvTip: mvN ? mvN + (mvN === 1 ? ' major has' : ' majors have') + ' a course behind this result that is in Telos under another major or free electives, or that another program they declared also credits. Counted here until graduation settles where it goes.' : '',
           std: std != null ? std + '%' : '\u2014',
           segs: LV.filter((l) => n[l]).map((l) => ({ t: n[l] / tot >= 0.08 ? String(n[l]) : '', tip: l + ': ' + n[l], s: 'display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #FFFFFF; width: ' + (n[l] / tot * 100) + '%; background: ' + COL[l] })),
           // a judgement once every course behind it is finalized; until then a reading
@@ -6001,7 +6048,7 @@ class Component extends DCLogic {
       resSub: 'Result to date' + (P.undeclared ? ' \u00b7 each student once' : ' \u00b7 each major once') + ' \u00b7 credit-weighted median of their course results',
       resRows: resRows,
       resNote: (P.undeclared ? majors.length + ' students took its courses; no student declares this program, so they are its population. ' : majors.length + ' majors (' + P.students.filter((s) => s.role === 'first').length + ' first, ' + P.students.filter((s) => s.role === 'second').length + ' second). ') +
-        'A major\u2019s level is the credit-weighted median of their course results on the map (a tie goes to the lower level), over every I, R and A course or the A courses only; % P+ is the share of majors with evidence at Proficient or above. The judgement reads On track or Watch until every course behind it is finalized. ' + nCourses + (nCourses === 1 ? ' course has' : ' courses have') + ' ratings so far.',
+        'A major\u2019s level is the credit-weighted median of their course results on the map (a tie goes to the lower level), over every I, R and A course or the A courses only; % P+ is the share of majors with evidence at Proficient or above. The judgement reads On track or Watch until every course behind it is finalized. Every course on the map counts; \u201cmay move\u201d marks majors with a course that Telos places under another major or free electives, or that another program they declared also credits, since a course counts toward one major only and the student may move it until graduation. ' + nCourses + (nCourses === 1 ? ' course has' : ' courses have') + ' ratings so far.',
       evNote: 'curriculum-map A-points by PLO, state this term',
       ev: ev, evKey: evKey, grad: grad,
       defsOpen: dOpen, defsLabel: (dOpen ? 'Hide ' : 'Show ') + set.toUpperCase() + ' Definitions', toggleDefs: () => this.setState({ defsOpen: !dOpen }),
